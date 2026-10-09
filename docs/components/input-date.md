@@ -114,25 +114,25 @@ app.provide(inputDateOptionsKey, {
 
 ##### 🎨 Styling
 
-| CSS variable                                     | Description |
-| ------------------------------------------------ | ----------- |
-| `--dwui-background-form-error`                   | Background of the input while it has an error. Defaults to `#fed0e0` in light and `#5c2633` in dark. |
-| `--dwui-border-color-form-error`                 | Border color of the input while it has an error. Defaults to `orangered` in light and `#ff7b5c` in dark. |
-| `--dwui-color-text-form-error`                   | Text color of the input while it has an error. Defaults to `#000000` in light and `#ffe3ea` in dark. |
-| `--dwui-background-dropdown`                     | Background of the dropdown panel. Defaults to `#ffffff` in light and `#2d2f34` in dark. |
-| `--dwui-border-color-dropdown`                   | Border color of the dropdown panel and its arrow. Defaults to `#dddddd` in light and `#4a4d55` in dark. |
-| `--dwui-color-text-dropdown`                     | Text color of the dropdown panel. Defaults to `#000000` in light and `#e6e6e6` in dark. |
-| `--dwui-background-date-picker`                  | Background of the picker. Defaults to `#ffffff` in light and `#2d2f34` in dark. |
-| `--dwui-color-text-date-picker`                  | Text color of the picker. Defaults to `#000000` in light and `#e6e6e6` in dark. |
-| `--dwui-color-date-picker-accent`                | Color of the borders, this month, and the current month of the month list. Defaults to `rgb(70, 138, 226)` in light and `rgb(110, 168, 255)` in dark. |
-| `--dwui-background-date-picker-today`            | Background of today. Defaults to `skyblue` in light and `#1e5a7a` in dark. |
-| `--dwui-background-date-picker-selected`         | Background of the selected day. Defaults to `thistle` in light and `#6a4c7a` in dark. |
-| `--dwui-color-text-date-picker-sunday`           | Text color of Sundays. Defaults to `red` in light and `#ff7b7b` in dark. |
-| `--dwui-color-text-date-picker-saturday`         | Text color of Saturdays. Defaults to `blue` in light and `#7aa7ff` in dark. |
-| `--dwui-color-text-date-picker-holiday`          | Text color of holidays. Defaults to `red` in light and `#ff7b7b` in dark. |
-| `--dwui-color-text-date-picker-regional-holiday` | Text color of regional holidays. Defaults to `green` in light and `#5fd38d` in dark. |
-| `--dwui-width-focus-ring`                        | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring`                | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`                       | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable                                     | Description                                                                | Default                                                    |
+| ------------------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `--dwui-background-form-error`                   | Background of the input while it has an error.                             | `#fed0e0` (light)<br>`#5c2633` (dark)                      |
+| `--dwui-border-color-form-error`                 | Border color of the input while it has an error.                           | `orangered` (light)<br>`#ff7b5c` (dark)                    |
+| `--dwui-color-text-form-error`                   | Text color of the input while it has an error.                             | `#000000` (light)<br>`#ffe3ea` (dark)                      |
+| `--dwui-background-dropdown`                     | Background of the dropdown panel.                                          | `#ffffff` (light)<br>`#2d2f34` (dark)                      |
+| `--dwui-border-color-dropdown`                   | Border color of the dropdown panel and its arrow.                          | `#dddddd` (light)<br>`#4a4d55` (dark)                      |
+| `--dwui-color-text-dropdown`                     | Text color of the dropdown panel.                                          | `#000000` (light)<br>`#e6e6e6` (dark)                      |
+| `--dwui-background-date-picker`                  | Background of the picker.                                                  | `#ffffff` (light)<br>`#2d2f34` (dark)                      |
+| `--dwui-color-text-date-picker`                  | Text color of the picker.                                                  | `#000000` (light)<br>`#e6e6e6` (dark)                      |
+| `--dwui-color-date-picker-accent`                | Color of the borders, this month, and the current month of the month list. | `rgb(70, 138, 226)` (light)<br>`rgb(110, 168, 255)` (dark) |
+| `--dwui-background-date-picker-today`            | Background of today.                                                       | `skyblue` (light)<br>`#1e5a7a` (dark)                      |
+| `--dwui-background-date-picker-selected`         | Background of the selected day.                                            | `thistle` (light)<br>`#6a4c7a` (dark)                      |
+| `--dwui-color-text-date-picker-sunday`           | Text color of Sundays.                                                     | `red` (light)<br>`#ff7b7b` (dark)                          |
+| `--dwui-color-text-date-picker-saturday`         | Text color of Saturdays.                                                   | `blue` (light)<br>`#7aa7ff` (dark)                         |
+| `--dwui-color-text-date-picker-holiday`          | Text color of holidays.                                                    | `red` (light)<br>`#ff7b7b` (dark)                          |
+| `--dwui-color-text-date-picker-regional-holiday` | Text color of regional holidays.                                           | `green` (light)<br>`#5fd38d` (dark)                        |
+| `--dwui-width-focus-ring`                        | Width of the focus ring.                                                   | `2px`                                                      |
+| `--dwui-outline-color-focus-ring`                | Color of the focus ring.                                                   | `Highlight`                                                |
+| `--dwui-offset-focus-ring`                       | Offset of the focus ring.                                                  | `2px`                                                      |
 
 > 💡 The thin borders, shadows, and the days out of the month are made from the text color and the accent color with `color-mix()`, so they follow the variables above.

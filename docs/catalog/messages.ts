@@ -16,9 +16,11 @@ export const messages = {
       age: 'Age',
       amount: 'Amount',
       code: 'Code',
+      fruit: 'Fruit',
       password: 'Password',
       newPassword: 'New password',
       quantity: 'Quantity',
+      volume: 'Volume',
       note: 'Note',
       currency: 'Currency',
       priority: 'Priority',
@@ -75,6 +77,11 @@ export const messages = {
         free: 'Free',
         standard: 'Standard'
       },
+      fruit: {
+        apple: 'Apple',
+        banana: 'Banana',
+        cherry: 'Cherry'
+      },
       agree: 'I agree to the terms',
       subscribe: 'Subscribe to the newsletter',
       on: 'ON',
@@ -94,9 +101,11 @@ export const messages = {
       age: '年齢',
       amount: '金額',
       code: 'コード',
+      fruit: '果物',
       password: 'パスワード',
       newPassword: '新しいパスワード',
       quantity: '数量',
+      volume: '音量',
       note: '備考',
       currency: '通貨',
       priority: '優先度',
@@ -152,6 +161,11 @@ export const messages = {
       plan: {
         free: '無料',
         standard: 'スタンダード'
+      },
+      fruit: {
+        apple: 'りんご',
+        banana: 'バナナ',
+        cherry: 'さくらんぼ'
       },
       agree: '利用規約に同意する',
       subscribe: 'ニュースレターを購読する',

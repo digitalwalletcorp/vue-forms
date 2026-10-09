@@ -104,7 +104,7 @@ Components are categorized into two types based on their root DOM element. Knowi
 | Kind | Components | Root DOM Element | How attributes & events work | How to style inner elements |
 | :--- | :--- | :--- | :--- | :--- |
 | **Form Element Root** | `InputText`, `InputPassword`, `InputNumber`, `InputFile`, `TextArea`, `SelectBox` | The HTML `<input>`, `<select>`, or `<textarea>` itself | Passed directly to the form element (e.g., `id`, `placeholder`, `disabled`, `@focus`, `@paste`). | Standard CSS selectors work directly on the root element. |
-| **Wrapped in `<div>`** | `InputRadio`, `InputCheckBox`, `MultiInputCheckBox`, `SwitchButton`, `ToggleInputPassword`, `MultiSelectBox`, `InputDate` | A parent `<div>` wrapping the control, labels, or extra UI elements | Root `<div>` receives unrecognized attributes/events. Control-specific options (e.g., `disabled`) are handled via **props**. | Use component props (e.g., `inputClass`, `labelClass`) to style inner elements. |
+| **Wrapped in `<div>`** | `InputRadio`, `InputCheckBox`, `MultiInputCheckBox`, `SwitchButton`, `ToggleInputPassword`, `MultiSelectBox`, `InputDate`, `InputDataList`, `InputRange` | A parent `<div>` wrapping the control, labels, or extra UI elements | Root `<div>` receives unrecognized attributes/events. Control-specific options (e.g., `disabled`) are handled via **props**. | Use component props (e.g., `inputClass`, `labelClass`) to style inner elements. |
 
 #### Key Behavioral Differences
 
@@ -290,11 +290,13 @@ onMounted(() => {
 | Component | Description |
 | --------- | ----------- |
 | [`InputCheckBox`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-check-box.md) | A checkbox with a label, bound to a pair of values. |
+| [`InputDataList`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-data-list.md) | A single-line text input with suggestions. |
 | [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md) | A date and time input along a template, with a calendar and a time picker. |
 | [`InputFile`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-file.md) | A file picker that binds the selected files. |
 | [`InputNumber`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-number.md) | A number input that binds a number, with range correction and a limit of decimal digits. |
 | [`InputPassword`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-password.md) | A password input with input filtering. |
 | [`InputRadio`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-radio.md) | A radio button with a translated label. |
+| [`InputRange`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-range.md) | A slider that binds a number, with tick marks and the current value. |
 | [`InputText`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-text.md) | A single-line text input with input filtering and number conversion. |
 | [`MultiInputCheckBox`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/multi-input-check-box.md) | A checkbox with a label that binds a group of checkboxes to one array. |
 | [`MultiSelectBox`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/multi-select-box.md) | A multiple selection box that opens a selection list with checkboxes as a dropdown. |

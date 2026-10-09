@@ -171,6 +171,27 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
           </div>
         </div>
         <div
+          id="input-data-list"
+          class="item"
+        >
+          <div class="label">
+            InputDataList
+          </div>
+          <div class="control">
+            <InputDataList
+              v-model="form.fruit"
+              vid="fruit"
+              :items="fruits"
+            />
+          </div>
+          <div class="value">
+            v-model: <code>form.fruit</code> = {{ formatValue(form.fruit) }}
+          </div>
+          <div class="note">
+            Suggests the items while typing. A value that is not in the items is accepted as well.
+          </div>
+        </div>
+        <div
           id="input-password"
           class="item"
         >
@@ -232,6 +253,30 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
           </div>
           <div class="note">
             The value is settled on blur, corrected into the range and to two decimal places.
+          </div>
+        </div>
+        <div
+          id="input-range"
+          class="item"
+        >
+          <div class="label">
+            InputRange <small>min=0 max=100 step=10</small>
+          </div>
+          <div class="control">
+            <InputRange
+              v-model="form.volume"
+              vid="volume"
+              :min="0"
+              :max="100"
+              :step="10"
+              :tickmarks="volumeTickmarks"
+            />
+          </div>
+          <div class="value">
+            v-model: <code>form.volume</code> = {{ formatValue(form.volume) }}
+          </div>
+          <div class="note">
+            Binds the number while dragging, and shows it on the right. The tick marks are given as value and label pairs.
           </div>
         </div>
         <div
@@ -612,11 +657,13 @@ import { useI18n } from 'vue-i18n';
 import { SvgRoundPushpin } from '@digitalwalletcorp/vue-svg-icons';
 import {
   InputCheckBox,
+  InputDataList,
   InputDate,
   InputFile,
   InputNumber,
   InputPassword,
   InputRadio,
+  InputRange,
   InputText,
   MultiInputCheckBox,
   MultiSelectBox,
@@ -642,9 +689,11 @@ const form = reactive({
   age: null as number | null,
   amount: null as number | null,
   code: '',
+  fruit: '',
   password: '',
   newPassword: '',
   quantity: null as number | null,
+  volume: null as number | null,
   note: '',
   currency: '',
   priority: null as number | null,
@@ -662,6 +711,19 @@ const form = reactive({
   notification: false,
   attachments: null as FileList | null
 });
+
+// 候補は文字列しか受け取らないため、言語の切り替えで作り直す
+const fruits = computed((): string[] => [
+  t('item.fruit.apple'),
+  t('item.fruit.banana'),
+  t('item.fruit.cherry')
+]);
+
+// 両端と中央だけに文字を添え、他は目盛りだけにする
+const volumeTickmarks: ValueLabelPair<number>[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(value => ({
+  value,
+  label: value % 50 === 0 ? `${value}%` : ''
+}));
 
 const currencies: ValueLabelPair<string>[] = [
   {

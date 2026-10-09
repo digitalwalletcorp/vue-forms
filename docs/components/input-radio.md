@@ -22,7 +22,7 @@ A radio button with a label. It is checked when the bound value matches its item
 > * The root element is a `<div>` wrapping a `<label>`, which contains the `<input type="radio">` and a `<span>` with the label. Clicking the label text checks the radio.
 > * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, and `disabled` are props, because they have to reach the radio inside. Use `inputClass` / `inputStyle` for the radio and `labelClass` / `labelStyle` for the label text.
 > * The `label` of the item is shown as it is, or called when it is a function. See [Labels](../../README.md#%EF%B8%8F-labels).
-> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. No default error style is provided, because browsers draw radio buttons natively. Style it in your application, for example `.dwui-input-radio.dwui-error input`. See [Validation](../../README.md#-validation) for how to provide the error observer.
+> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. Browsers draw radio buttons natively, so the error is shown with an outline around the radio button. The label text is not colored by default. To color it in your application, use `.dwui-input-radio.dwui-error > label > span`. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
 
@@ -61,9 +61,10 @@ A radio button with a label. It is checked when the bound value matches its item
 
 ##### 🎨 Styling
 
-| CSS variable                      | Description |
-| --------------------------------- | ----------- |
-| `--dwui-gap-input-radio`          | Space between the radio and the label. Defaults to `2px`. |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable                      | Description                                                         | Default                                 |
+| --------------------------------- | ------------------------------------------------------------------- | --------------------------------------- |
+| `--dwui-gap-input-radio`          | Space between the radio and the label.                              | `2px`                                   |
+| `--dwui-border-color-form-error`  | Color of the outline around the radio button while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
+| `--dwui-width-focus-ring`         | Width of the focus ring.                                            | `2px`                                   |
+| `--dwui-outline-color-focus-ring` | Color of the focus ring.                                            | `Highlight`                             |
+| `--dwui-offset-focus-ring`        | Offset of the focus ring.                                           | `2px`                                   |

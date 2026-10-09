@@ -23,7 +23,7 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 > * The root element is a `<div>` wrapping a `<label>`, which contains the `<input type="checkbox">` and a `<span>` with the default slot. Clicking the label text toggles the checkbox.
 > * The default slot is wrapped in a single `<span>`, so mixed content such as `foo <b>bar</b>` stays together as the label.
 > * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, and `disabled` are props, because they have to reach the checkbox inside. Use `inputClass` / `inputStyle` for the checkbox and `labelClass` / `labelStyle` for the label text.
-> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. No default error style is provided, because browsers draw checkboxes natively. Style it in your application, for example `.dwui-multi-input-check-box.dwui-error input`. See [Validation](../../README.md#-validation) for how to provide the error observer.
+> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. Browsers draw checkboxes natively, so the error is shown with an outline around the checkbox. The label text is not colored by default. To color it in your application, use `.dwui-multi-input-check-box.dwui-error > label > span`. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
 
@@ -67,11 +67,12 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 
 ##### 🎨 Styling
 
-| CSS variable                       | Description |
-| ---------------------------------- | ----------- |
-| `--dwui-gap-multi-input-check-box` | Space between the checkbox and the label. Defaults to `2px`. |
-| `--dwui-width-focus-ring`          | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring`  | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`         | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable                       | Description                                                     | Default                                 |
+| ---------------------------------- | --------------------------------------------------------------- | --------------------------------------- |
+| `--dwui-gap-multi-input-check-box` | Space between the checkbox and the label.                       | `2px`                                   |
+| `--dwui-border-color-form-error`   | Color of the outline around the checkbox while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
+| `--dwui-width-focus-ring`          | Width of the focus ring.                                        | `2px`                                   |
+| `--dwui-outline-color-focus-ring`  | Color of the focus ring.                                        | `Highlight`                             |
+| `--dwui-offset-focus-ring`         | Offset of the focus ring.                                       | `2px`                                   |
 
 > 💡 Each checkbox has a right margin of `4px` by default, so that checkboxes placed side by side are spaced apart. Override it with your CSS, for example `.dwui-multi-input-check-box { margin-right: 8px; }`.

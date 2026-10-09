@@ -82,8 +82,8 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 
 The textarea is a [`TextArea`](./text-area.md), and uses its CSS variables for the error state and the focus ring. The buttons of the list have no default style except for the layout, so style them with `buttonClass` or your CSS.
 
-| CSS variable                   | Description |
-| ------------------------------ | ----------- |
-| `--dwui-background-dropdown`   | Background of the dropdown panel. Defaults to `#ffffff` in light and `#2d2f34` in dark. |
-| `--dwui-border-color-dropdown` | Border color of the dropdown panel and its arrow. Defaults to `#dddddd` in light and `#4a4d55` in dark. |
-| `--dwui-color-text-dropdown`   | Text color of the dropdown panel. Defaults to `#000000` in light and `#e6e6e6` in dark. |
+| CSS variable                   | Description                                       | Default                               |
+| ------------------------------ | ------------------------------------------------- | ------------------------------------- |
+| `--dwui-background-dropdown`   | Background of the dropdown panel.                 | `#ffffff` (light)<br>`#2d2f34` (dark) |
+| `--dwui-border-color-dropdown` | Border color of the dropdown panel and its arrow. | `#dddddd` (light)<br>`#4a4d55` (dark) |
+| `--dwui-color-text-dropdown`   | Text color of the dropdown panel.                 | `#000000` (light)<br>`#e6e6e6` (dark) |

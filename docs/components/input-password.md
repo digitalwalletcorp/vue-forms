@@ -48,13 +48,13 @@ A password input. It filters what the user types and shows validation errors fro
 
 ##### 🎨 Styling
 
-| CSS variable                      | Description |
-| --------------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the input has an error. Defaults to `#fed0e0` in light and `#5c2633` in dark. |
-| `--dwui-border-color-form-error`  | Border color while the input has an error. Defaults to `orangered` in light and `#ff7b5c` in dark. |
-| `--dwui-color-text-form-error`    | Text color while the input has an error. Defaults to `#000000` in light and `#ffe3ea` in dark. |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable                      | Description                                | Default                                 |
+| --------------------------------- | ------------------------------------------ | --------------------------------------- |
+| `--dwui-background-form-error`    | Background while the input has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
+| `--dwui-border-color-form-error`  | Border color while the input has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
+| `--dwui-color-text-form-error`    | Text color while the input has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |
+| `--dwui-width-focus-ring`         | Width of the focus ring.                   | `2px`                                   |
+| `--dwui-outline-color-focus-ring` | Color of the focus ring.                   | `Highlight`                             |
+| `--dwui-offset-focus-ring`        | Offset of the focus ring.                  | `2px`                                   |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

@@ -143,6 +143,12 @@ defineExpose({
   margin-left: var(--dwui-gap-multi-input-check-box, 2px);
 }
 
+/* チェックボックスはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */
+:where(.dwui-multi-input-check-box.dwui-error > label > input) {
+  outline: 1px solid var(--dwui-border-color-form-error, light-dark(orangered, #ff7b5c));
+  outline-offset: 1px;
+}
+
 :where(.dwui-multi-input-check-box > label > input:focus-visible) {
   outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
   outline-offset: var(--dwui-offset-focus-ring, 2px);

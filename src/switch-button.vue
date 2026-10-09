@@ -184,6 +184,12 @@ defineExpose({
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), inset 0 0 3px rgba(0, 0, 0, 0.2);
 }
 
+/* inputは透明なので、エラーは見えている溝のoutlineで示す。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */
+:where(.dwui-switch-button.dwui-error > label > .dwui-switch-button-label) {
+  outline: 1px solid var(--dwui-border-color-form-error, light-dark(orangered, #ff7b5c));
+  outline-offset: 1px;
+}
+
 /* inputは透明なので、フォーカスリングは見えている溝に描く */
 :where(.dwui-switch-button > label > input:focus-visible ~ .dwui-switch-button-label) {
   outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);

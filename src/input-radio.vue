@@ -169,6 +169,12 @@ defineExpose({
   margin-left: var(--dwui-gap-input-radio, 2px);
 }
 
+/* ラジオはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */
+:where(.dwui-input-radio.dwui-error > label > input) {
+  outline: 1px solid var(--dwui-border-color-form-error, light-dark(orangered, #ff7b5c));
+  outline-offset: 1px;
+}
+
 :where(.dwui-input-radio > label > input:focus-visible) {
   outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
   outline-offset: var(--dwui-offset-focus-ring, 2px);

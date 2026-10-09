@@ -29,7 +29,7 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 > * The root element is a `<div>` wrapping a `<label>`, which contains a transparent `<input type="checkbox">`, the track with the labels, and the handle. Clicking anywhere on the switch toggles it.
 > * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, and `disabled` are props, because they have to reach the checkbox inside.
 > * The look of the track and the handle is changed with the CSS variables below, and the labels with the slots. There are no class props for the parts.
-> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. No default error style is provided. Style it in your application, for example `.dwui-switch-button.dwui-error .dwui-switch-button-label`. See [Validation](../../README.md#-validation) for how to provide the error observer.
+> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. The error is shown with an outline around the track. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
 
@@ -74,15 +74,16 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 
 ##### 🎨 Styling
 
-| CSS variable                              | Description |
-| ----------------------------------------- | ----------- |
-| `--dwui-background-switch-button`         | Background of the track while off. Defaults to `#eceeef` in light and `#4a4d55` in dark. |
-| `--dwui-background-switch-button-checked` | Background of the track while on. Defaults to `#47a8d8`. |
-| `--dwui-color-text-switch-button`         | Color of the label while off. Defaults to `#aaaaaa` in light and `#a0a4ab` in dark. |
-| `--dwui-color-text-switch-button-checked` | Color of the label while on. Defaults to `#ffffff`. |
-| `--dwui-background-switch-button-handle`  | Background of the handle. Defaults to a gray gradient. |
-| `--dwui-width-focus-ring`                 | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring`         | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`                | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable                              | Description                                                          | Default                                                            |
+| ----------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `--dwui-background-switch-button`         | Background of the track while off.                                   | `#eceeef` (light)<br>`#4a4d55` (dark)                              |
+| `--dwui-background-switch-button-checked` | Background of the track while on.                                    | `#47a8d8`                                                          |
+| `--dwui-color-text-switch-button`         | Color of the label while off.                                        | `#aaaaaa` (light)<br>`#a0a4ab` (dark)                              |
+| `--dwui-color-text-switch-button-checked` | Color of the label while on.                                         | `#ffffff`                                                          |
+| `--dwui-background-switch-button-handle`  | Background of the handle.                                            | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` |
+| `--dwui-border-color-form-error`          | Color of the outline around the track while the switch has an error. | `orangered` (light)<br>`#ff7b5c` (dark)                            |
+| `--dwui-width-focus-ring`                 | Width of the focus ring.                                             | `2px`                                                              |
+| `--dwui-outline-color-focus-ring`         | Color of the focus ring.                                             | `Highlight`                                                        |
+| `--dwui-offset-focus-ring`                | Offset of the focus ring.                                            | `2px`                                                              |
 
 > 💡 The checkbox is transparent, so the focus ring is drawn on the track.
