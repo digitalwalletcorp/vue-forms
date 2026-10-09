@@ -114,8 +114,8 @@ app.provide(inputDateOptionsKey, {
 
 ##### 🎨 Styling
 
-| CSS variable                                     | Description                                                                | Default                                                    |
-| ------------------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
 | `--dwui-background-form-error`                   | Background of the input while it has an error.                             | `#fed0e0` (light)<br>`#5c2633` (dark)                      |
 | `--dwui-border-color-form-error`                 | Border color of the input while it has an error.                           | `orangered` (light)<br>`#ff7b5c` (dark)                    |
 | `--dwui-color-text-form-error`                   | Text color of the input while it has an error.                             | `#000000` (light)<br>`#ffe3ea` (dark)                      |

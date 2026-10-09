@@ -74,8 +74,8 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 
 ##### 🎨 Styling
 
-| CSS variable                              | Description                                                          | Default                                                            |
-| ----------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
 | `--dwui-background-switch-button`         | Background of the track while off.                                   | `#eceeef` (light)<br>`#4a4d55` (dark)                              |
 | `--dwui-background-switch-button-checked` | Background of the track while on.                                    | `#47a8d8`                                                          |
 | `--dwui-color-text-switch-button`         | Color of the label while off.                                        | `#aaaaaa` (light)<br>`#a0a4ab` (dark)                              |

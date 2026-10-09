@@ -68,8 +68,8 @@ A single-line text input. It filters what the user types, converts the value to 
 
 ##### 🎨 Styling
 
-| CSS variable                      | Description                                | Default                                 |
-| --------------------------------- | ------------------------------------------ | --------------------------------------- |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
 | `--dwui-background-form-error`    | Background while the input has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
 | `--dwui-border-color-form-error`  | Border color while the input has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
 | `--dwui-color-text-form-error`    | Text color while the input has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |

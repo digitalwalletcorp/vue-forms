@@ -71,8 +71,8 @@ A password input whose text can be shown and hidden, with a button that creates 
 
 ##### 🎨 Styling
 
-| CSS variable                       | Description                              | Default     |
-| ---------------------------------- | ---------------------------------------- | ----------- |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
 | `--dwui-gap-toggle-input-password` | Space between the input and the buttons. | `2px`       |
 | `--dwui-width-focus-ring`          | Width of the focus ring of the buttons.  | `2px`       |
 | `--dwui-outline-color-focus-ring`  | Color of the focus ring of the buttons.  | `Highlight` |

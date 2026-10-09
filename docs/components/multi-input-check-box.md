@@ -67,8 +67,8 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 
 ##### 🎨 Styling
 
-| CSS variable                       | Description                                                     | Default                                 |
-| ---------------------------------- | --------------------------------------------------------------- | --------------------------------------- |
+| CSS variable        | Description               | Default     |
+| ------------------- | ------------------------- | ----------- |
 | `--dwui-gap-multi-input-check-box` | Space between the checkbox and the label.                       | `2px`                                   |
 | `--dwui-border-color-form-error`   | Color of the outline around the checkbox while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
 | `--dwui-width-focus-ring`          | Width of the focus ring.                                        | `2px`                                   |
