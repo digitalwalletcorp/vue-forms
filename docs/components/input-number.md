@@ -26,14 +26,14 @@ A number input. The value is always bound as a number, settled when the input lo
 
 ##### 🔧 Props
 
-| Prop         | Type             | Description |
-| ------------ | ---------------- | ----------- |
-| `modelValue` | `number \| null` | The bound value. |
-| `min`        | `number`         | The minimum value. A smaller value is corrected to this value on blur. Also set to the `min` attribute. |
-| `max`        | `number`         | The maximum value. A larger value is corrected to this value on blur. Also set to the `max` attribute. |
-| `scale`      | `number`         | The maximum number of digits after the decimal point. Extra digits are cut off while typing. With `0`, the decimal point cannot be typed. A negative value throws `VueFormsError`. |
-| `vid`        | `string`         | The key of the validation rules. The errors of this key are shown on this input. |
-| `index`      | `number`         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type             | Default | Description |
+| ------------ | ---------------- | ------- | ----------- |
+| `modelValue` | `number \| null` |         | The bound value. |
+| `min`        | `number`         |         | The minimum value. A smaller value is corrected to this value on blur. Also set to the `min` attribute. |
+| `max`        | `number`         |         | The maximum value. A larger value is corrected to this value on blur. Also set to the `max` attribute. |
+| `scale`      | `number`         |         | The maximum number of digits after the decimal point. Extra digits are cut off while typing. With `0`, the decimal point cannot be typed. A negative value throws `VueFormsError`. |
+| `vid`        | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
+| `index`      | `number`         |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -54,13 +54,13 @@ A number input. The value is always bound as a number, settled when the input lo
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the input has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
-| `--dwui-border-color-form-error`  | Border color while the input has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-color-text-form-error`    | Text color while the input has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                   | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                   | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                  | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`    | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
+| `--dwui-color-text-form-error`    | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

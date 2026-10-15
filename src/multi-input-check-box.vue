@@ -4,7 +4,7 @@
 -->
 <template>
   <div
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     class="dwui-multi-input-check-box"
     :class="{ 'dwui-error': hasError }"
   >
@@ -34,8 +34,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import type { NumberModelType, StringModelType } from '@/types/form';
 
 interface Props {

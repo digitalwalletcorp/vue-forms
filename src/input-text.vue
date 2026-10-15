@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputText"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="text"
     :value="props.modelValue"
     class="dwui-input-text"
@@ -20,9 +20,9 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { NumberUtil } from '@digitalwalletcorp/utils';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, NumberModelType, StringModelType } from '@/types/form';
 

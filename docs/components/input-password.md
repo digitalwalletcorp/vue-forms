@@ -21,13 +21,13 @@ A password input. It filters what the user types and shows validation errors fro
 
 ##### 🔧 Props
 
-| Prop          | Type                       | Description |
-| ------------- | -------------------------- | ----------- |
-| `modelValue`  | `string \| null`           | The bound value. |
-| `vid`         | `string`                   | The key of the validation rules. The errors of this key are shown on this input. |
-| `index`       | `number`                   | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
-| `allowType`   | `AllowType`                | Removes characters that do not match the type while typing. See [Allow Types](./input-text.md#allow-types). |
-| `allowRegexp` | `string \| RegExp \| null` | Removes characters that make the value not match the regular expression while typing. |
+| Prop          | Type                       | Default | Description |
+| ------------- | -------------------------- | ------- | ----------- |
+| `modelValue`  | `string \| null`           |         | The bound value. |
+| `vid`         | `string`                   |         | The key of the validation rules. The errors of this key are shown on this input. |
+| `index`       | `number`                   |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `allowType`   | `AllowType`                |         | Removes characters that do not match the type while typing. See [Allow Types](./input-text.md#allow-types). |
+| `allowRegexp` | `string \| RegExp \| null` |         | Removes characters that make the value not match the regular expression while typing. |
 
 ##### 📣 Events
 
@@ -48,13 +48,13 @@ A password input. It filters what the user types and shows validation errors fro
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the input has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
-| `--dwui-border-color-form-error`  | Border color while the input has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-color-text-form-error`    | Text color while the input has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                   | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                   | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                  | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`    | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
+| `--dwui-color-text-form-error`    | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

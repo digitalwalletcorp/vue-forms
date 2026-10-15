@@ -27,20 +27,20 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 
 ##### 🔧 Props
 
-| Prop         | Type                           | Description |
-| ------------ | ------------------------------ | ----------- |
-| `modelValue` | `(string \| number \| null)[]` | The bound array. Required. The checkbox is checked when it contains `value`. |
-| `value`      | `string \| number \| null`     | The value of this checkbox, added to the array when checked. |
-| `modelType`  | `'string' \| 'number'`         | The type of the elements of the array. Defaults to `'string'`. With `'number'`, the elements are bound as numbers. |
-| `id`         | `string`                       | The id of the checkbox. |
-| `name`       | `string`                       | The name of the checkbox. |
-| `disabled`   | `boolean`                      | Disables the checkbox. |
-| `inputClass` | `ClassValue`                   | Class for the checkbox. |
-| `inputStyle` | `StyleValue`                   | Style for the checkbox. |
-| `labelClass` | `ClassValue`                   | Class for the `<span>` wrapping the label text. |
-| `labelStyle` | `StyleValue`                   | Style for the `<span>` wrapping the label text. |
-| `vid`        | `string`                       | The key of the validation rules. The errors of this key are shown on this checkbox. |
-| `index`      | `number`                       | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type                           | Default    | Description |
+| ------------ | ------------------------------ | ---------- | ----------- |
+| `modelValue` | `(string \| number \| null)[]` |            | The bound array. Required. The checkbox is checked when it contains `value`. |
+| `value`      | `string \| number \| null`     |            | The value of this checkbox, added to the array when checked. |
+| `modelType`  | `'string' \| 'number'`         | `'string'` | The type of the elements of the array. With `'number'`, the elements are bound as numbers. |
+| `id`         | `string`                       |            | The id of the checkbox. |
+| `name`       | `string`                       |            | The name of the checkbox. |
+| `disabled`   | `boolean`                      |            | Disables the checkbox. |
+| `inputClass` | `ClassValue`                   |            | Class for the checkbox. |
+| `inputStyle` | `StyleValue`                   |            | Style for the checkbox. |
+| `labelClass` | `ClassValue`                   |            | Class for the `<span>` wrapping the label text. |
+| `labelStyle` | `StyleValue`                   |            | Style for the `<span>` wrapping the label text. |
+| `vid`        | `string`                       |            | The key of the validation rules. The errors of this key are shown on this checkbox. |
+| `index`      | `number`                       |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -67,12 +67,12 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-gap-multi-input-check-box` | Space between the checkbox and the label.                       | `2px`                                   |
-| `--dwui-border-color-form-error`   | Color of the outline around the checkbox while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-width-focus-ring`          | Width of the focus ring.                                        | `2px`                                   |
-| `--dwui-outline-color-focus-ring`  | Color of the focus ring.                                        | `Highlight`                             |
-| `--dwui-offset-focus-ring`         | Offset of the focus ring.                                       | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-gap-multi-input-check-box` | `2px`                                   | Space between the checkbox and the label. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the checkbox while it has an error. |
+| `--dwui-width-focus-ring`          | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`         | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Each checkbox has a right margin of `4px` by default, so that checkboxes placed side by side are spaced apart. Override it with your CSS, for example `.dwui-multi-input-check-box { margin-right: 8px; }`.

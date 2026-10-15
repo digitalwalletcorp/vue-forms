@@ -14,16 +14,15 @@ Form components for Vue 3.
 #### 📦 Installation
 
 ```bash
-npm install @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n floating-vue
+npm install @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n
 # or
-yarn add @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n floating-vue
+yarn add @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n
 ```
 
 > ##### ⚠️ Requirements
 >
 > * **Vue 3.5.29+**: Props are typed with Vue's `ClassValue`, which is exported since Vue 3.5.29.
 > * **vue-i18n 11.0.0+**: Error messages are translated with the i18n instance of your application. Create it with `legacy: false`.
-> * **floating-vue 5.0.0+**: Error messages are shown with its tooltip, and the selection list of `MultiSelectBox` and the picker of `InputDate` with its dropdown. Load its stylesheet in your application as usual.
 > * **@digitalwalletcorp/utils 0.2.0+**: Used as typescript libraries.
 > * **@digitalwalletcorp/vue-svg-icons 1.15.3+**: Used for the icons in components.
 
@@ -158,14 +157,14 @@ type ValidationRule = {
 
 ##### Rule Configuration (`ValidationRule`)
 
-| Property | Type | Description |
-| -------- | ---- | ----------- |
-| `rule` | `boolean` \| `boolean[]` | Trigger condition for the error. By default, evaluating to `true` triggers an error (reversed when `condition: 'valid'`). Pass a `boolean[]` to evaluate array/row-based items. |
-| `code` | `string` | An `i18n` message key or a raw text string. When an `i18n` key is specified, it is translated along with `bind` parameters. If a raw text string is passed, it is displayed directly as the error message. |
-| `bind` | `string[]` | (Optional) Translation keys passed as parameters to the `code` message. In array-based rules, `'$index'` is dynamically replaced with the 1-based row index. Note: Ignored if `code` does not recognize as `i18n` key. |
-| `condition` | `'valid'` \| `'invalid'` | (Optional) Inverts rule evaluation logic. When set to `'valid'`, evaluating to `false` triggers an error. |
-| `ruleId` | `string` | (Optional) The ID of the rule, referred to by `prerequisite` of other rules. |
-| `prerequisite` | `string` \| `string[]` | (Optional) The rules that this rule depends on. If one of them already has an error, this rule evaluation is skipped. Specify `ruleId` for a rule of the same key, or `key.ruleId` for a rule of another key. In row-based checks, the rule of the same row is referred to. With `key.ruleId`, the rule of a key without rows (e.g., a header item) is also referred to. |
+| Property       | Type                     | Default | Description |
+| -------------- | ------------------------ | ------- | ----------- |
+| `rule`         | `boolean` \| `boolean[]` |         | Trigger condition for the error. By default, evaluating to `true` triggers an error (reversed when `condition: 'valid'`). Pass a `boolean[]` to evaluate array/row-based items. |
+| `code`         | `string`                 |         | An `i18n` message key or a raw text string. When an `i18n` key is specified, it is translated along with `bind` parameters. If a raw text string is passed, it is displayed directly as the error message. |
+| `bind`         | `string[]`               |         | (Optional) Translation keys passed as parameters to the `code` message. In array-based rules, `'$index'` is dynamically replaced with the 1-based row index. Note: Ignored if `code` does not recognize as `i18n` key. |
+| `condition`    | `'valid'` \| `'invalid'` |         | (Optional) Inverts rule evaluation logic. When set to `'valid'`, evaluating to `false` triggers an error. |
+| `ruleId`       | `string`                 |         | (Optional) The ID of the rule, referred to by `prerequisite` of other rules. |
+| `prerequisite` | `string` \| `string[]`   |         | (Optional) The rules that this rule depends on. If one of them already has an error, this rule evaluation is skipped. Specify `ruleId` for a rule of the same key, or `key.ruleId` for a rule of another key. In row-based checks, the rule of the same row is referred to. With `key.ruleId`, the rule of a key without rows (e.g., a header item) is also referred to. |
 
 ##### Key Behaviors & Scope
 - **Array Rules (`rule: boolean[]`):** Each element is checked independently per row. Errors are stored under the indexed key format `${key}[${index}]` matching the input's `index` prop.
@@ -184,6 +183,37 @@ type ValidationRule = {
 | `tooltip`          | Returns the translated messages for a `vid` (and `index`), from an observer given as the argument. Call it while a component is rendering. |
 
 `doValidate` throws `VueFormsError` when the error observer is missing or an item key is not in the rules.
+
+##### 💬 Error Tooltip
+
+Each input shows its error messages in a tooltip on its right, while the mouse is over it or the focus is inside it.
+The tooltip uses the HTML `popover` attribute. Ensure your target browsers support the Popover API.
+
+To show the errors of your own input component in the same way, use the `vErrorTooltip` directive with the `message` of `useInputError`.
+
+```vue
+<script setup lang="ts">
+import { useInputError, vErrorTooltip } from '@digitalwalletcorp/vue-forms';
+
+const props = defineProps<{ vid?: string }>();
+const { hasError, message } = useInputError(() => props.vid);
+</script>
+
+<template>
+  <input v-error-tooltip="message" :class="{ 'my-error': hasError }">
+</template>
+```
+
+| CSS variable                             | Default                         | Description |
+| ---------------------------------------- | ------------------------------- | ----------- |
+| `--dwui-background-form-tooltip-error`   | `#cf1e5c`                       | Background of the tooltip and its arrow. |
+| `--dwui-border-color-form-tooltip-error` | Same as the background          | Border color of the tooltip. |
+| `--dwui-color-text-form-tooltip-error`   | `aliceblue`                     | Text color of the tooltip. |
+| `--dwui-padding-form-tooltip-error`      | `6px 10px`                      | Padding of the tooltip. |
+| `--dwui-radius-form-tooltip-error`       | `4px`                           | Corner radius of the tooltip. |
+| `--dwui-max-width-form-tooltip-error`    | `calc(100vw - 16px)`            | Maximum width of the tooltip. |
+| `--dwui-max-height-form-tooltip-error`   | `calc(100vh - 16px)`            | Maximum height of the tooltip. Messages taller than this scroll inside it. |
+| `--dwui-box-shadow-form-tooltip-error`   | `0 2px 8px rgba(0, 0, 0, 0.25)` | Shadow of the tooltip. |
 
 ##### 🏷️ Labels
 

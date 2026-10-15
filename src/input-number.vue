@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputNumber"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="number"
     :value="props.modelValue"
     :min="props.min"
@@ -19,8 +19,8 @@
 
 <script setup lang="ts">
 import { onBeforeMount, ref } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import { VueFormsError } from '@/errors';
 import type { NumberModelType } from '@/types/form';
 

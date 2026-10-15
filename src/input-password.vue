@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputPassword"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="password"
     :value="props.modelValue"
     class="dwui-input-password"
@@ -17,8 +17,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, StringModelType } from '@/types/form';
 

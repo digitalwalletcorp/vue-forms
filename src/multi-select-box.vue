@@ -4,54 +4,55 @@
 -->
 <template>
   <div class="dwui-multi-select-box">
-    <Dropdown
-      :shown="shown"
-      :triggers="[]"
+    <!-- vidを指定してerrorObserverが機能するようにしてあるので、生のtextareaではなくTextAreaを利用する -->
+    <TextArea
+      ref="refTextArea"
+      :model-value="displayLabel"
+      :vid="props.vid"
+      :index="props.index"
+      :id="props.id"
+      :name="props.name"
+      :cols="props.cols"
+      :rows="props.rows"
+      :disabled="props.disabled"
+      readonly
+      :class="props.inputClass"
+      :style="props.inputStyle"
+      @click="onClickTextArea"
+      @keydown="onKeydownTextArea"
+    />
+    <AnchoredPopover
+      ref="refPopover"
+      class="dwui-dropdown"
+      mode="manual"
+      :anchor="anchor"
       placement="bottom-start"
-      popper-class="dwui-dropdown"
-      @update:shown="onUpdateShown"
-      @apply-hide="emit('emit:listClosed')"
+      :arrow="false"
+      @open="onOpenList"
+      @close="onCloseList"
     >
-      <!-- vidを指定してerrorObserverが機能するようにしてあるので、生のtextareaではなくTextAreaを利用する -->
-      <TextArea
-        ref="refTextArea"
-        :model-value="displayLabel"
-        :vid="props.vid"
-        :index="props.index"
-        :id="props.id"
-        :name="props.name"
-        :cols="props.cols"
-        :rows="props.rows"
-        :disabled="props.disabled"
-        readonly
-        :class="props.inputClass"
-        :style="props.inputStyle"
-        @click="onClickTextArea"
-        @keydown="onKeydownTextArea"
+      <MultiSelectBoxList
+        v-if="shown"
+        :model-value="props.modelValue"
+        :items="props.items"
+        :no-blank="props.noBlank"
+        :button-labels="props.buttonLabels"
+        :button-class="props.buttonClass"
+        :button-style="props.buttonStyle"
+        @emit:apply="onApply"
+        @emit:close="closeList"
       />
-      <template #popper>
-        <MultiSelectBoxList
-          v-if="shown"
-          :model-value="props.modelValue"
-          :items="props.items"
-          :no-blank="props.noBlank"
-          :button-labels="props.buttonLabels"
-          :button-class="props.buttonClass"
-          :button-style="props.buttonStyle"
-          @emit:apply="onApply"
-          @emit:close="shown = false"
-        />
-      </template>
-    </Dropdown>
+    </AnchoredPopover>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { Dropdown } from 'floating-vue';
 import { resolveLabel } from '@/internal/form-helper';
+import { useLightDismiss } from '@/internal/use-light-dismiss';
 import TextArea from '@/text-area.vue';
+import AnchoredPopover from '@/internal/anchored-popover.vue';
 import MultiSelectBoxList from '@/internal/multi-select-box-list.vue';
 import type { GroupValueLabelPair, MultiSelectBoxButtonLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
@@ -109,8 +110,14 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const refTextArea = ref<InstanceType<typeof TextArea>>();
+const refPopover = ref<InstanceType<typeof AnchoredPopover>>();
 
 const shown = ref(false);
+
+const lightDismiss = useLightDismiss(
+  target => (refTextArea.value?.getInstance()?.contains(target) ?? false) || (refPopover.value?.element?.contains(target) ?? false),
+  () => closeList()
+);
 
 /** テキストエリアの右下からこの範囲をクリックした場合は、リサイズの操作とみなしてリストを開かない */
 const RESIZE_HANDLE_SIZE = 20;
@@ -125,37 +132,56 @@ const displayLabel = computed(() => {
   return props.lineFeed ? labels.join('\n') : labels.join(', ');
 });
 
+const anchor = computed((): HTMLElement | undefined => refTextArea.value?.getInstance());
+
 const onClickTextArea = (e: MouseEvent) => {
   const target = e.target as HTMLTextAreaElement;
   const rect = target.getBoundingClientRect();
   if (rect.right - RESIZE_HANDLE_SIZE < e.clientX && rect.bottom - RESIZE_HANDLE_SIZE < e.clientY) {
     return;
   }
-  openList();
+  void openList();
 };
 
 const onKeydownTextArea = (e: KeyboardEvent) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
-    openList();
+    void openList();
   }
-};
-
-const onUpdateShown = (value: boolean) => {
-  shown.value = value;
 };
 
 const onApply = (values: (StringModelType | NumberModelType)[]) => {
   emitChange(sortByItems(values));
 };
 
+const onOpenList = () => {
+  lightDismiss.activate();
+};
+
+const onCloseList = () => {
+  lightDismiss.deactivate();
+  shown.value = false;
+  emit('emit:listClosed');
+};
+
 /**
  * 選択リストを開く
+ * リストを描画してから位置を測るため、描画を待ってからパネルを開く
  */
-const openList = () => {
-  if (!props.disabled) {
-    shown.value = true;
+const openList = async () => {
+  if (props.disabled || shown.value) {
+    return;
   }
+  shown.value = true;
+  await nextTick();
+  refPopover.value?.show();
+};
+
+/**
+ * 選択リストを閉じる
+ */
+const closeList = () => {
+  refPopover.value?.hide();
 };
 
 /**
@@ -241,22 +267,11 @@ defineExpose({
   cursor: pointer;
 }
 
-/*
- * ドロップダウンのパネル(floating-vueのdropdownテーマ)の配色を、ページのcolor-schemeに合わせる。
- * テーマ側の指定(.v-popper--theme-dropdown .v-popper__inner)より詳細度を上げないと既定の白が勝つため、
- * ここだけは:where()で詳細度を0にせず、クラスを重ねて上書きする。色の変更は--dwui-*の変数で行う
- */
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__inner {
-  border-color: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
-  background: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
-  color: var(--dwui-color-text-dropdown, light-dark(#000000, #e6e6e6));
-}
-
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__arrow-inner {
-  border-color: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
-}
-
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__arrow-outer {
-  border-color: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
+/* ドロップダウンのパネルの配色は --dwui-*-dropdown で受け取る。余白はリスト側が持つ */
+:where(.dwui-dropdown) {
+  --dwui-padding-anchored-popover: 0;
+  --dwui-border-color-anchored-popover: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
+  --dwui-background-anchored-popover: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
+  --dwui-color-text-anchored-popover: var(--dwui-color-text-dropdown, light-dark(#000000, #e6e6e6));
 }
 </style>

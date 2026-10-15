@@ -30,21 +30,21 @@ A slider that binds a number. It can show tick marks and the current value, and 
 
 ##### 🔧 Props
 
-| Prop           | Type                      | Description |
-| -------------- | ------------------------- | ----------- |
-| `modelValue`   | `number \| null`          | The bound value. |
-| `min`          | `number`                  | The minimum value. |
-| `max`          | `number`                  | The maximum value. |
-| `step`         | `number`                  | The step between values. |
-| `tickmarks`    | `ValueLabelPair<number>[]` | The tick marks. A mark is drawn at each `value`, with `label` as its text. Give an empty string to draw a mark without text. A label can be a function that returns the text, to follow the language. |
-| `visibleValue` | `boolean`                 | Shows the current value on the right of the slider. Defaults to `true`. |
-| `id`           | `string`                  | The id of the slider. |
-| `name`         | `string`                  | The name of the slider. |
-| `disabled`     | `boolean`                 | Disables the slider. |
-| `inputClass`   | `ClassValue`              | Class for the slider. |
-| `inputStyle`   | `StyleValue`              | Style for the slider. |
-| `vid`          | `string`                  | The key of the validation rules. The errors of this key are shown on this slider. |
-| `index`        | `number`                  | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop           | Type                       | Default | Description |
+| -------------- | -------------------------- | ------- | ----------- |
+| `modelValue`   | `number \| null`           |         | The bound value. |
+| `min`          | `number`                   |         | The minimum value. |
+| `max`          | `number`                   |         | The maximum value. |
+| `step`         | `number`                   |         | The step between values. |
+| `tickmarks`    | `ValueLabelPair<number>[]` |         | The tick marks. A mark is drawn at each `value`, with `label` as its text. Give an empty string to draw a mark without text. A label can be a function that returns the text, to follow the language. |
+| `visibleValue` | `boolean`                  | `true`  | Shows the current value on the right of the slider. |
+| `id`           | `string`                   |         | The id of the slider. |
+| `name`         | `string`                   |         | The name of the slider. |
+| `disabled`     | `boolean`                  |         | Disables the slider. |
+| `inputClass`   | `ClassValue`               |         | Class for the slider. |
+| `inputStyle`   | `StyleValue`               |         | Style for the slider. |
+| `vid`          | `string`                   |         | The key of the validation rules. The errors of this key are shown on this slider. |
+| `index`        | `number`                   |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -64,12 +64,12 @@ A slider that binds a number. It can show tick marks and the current value, and 
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-gap-input-range`          | Space between the slider and the current value.               | `4px`                                   |
-| `--dwui-border-color-form-error`  | Color of the outline around the slider while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                                      | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                                      | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                                     | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-gap-input-range`          | `4px`                                   | Space between the slider and the current value. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the slider while it has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
 
 > 💡 The current value is an `<output>` element with the `dwui-input-range-value` class. Style it in your application.

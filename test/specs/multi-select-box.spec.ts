@@ -1,10 +1,11 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import MultiSelectBox from '@/multi-select-box.vue';
 import { errorObserverKey } from '@/error-observer';
 import type { ValidationError } from '@/validation';
 import { createTestI18n } from '#/helpers/i18n';
+import { installPopoverApi } from '#/helpers/popover';
 
 type MultiSelectBoxProps = InstanceType<typeof MultiSelectBox>['$props'];
 
@@ -35,15 +36,6 @@ const fruits = [
   }
 ];
 
-/**
- * ドロップダウンの表示・非表示が描画に反映されるまで待つ
- * floating-vueはタイマーで表示を切り替えるため、Promiseの解決だけでは反映されない
- */
-const settle = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0));
-  await flushPromises();
-};
-
 const textArea = (wrapper: ReturnType<typeof mountMultiSelectBox>): HTMLTextAreaElement => wrapper.find('textarea').element;
 
 /**
@@ -66,7 +58,7 @@ const placeTextArea = (wrapper: ReturnType<typeof mountMultiSelectBox>) => {
 
 /**
  * テキストエリアの中央をクリックして選択リストを開き、リストの要素を返す
- * floating-vueがドロップダウンを描画するタイミングは一定でないため、要素が現れるまで待つ
+ * リストは描画を待ってから開くため、描画の完了まで待つ
  */
 const openList = async (wrapper: ReturnType<typeof mountMultiSelectBox>): Promise<HTMLElement> => {
   placeTextArea(wrapper);
@@ -74,27 +66,27 @@ const openList = async (wrapper: ReturnType<typeof mountMultiSelectBox>): Promis
     clientX: 100,
     clientY: 20
   });
-  let list: HTMLElement | null = null;
-  for (let i = 0; i < 20 && !list; i++) {
-    await settle();
-    list = document.body.querySelector<HTMLElement>('.dwui-multi-select-box-list');
-  }
-  return list!;
+  await flushPromises();
+  return document.body.querySelector<HTMLElement>('.dwui-multi-select-box-list')!;
 };
 
 const clickButton = async (list: HTMLElement, label: string) => {
   const button = Array.from(list.querySelectorAll('button')).find(b => b.textContent?.trim() === label)!;
   button.click();
-  await settle();
+  await flushPromises();
 };
 
 const checkItem = async (list: HTMLElement, label: string) => {
   const target = Array.from(list.querySelectorAll('label')).find(l => l.textContent?.trim() === label)!;
   target.querySelector('input')!.click();
-  await settle();
+  await flushPromises();
 };
 
 describe('MultiSelectBox', () => {
+  beforeEach(() => {
+    installPopoverApi();
+  });
+
   afterEach(() => {
     mounted.splice(0).forEach(wrapper => wrapper.unmount());
   });
@@ -185,14 +177,14 @@ describe('MultiSelectBox', () => {
         clientX: 195,
         clientY: 35
       });
-      await settle();
+      await flushPromises();
       expect(document.body.querySelector('.dwui-multi-select-box-list')).toBeNull();
     });
 
     it('opens the list with the Enter key', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items: fruits });
       await wrapper.find('textarea').trigger('keydown', { key: 'Enter' });
-      await settle();
+      await flushPromises();
       expect(document.body.querySelector('.dwui-multi-select-box-list')).not.toBeNull();
     });
 
@@ -206,10 +198,6 @@ describe('MultiSelectBox', () => {
       const list = await openList(wrapper);
       await checkItem(list, 'Banana');
       await clickButton(list, 'Close');
-      // floating-vueがapply-hideを出すタイミングは一定でないため、出るまで待つ
-      for (let i = 0; i < 20 && !wrapper.emitted('emit:listClosed'); i++) {
-        await settle();
-      }
       expect(wrapper.emitted('update:modelValue')).toBeUndefined();
       expect(wrapper.emitted('emit:listClosed')).toHaveLength(1);
     });

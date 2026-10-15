@@ -4,7 +4,7 @@
 <template>
   <textarea
     ref="refTextArea"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     :value="props.modelValue ?? ''"
     :maxlength="props.maxlength"
     class="dwui-text-area"
@@ -19,8 +19,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, StringModelType } from '@/types/form';
 

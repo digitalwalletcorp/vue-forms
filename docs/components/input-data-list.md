@@ -26,21 +26,21 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 
 ##### 🔧 Props
 
-| Prop           | Type             | Description |
-| -------------- | ---------------- | ----------- |
-| `modelValue`   | `string \| null` | The bound value. |
-| `items`        | `string[]`       | The suggestions. Defaults to an empty array. |
-| `id`           | `string`         | The id of the input. |
-| `name`         | `string`         | The name of the input. |
-| `placeholder`  | `string`         | The placeholder of the input. |
-| `maxlength`    | `number`         | The maximum length of the input. |
-| `autocomplete` | `'on' \| 'off'`  | The `autocomplete` attribute of the input. |
-| `readonly`     | `boolean`        | Makes the input read-only. |
-| `disabled`     | `boolean`        | Disables the input. |
-| `inputClass`   | `ClassValue`     | Class for the input. |
-| `inputStyle`   | `StyleValue`     | Style for the input. |
-| `vid`          | `string`         | The key of the validation rules. The errors of this key are shown on this input. |
-| `index`        | `number`         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop           | Type             | Default | Description |
+| -------------- | ---------------- | ------- | ----------- |
+| `modelValue`   | `string \| null` |         | The bound value. |
+| `items`        | `string[]`       | `[]`    | The suggestions. |
+| `id`           | `string`         |         | The id of the input. |
+| `name`         | `string`         |         | The name of the input. |
+| `placeholder`  | `string`         |         | The placeholder of the input. |
+| `maxlength`    | `number`         |         | The maximum length of the input. |
+| `autocomplete` | `'on' \| 'off'`  |         | The `autocomplete` attribute of the input. |
+| `readonly`     | `boolean`        |         | Makes the input read-only. |
+| `disabled`     | `boolean`        |         | Disables the input. |
+| `inputClass`   | `ClassValue`     |         | Class for the input. |
+| `inputStyle`   | `StyleValue`     |         | Style for the input. |
+| `vid`          | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
+| `index`        | `number`         |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -63,13 +63,13 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background of the input while it has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
-| `--dwui-border-color-form-error`  | Border color of the input while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-color-text-form-error`    | Text color of the input while it has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                         | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                         | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                        | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`    | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background of the input while it has an error. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Border color of the input while it has an error. |
+| `--dwui-color-text-form-error`    | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color of the input while it has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable in every theme.

@@ -5,7 +5,7 @@ tickmarksを指定すると目盛りを表示する
 -->
 <template>
   <div
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     class="dwui-input-range"
     :class="{ 'dwui-error': hasError }"
   >
@@ -43,8 +43,8 @@ tickmarksを指定すると目盛りを表示する
 <script setup lang="ts">
 import { ref, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
 import type { NumberModelType, ValueLabelPair } from '@/types/form';
 

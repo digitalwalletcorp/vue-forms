@@ -4,7 +4,7 @@
 -->
 <template>
   <div
-    v-tooltip.right="invalidMessage || errorMessage"
+    v-error-tooltip="invalidMessage || errorMessage"
     class="dwui-input-date"
     :class="{ 'dwui-error': invalidMessage || hasError }"
   >
@@ -26,16 +26,9 @@
       @compositionstart="onCompositionStart"
       @compositionend="onCompositionEnd"
     >
-    <Dropdown
-      v-if="showCalendar"
-      class="dwui-input-date-dropdown"
-      :shown="showDatePicker"
-      :triggers="[]"
-      placement="bottom-start"
-      popper-class="dwui-dropdown"
-      @update:shown="showDatePicker = $event"
-    >
+    <template v-if="showCalendar">
       <button
+        ref="refButton"
         type="button"
         class="dwui-input-date-button"
         :class="props.buttonClass"
@@ -54,7 +47,16 @@
           :duration="100"
         />
       </button>
-      <template #popper>
+      <AnchoredPopover
+        ref="refPopover"
+        class="dwui-dropdown"
+        mode="manual"
+        :anchor="refButton"
+        placement="bottom-start"
+        :arrow="false"
+        @open="onOpenDatePicker"
+        @close="onCloseDatePicker"
+      >
         <DatePicker
           v-if="showDatePicker"
           :model-value="props.modelValue"
@@ -64,23 +66,25 @@
           @emit:select-day="emitSelectDay"
           @emit:change-time="emitChangeTime"
         />
-      </template>
-    </Dropdown>
+      </AnchoredPopover>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, inject, nextTick, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { Dropdown, vTooltip } from 'floating-vue';
 import { useI18n } from 'vue-i18n';
 import { SvgCalendar, SvgClock } from '@digitalwalletcorp/vue-svg-icons';
 import { useInputError } from '@/error-observer';
 import { VueFormsError } from '@/errors';
 import { inputDateOptionsKey } from '@/input-date-options';
 import type { InputDateHoliday } from '@/input-date-options';
+import AnchoredPopover from '@/internal/anchored-popover.vue';
 import { isValidDateValue } from '@/internal/date';
 import DatePicker from '@/internal/date-picker.vue';
+import { vErrorTooltip } from '@/internal/error-tooltip';
+import { useLightDismiss } from '@/internal/use-light-dismiss';
 
 interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -165,6 +169,13 @@ const selectionStart = ref(0);
 const selectionEnd = ref(0);
 
 const refInputDate = ref<HTMLInputElement>();
+const refButton = ref<HTMLButtonElement>();
+const refPopover = ref<InstanceType<typeof AnchoredPopover>>();
+
+const lightDismiss = useLightDismiss(
+  target => (refButton.value?.contains(target) ?? false) || (refPopover.value?.element?.contains(target) ?? false),
+  () => closeDatePicker()
+);
 
 /**
  * フォーマット種別に応じたテンプレート(1文字づつの配列)
@@ -584,11 +595,35 @@ const onInput = (e: Event) => {
 
 /**
  * 日付・時刻の選択の開閉
+ * 開くときは、中身を描画してから位置を測るため、描画を待ってからパネルを開く
  */
-const onToggleDatePicker = (): void => {
-  if (!props.disabled && !props.readonly) {
-    showDatePicker.value = !showDatePicker.value;
+const onToggleDatePicker = async (): Promise<void> => {
+  if (props.disabled || props.readonly) {
+    return;
   }
+  if (showDatePicker.value) {
+    closeDatePicker();
+    return;
+  }
+  showDatePicker.value = true;
+  await nextTick();
+  refPopover.value?.show();
+};
+
+const onOpenDatePicker = (): void => {
+  lightDismiss.activate();
+};
+
+const onCloseDatePicker = (): void => {
+  lightDismiss.deactivate();
+  showDatePicker.value = false;
+};
+
+/**
+ * 日付・時刻の選択を閉じる
+ */
+const closeDatePicker = (): void => {
+  refPopover.value?.hide();
 };
 
 /**
@@ -607,7 +642,7 @@ const onBlur = (e: Event) => {
  * @param {string} date 選択した日付(yyyyMMdd)
  */
 const emitSelectDay = (date: string) => {
-  showDatePicker.value = false;
+  closeDatePicker();
   let value: string;
   switch (props.formatType) {
     case 'monthDay':
@@ -741,11 +776,6 @@ defineExpose({
   color: var(--dwui-color-text-form-error, light-dark(#000000, #ffe3ea));
 }
 
-/* ドロップダウンはボタンを行の高さの箱で包むため、flexにしてボタンの高さに合わせる。blockのままだとアイコンが上に寄る */
-:where(.dwui-input-date-dropdown) {
-  display: flex;
-}
-
 /* ボタンはアイコンだけを見せる */
 :where(.dwui-input-date-button) {
   display: inline-flex;
@@ -769,22 +799,11 @@ defineExpose({
   outline-offset: var(--dwui-offset-focus-ring, 2px);
 }
 
-/*
- * ドロップダウンのパネル(floating-vueのdropdownテーマ)の配色を、ページのcolor-schemeに合わせる。
- * テーマ側の指定(.v-popper--theme-dropdown .v-popper__inner)より詳細度を上げないと既定の白が勝つため、
- * ここだけは:where()で詳細度を0にせず、クラスを重ねて上書きする。色の変更は--dwui-*の変数で行う
- */
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__inner {
-  border-color: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
-  background: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
-  color: var(--dwui-color-text-dropdown, light-dark(#000000, #e6e6e6));
-}
-
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__arrow-inner {
-  border-color: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
-}
-
-.v-popper--theme-dropdown.dwui-dropdown .v-popper__arrow-outer {
-  border-color: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
+/* ドロップダウンのパネルの配色は --dwui-*-dropdown で受け取る。余白は日付・時刻の選択側が持つ */
+:where(.dwui-dropdown) {
+  --dwui-padding-anchored-popover: 0;
+  --dwui-border-color-anchored-popover: var(--dwui-border-color-dropdown, light-dark(#dddddd, #4a4d55));
+  --dwui-background-anchored-popover: var(--dwui-background-dropdown, light-dark(#ffffff, #2d2f34));
+  --dwui-color-text-anchored-popover: var(--dwui-color-text-dropdown, light-dark(#000000, #e6e6e6));
 }
 </style>

@@ -1,5 +1,6 @@
 export * from '@/components';
 export { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/error-observer';
+export { vErrorTooltip } from '@/internal/error-tooltip';
 export { VueFormsError } from '@/errors';
 export { inputDateOptionsKey } from '@/input-date-options';
 export type { InputDateHoliday, InputDateOptions } from '@/input-date-options';

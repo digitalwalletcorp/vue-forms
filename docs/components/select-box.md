@@ -44,14 +44,14 @@ const currencies: ValueLabelPair<string>[] = [
 
 ##### 🔧 Props
 
-| Prop         | Type                                          | Description |
-| ------------ | --------------------------------------------- | ----------- |
-| `modelValue` | `string \| number \| boolean \| null`         | The bound value. When it is `null`, the option whose value is `''` or `null` is selected. |
-| `modelType`  | `'string' \| 'number' \| 'boolean'`           | The type of the bound value. Defaults to `'string'`. With `'number'`, the selected value is bound as a number, and the blank option or an option whose value is `''`, `null`, or `'null'` as `null`. With `'boolean'`, an option whose value is `true` or `false` is bound as a boolean, and the other options, including the blank option, as `null`. |
-| `items`      | `(ValueLabelPair \| GroupValueLabelPair)[]`   | The options. See [Items](#items). |
-| `noBlank`    | `boolean`                                     | Does not place the blank option first. |
-| `vid`        | `string`                                      | The key of the validation rules. The errors of this key are shown on this select. |
-| `index`      | `number`                                      | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type                                  | Default    | Description |
+| ------------ | ------------------------------------- | ---------- | ----------- |
+| `modelValue` | `string \| number \| boolean \| null` |            | The bound value. When it is `null`, the option whose value is `''` or `null` is selected. |
+| `modelType`  | `'string' \| 'number' \| 'boolean'`   | `'string'` | The type of the bound value. With `'number'`, the selected value is bound as a number, and the blank option or an option whose value is `''`, `null`, or `'null'` as `null`. With `'boolean'`, an option whose value is `true` or `false` is bound as a boolean, and the other options, including the blank option, as `null`. |
+| `items`      | `(ValueLabelPair \| GroupValueLabelPair)[]` |            | The options. See [Items](#items). |
+| `noBlank`    | `boolean`                             |            | Does not place the blank option first. |
+| `vid`        | `string`                              |            | The key of the validation rules. The errors of this key are shown on this select. |
+| `index`      | `number`                              |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -74,24 +74,24 @@ const currencies: ValueLabelPair<string>[] = [
 
 ##### Items
 
-| Property   | Type                                  | Description |
-| ---------- | ------------------------------------- | ----------- |
-| `value`    | `string \| number \| boolean \| null` | The value of the option. |
-| `label`    | `LabelText`                           | The label of the option: a string, or a function that returns a string. |
-| `disabled` | `boolean`                             | Makes the option unselectable. |
-| `visible`  | `boolean`                             | Hides the option when `false`. |
-| `optGroup` | `string`                              | Makes the item a group with this label (`GroupValueLabelPair`). Its options are given by `children`. |
-| `children` | `ValueLabelPair[]`                    | The options of the group. |
+| Property   | Type                                  | Default | Description |
+| ---------- | ------------------------------------- | ------- | ----------- |
+| `value`    | `string \| number \| boolean \| null` |         | The value of the option. |
+| `label`    | `LabelText`                           |         | The label of the option: a string, or a function that returns a string. |
+| `disabled` | `boolean`                             |         | Makes the option unselectable. |
+| `visible`  | `boolean`                             |         | Hides the option when `false`. |
+| `optGroup` | `string`                              |         | Makes the item a group with this label (`GroupValueLabelPair`). Its options are given by `children`. |
+| `children` | `ValueLabelPair[]`                    |         | The options of the group. |
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the select has an error.   | `#fed0e0` (light)<br>`#5c2633` (dark)   |
-| `--dwui-border-color-form-error`  | Border color while the select has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-color-text-form-error`    | Text color while the select has an error.   | `#000000` (light)<br>`#ffe3ea` (dark)   |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                    | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                    | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                   | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`    | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the select has an error. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the select has an error. |
+| `--dwui-color-text-form-error`    | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the select has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

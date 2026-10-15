@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputFile"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="file"
     :accept="Array.isArray(props.accept) ? props.accept.join(',') : props.accept"
     class="dwui-input-file"
@@ -15,8 +15,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 
 interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */

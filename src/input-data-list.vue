@@ -4,7 +4,7 @@
 -->
 <template>
   <div
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     class="dwui-input-data-list"
     :class="{ 'dwui-error': hasError }"
   >
@@ -40,8 +40,8 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import type { StringModelType } from '@/types/form';
 
 interface Props {

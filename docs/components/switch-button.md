@@ -33,18 +33,18 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 
 ##### 🔧 Props
 
-| Prop         | Type      | Description |
-| ------------ | --------- | ----------- |
-| `modelValue` | `boolean` | The bound value. `true` means on. |
-| `labelOn`    | `string`  | The label shown while on. The `label-on` slot takes precedence. |
-| `labelOff`   | `string`  | The label shown while off. The `label-off` slot takes precedence. |
-| `bgOn`       | `string`  | The background of the track while on, as a `background` value. Sets `--dwui-background-switch-button-checked`. |
-| `bgOff`      | `string`  | The background of the track while off, as a `background` value. Sets `--dwui-background-switch-button`. |
-| `id`         | `string`  | The id of the checkbox. |
-| `name`       | `string`  | The name of the checkbox. |
-| `disabled`   | `boolean` | Disables the switch. |
-| `vid`        | `string`  | The key of the validation rules. The errors of this key are shown on this switch. |
-| `index`      | `number`  | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type      | Default | Description |
+| ------------ | --------- | ------- | ----------- |
+| `modelValue` | `boolean` |         | The bound value. `true` means on. |
+| `labelOn`    | `string`  |         | The label shown while on. The `label-on` slot takes precedence. |
+| `labelOff`   | `string`  |         | The label shown while off. The `label-off` slot takes precedence. |
+| `bgOn`       | `string`  |         | The background of the track while on, as a `background` value. Sets `--dwui-background-switch-button-checked`. |
+| `bgOff`      | `string`  |         | The background of the track while off, as a `background` value. Sets `--dwui-background-switch-button`. |
+| `id`         | `string`  |         | The id of the checkbox. |
+| `name`       | `string`  |         | The name of the checkbox. |
+| `disabled`   | `boolean` |         | Disables the switch. |
+| `vid`        | `string`  |         | The key of the validation rules. The errors of this key are shown on this switch. |
+| `index`      | `number`  |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -74,16 +74,16 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-background-switch-button`         | Background of the track while off.                                   | `#eceeef` (light)<br>`#4a4d55` (dark)                              |
-| `--dwui-background-switch-button-checked` | Background of the track while on.                                    | `#47a8d8`                                                          |
-| `--dwui-color-text-switch-button`         | Color of the label while off.                                        | `#aaaaaa` (light)<br>`#a0a4ab` (dark)                              |
-| `--dwui-color-text-switch-button-checked` | Color of the label while on.                                         | `#ffffff`                                                          |
-| `--dwui-background-switch-button-handle`  | Background of the handle.                                            | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` |
-| `--dwui-border-color-form-error`          | Color of the outline around the track while the switch has an error. | `orangered` (light)<br>`#ff7b5c` (dark)                            |
-| `--dwui-width-focus-ring`                 | Width of the focus ring.                                             | `2px`                                                              |
-| `--dwui-outline-color-focus-ring`         | Color of the focus ring.                                             | `Highlight`                                                        |
-| `--dwui-offset-focus-ring`                | Offset of the focus ring.                                            | `2px`                                                              |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-switch-button`         | `#eceeef` (light)<br>`#4a4d55` (dark)                              | Background of the track while off. |
+| `--dwui-background-switch-button-checked` | `#47a8d8`                                                          | Background of the track while on. |
+| `--dwui-color-text-switch-button`         | `#aaaaaa` (light)<br>`#a0a4ab` (dark)                              | Color of the label while off. |
+| `--dwui-color-text-switch-button-checked` | `#ffffff`                                                          | Color of the label while on. |
+| `--dwui-background-switch-button-handle`  | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` | Background of the handle. |
+| `--dwui-border-color-form-error`          | `orangered` (light)<br>`#ff7b5c` (dark)                            | Color of the outline around the track while the switch has an error. |
+| `--dwui-width-focus-ring`                 | `2px`                                                              | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`         | `Highlight`                                                        | Color of the focus ring. |
+| `--dwui-offset-focus-ring`                | `2px`                                                              | Offset of the focus ring. |
 
 > 💡 The checkbox is transparent, so the focus ring is drawn on the track.

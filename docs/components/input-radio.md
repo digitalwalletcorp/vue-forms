@@ -26,20 +26,20 @@ A radio button with a label. It is checked when the bound value matches its item
 
 ##### 🔧 Props
 
-| Prop         | Type                                  | Description |
-| ------------ | ------------------------------------- | ----------- |
-| `item`       | `ValueLabelPair<string>`              | The value and the label (`LabelText`) of this radio. Required. |
-| `modelValue` | `string \| number \| boolean \| null` | The bound value. The radio is checked when `String(modelValue)` equals `item.value`. |
-| `modelType`  | `'string' \| 'number' \| 'boolean'`   | The type of the bound value. Defaults to `'string'`. With `'number'`, the value is bound as a number, and `''` or `'null'` as `null`. With `'boolean'`, `'true'` and `'false'` are bound as `true` and `false`, and the other values as `null`. |
-| `id`         | `string`                              | The id of the radio. |
-| `name`       | `string`                              | The name of the radio. Give the same name to the radios of a group. |
-| `disabled`   | `boolean`                             | Disables the radio. |
-| `inputClass` | `ClassValue`                          | Class for the radio. |
-| `inputStyle` | `StyleValue`                          | Style for the radio. |
-| `labelClass` | `ClassValue`                          | Class for the `<span>` wrapping the label text. |
-| `labelStyle` | `StyleValue`                          | Style for the `<span>` wrapping the label text. |
-| `vid`        | `string`                              | The key of the validation rules. The errors of this key are shown on this radio. |
-| `index`      | `number`                              | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type                                  | Default    | Description |
+| ------------ | ------------------------------------- | ---------- | ----------- |
+| `item`       | `ValueLabelPair<string>`              |            | The value and the label (`LabelText`) of this radio. Required. |
+| `modelValue` | `string \| number \| boolean \| null` |            | The bound value. The radio is checked when `String(modelValue)` equals `item.value`. |
+| `modelType`  | `'string' \| 'number' \| 'boolean'`   | `'string'` | The type of the bound value. With `'number'`, the value is bound as a number, and `''` or `'null'` as `null`. With `'boolean'`, `'true'` and `'false'` are bound as `true` and `false`, and the other values as `null`. |
+| `id`         | `string`                              |            | The id of the radio. |
+| `name`       | `string`                              |            | The name of the radio. Give the same name to the radios of a group. |
+| `disabled`   | `boolean`                             |            | Disables the radio. |
+| `inputClass` | `ClassValue`                          |            | Class for the radio. |
+| `inputStyle` | `StyleValue`                          |            | Style for the radio. |
+| `labelClass` | `ClassValue`                          |            | Class for the `<span>` wrapping the label text. |
+| `labelStyle` | `StyleValue`                          |            | Style for the `<span>` wrapping the label text. |
+| `vid`        | `string`                              |            | The key of the validation rules. The errors of this key are shown on this radio. |
+| `index`      | `number`                              |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
 ##### 📣 Events
 
@@ -61,10 +61,10 @@ A radio button with a label. It is checked when the bound value matches its item
 
 ##### 🎨 Styling
 
-| CSS variable        | Description               | Default     |
-| ------------------- | ------------------------- | ----------- |
-| `--dwui-gap-input-radio`          | Space between the radio and the label.                              | `2px`                                   |
-| `--dwui-border-color-form-error`  | Color of the outline around the radio button while it has an error. | `orangered` (light)<br>`#ff7b5c` (dark) |
-| `--dwui-width-focus-ring`         | Width of the focus ring.                                            | `2px`                                   |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring.                                            | `Highlight`                             |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring.                                           | `2px`                                   |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-gap-input-radio`          | `2px`                                   | Space between the radio and the label. |
+| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the radio button while it has an error. |
+| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
+| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |

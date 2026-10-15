@@ -4,7 +4,7 @@
 -->
 <template>
   <div
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     class="dwui-switch-button"
     :class="{ 'dwui-error': hasError }"
     :style="backgroundStyle"
@@ -31,8 +31,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { StyleValue } from 'vue';
-import { vTooltip } from 'floating-vue';
 import { useInputError } from '@/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 
 interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */

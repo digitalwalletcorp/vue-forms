@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
@@ -9,6 +9,7 @@ import { inputDateOptionsKey } from '@/input-date-options';
 import type { InputDateOptions } from '@/input-date-options';
 import type { ValidationError } from '@/validation';
 import { createTestI18n } from '#/helpers/i18n';
+import { installPopoverApi } from '#/helpers/popover';
 
 type InputDateProps = InstanceType<typeof InputDate>['$props'];
 
@@ -37,19 +38,10 @@ const mountInputDate = (props: InputDateProps, options: { attrs?: Record<string,
 
 const input = (wrapper: ReturnType<typeof mountInputDate>): HTMLInputElement => wrapper.find('input').element;
 
-/**
- * ドロップダウンの表示・非表示が描画に反映されるまで待つ
- * floating-vueはタイマーで表示を切り替えるため、Promiseの解決だけでは反映されない
- */
-const settle = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0));
-  await flushPromises();
-};
-
-/** ボタンを押して日付・時刻の選択を開き、その要素を返す */
+/** ボタンを押して日付・時刻の選択を開き、その要素を返す。選択は描画を待ってから開くため、描画の完了まで待つ */
 const openPicker = async (wrapper: ReturnType<typeof mountInputDate>): Promise<HTMLElement> => {
   await wrapper.find('.dwui-input-date-button').trigger('click');
-  await settle();
+  await flushPromises();
   return document.body.querySelector('.dwui-date-picker')!;
 };
 
@@ -59,6 +51,10 @@ const dayButton = (picker: HTMLElement, day: number, inRange = true): HTMLButton
 };
 
 describe('InputDate', () => {
+  beforeEach(() => {
+    installPopoverApi();
+  });
+
   afterEach(() => {
     mounted.splice(0).forEach(wrapper => wrapper.unmount());
     vi.useRealTimers();
@@ -227,9 +223,9 @@ describe('InputDate', () => {
   });
 
   describe('picker button', () => {
-    it('wraps the button in the dropdown with its own class, so that the button is not pushed up by the line box', () => {
+    it('places the button next to the input, with the picker panel after it', () => {
       const wrapper = mountInputDate({ formatType: 'date', calendar: true });
-      expect(wrapper.find('.dwui-input-date > .dwui-input-date-dropdown > .dwui-input-date-button').exists()).toBe(true);
+      expect(wrapper.find('.dwui-input-date > input + .dwui-input-date-button + .dwui-dropdown').exists()).toBe(true);
     });
 
     it.each(['date', 'datetime', 'dateHourMinute', 'timestamp', 'monthDay', 'time', 'hourMinute'] as const)('is shown for %s with calendar', (formatType) => {
@@ -265,7 +261,7 @@ describe('InputDate', () => {
       expect(picker.querySelector('.dwui-date-picker-selected')?.textContent?.trim()).toBe('10');
 
       dayButton(picker, 15).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['20260915']]);
       expect(wrapper.emitted('emit:selectDay')).toEqual([['20260915']]);
       // v-modelと同じく、親が値を更新したあとの表示を確かめる
@@ -284,7 +280,7 @@ describe('InputDate', () => {
       });
       const picker = await openPicker(wrapper);
       dayButton(picker, 20).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['20260920120000']]);
     });
 
@@ -296,7 +292,7 @@ describe('InputDate', () => {
       });
       const picker = await openPicker(wrapper);
       dayButton(picker, 3).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['0903']]);
     });
 
@@ -313,7 +309,7 @@ describe('InputDate', () => {
       const title = () => picker.querySelector('.dwui-date-picker-title > span')!.textContent;
       const before = title();
       (picker.querySelector('[aria-label="Next month"]') as HTMLButtonElement).click();
-      await settle();
+      await flushPromises();
       expect(title()).not.toBe(before);
     });
 
@@ -335,7 +331,7 @@ describe('InputDate', () => {
         modelValue: '20260910'
       }, { dateOptions: { fetchHolidays } });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       expect(fetchHolidays).toHaveBeenCalledWith(2026, 9);
       expect(dayButton(picker, 21).classList).toContain('dwui-date-picker-holiday');
       expect(dayButton(picker, 21).title).toBe('Respect for the Aged Day');
@@ -349,7 +345,7 @@ describe('InputDate', () => {
         modelValue: '20260910'
       }, { dateOptions: { fetchHolidays: async () => Promise.reject(new Error('failed')) } });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       expect(picker.querySelector('.dwui-date-picker-holiday')).toBeNull();
       expect(dayButton(picker, 21)).toBeDefined();
     });
@@ -374,7 +370,7 @@ describe('InputDate', () => {
         }
       });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       // ホノルルでは2026-09-30
       expect(picker.querySelector('.dwui-date-picker-today')?.textContent?.trim()).toBe('30');
       expect(propsFetch).toHaveBeenCalledWith(2026, 9);
