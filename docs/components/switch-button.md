@@ -82,8 +82,8 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 | `--dwui-color-text-switch-button-checked` | `#ffffff`                                                          | Color of the label while on. |
 | `--dwui-background-switch-button-handle`  | `linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%)` | Background of the handle. |
 | `--dwui-border-color-form-error`          | `orangered` (light)<br>`#ff7b5c` (dark)                            | Color of the outline around the track while the switch has an error. |
-| `--dwui-width-focus-ring`                 | `2px`                                                              | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`         | `2px`                                                              | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`         | `Highlight`                                                        | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                | `2px`                                                              | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`        | `2px`                                                              | Offset of the focus ring. |
 
 > 💡 The checkbox is transparent, so the focus ring is drawn on the track.

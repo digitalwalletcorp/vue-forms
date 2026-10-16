@@ -268,9 +268,9 @@ We recommend creating a `dwui-variables.css` file to map your application's desi
   --dwui-background-form-error: var(--background-form-error);
   --dwui-border-color-form-error: var(--border-color-form-error);
   --dwui-color-text-form-error: var(--color-text-form-error);
-  --dwui-width-focus-ring: var(--width-focus-ring);
+  --dwui-outline-width-focus-ring: var(--outline-width-focus-ring);
   --dwui-outline-color-focus-ring: var(--outline-color-focus-ring);
-  --dwui-offset-focus-ring: var(--offset-focus-ring);
+  --dwui-outline-offset-focus-ring: var(--outline-offset-focus-ring);
 }
 ```
 

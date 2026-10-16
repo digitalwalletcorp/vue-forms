@@ -69,8 +69,8 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-gap-input-check-box`      | `2px`                                   | Space between the checkbox and the label. |
-| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the checkbox while it has an error. |
-| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
-| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
+| `--dwui-gap-input-check-box`       | `2px`                                   | Space between the checkbox and the label. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the checkbox while it has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |

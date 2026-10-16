@@ -131,8 +131,8 @@ app.provide(inputDateOptionsKey, {
 | `--dwui-color-text-date-picker-saturday`         | `blue` (light)<br>`#7aa7ff` (dark)                         | Text color of Saturdays. |
 | `--dwui-color-text-date-picker-holiday`          | `red` (light)<br>`#ff7b7b` (dark)                          | Text color of holidays. |
 | `--dwui-color-text-date-picker-regional-holiday` | `green` (light)<br>`#5fd38d` (dark)                        | Text color of regional holidays. |
-| `--dwui-width-focus-ring`                        | `2px`                                                      | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`                | `2px`                                                      | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`                | `Highlight`                                                | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                       | `2px`                                                      | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`               | `2px`                                                      | Offset of the focus ring. |
 
 > 💡 The thin borders, shadows, and the days out of the month are made from the text color and the accent color with `color-mix()`, so they follow the variables above.

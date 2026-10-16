@@ -71,8 +71,8 @@ A checkbox with a label that binds a group of checkboxes to one array. Checking 
 | ------------------- | ----------- | ----------- |
 | `--dwui-gap-multi-input-check-box` | `2px`                                   | Space between the checkbox and the label. |
 | `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the checkbox while it has an error. |
-| `--dwui-width-focus-ring`          | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
-| `--dwui-offset-focus-ring`         | `2px`                                   | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Each checkbox has a right margin of `4px` by default, so that checkboxes placed side by side are spaced apart. Override it with your CSS, for example `.dwui-multi-input-check-box { margin-right: 8px; }`.

@@ -795,8 +795,8 @@ defineExpose({
 }
 
 :where(.dwui-input-date > input:focus-visible, .dwui-input-date-button:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 
 /* ドロップダウンのパネルの配色は --dwui-*-dropdown で受け取る。余白は日付・時刻の選択側が持つ */

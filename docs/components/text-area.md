@@ -60,9 +60,9 @@ A multi-line text input. It filters what the user types, highlights the input wh
 | `--dwui-color-text-form-error`               | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the textarea has an error. |
 | `--dwui-background-text-area-maximum-length` | `#f2f3ca` (light)<br>`#4d4a1f` (dark)   | Background while the textarea is at the maximum length. |
 | `--dwui-color-text-text-area-maximum-length` | `crimson` (light)<br>`#ff9a9a` (dark)   | Text color while the textarea is at the maximum length. |
-| `--dwui-width-focus-ring`                    | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-width-focus-ring`            | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`            | `Highlight`                             | Color of the focus ring. |
-| `--dwui-offset-focus-ring`                   | `2px`                                   | Offset of the focus ring. |
+| `--dwui-outline-offset-focus-ring`           | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set each background and its text color as a pair, so that the text stays readable in every theme.
 > When the textarea has an error and is at the maximum length at the same time, the maximum-length style is shown.

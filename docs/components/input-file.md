@@ -56,12 +56,12 @@ A file picker. It binds the selected files, and shows validation errors from the
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-background-form-error`    | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
-| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
-| `--dwui-color-text-form-error`    | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
-| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
-| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
+| `--dwui-background-form-error`     | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
+| `--dwui-color-text-form-error`     | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
 
 > 💡 Set the background and the text color as a pair, so that the text stays readable in every theme.
 > The file selector button is drawn by the browser. Style it in your application with `.dwui-input-file::file-selector-button`.

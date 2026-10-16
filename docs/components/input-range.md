@@ -66,10 +66,10 @@ A slider that binds a number. It can show tick marks and the current value, and 
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-gap-input-range`          | `4px`                                   | Space between the slider and the current value. |
-| `--dwui-border-color-form-error`  | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the slider while it has an error. |
-| `--dwui-width-focus-ring`         | `2px`                                   | Width of the focus ring. |
-| `--dwui-outline-color-focus-ring` | `Highlight`                             | Color of the focus ring. |
-| `--dwui-offset-focus-ring`        | `2px`                                   | Offset of the focus ring. |
+| `--dwui-gap-input-range`           | `4px`                                   | Space between the slider and the current value. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the slider while it has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
 
 > 💡 The current value is an `<output>` element with the `dwui-input-range-value` class. Style it in your application.

@@ -74,8 +74,8 @@ A password input whose text can be shown and hidden, with a button that creates 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
 | `--dwui-gap-toggle-input-password` | `2px`       | Space between the input and the buttons. |
-| `--dwui-width-focus-ring`          | `2px`       | Width of the focus ring of the buttons. |
+| `--dwui-outline-width-focus-ring`  | `2px`       | Width of the focus ring of the buttons. |
 | `--dwui-outline-color-focus-ring`  | `Highlight` | Color of the focus ring of the buttons. |
-| `--dwui-offset-focus-ring`         | `2px`       | Offset of the focus ring of the buttons. |
+| `--dwui-outline-offset-focus-ring` | `2px`       | Offset of the focus ring of the buttons. |
 
 > 💡 The toggle button shows only the eye icon, with no border and background. The create button has no default style, so style it with `buttonClass` or your CSS.
