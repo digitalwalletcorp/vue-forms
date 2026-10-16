@@ -54,8 +54,8 @@
         :anchor="refButton"
         placement="bottom-start"
         :arrow="false"
-        @open="onOpenDatePicker"
-        @close="onCloseDatePicker"
+        @emit:open="onOpenDatePicker"
+        @emit:close="onCloseDatePicker"
       >
         <DatePicker
           v-if="showDatePicker"

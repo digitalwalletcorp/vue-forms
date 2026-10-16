@@ -28,8 +28,8 @@
       :anchor="anchor"
       placement="bottom-start"
       :arrow="false"
-      @open="onOpenList"
-      @close="onCloseList"
+      @emit:open="onOpenList"
+      @emit:close="onCloseList"
     >
       <MultiSelectBoxList
         v-if="shown"

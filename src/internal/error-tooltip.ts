@@ -29,10 +29,10 @@ const draw = (el: HTMLElement, state: TooltipState): void => {
     id: state.id,
     anchor: el,
     message: state.message,
-    onOpen: () => {
+    'onEmit:open': () => {
       state.open = true;
     },
-    onClose: () => {
+    'onEmit:close': () => {
       state.open = false;
     }
   });

@@ -11,8 +11,8 @@ AnchoredPopover に配色を割り当てる薄い内部部品で、v-error-toolt
     :anchor="props.anchor"
     placement="right"
     :arrow="true"
-    @open="emit('open')"
-    @close="emit('close')"
+    @emit:open="emit('emit:open')"
+    @emit:close="emit('emit:close')"
   >
     {{ props.message }}
   </AnchoredPopover>
@@ -32,8 +32,8 @@ interface Props {
 const props = defineProps<Props>();
 
 interface Emits {
-  (e: 'open'): void;
-  (e: 'close'): void;
+  (e: 'emit:open'): void;
+  (e: 'emit:close'): void;
 }
 const emit = defineEmits<Emits>();
 </script>
