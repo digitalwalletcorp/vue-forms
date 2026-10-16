@@ -19,9 +19,9 @@
 
 <script setup lang="ts">
 import { onBeforeMount, ref } from 'vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { VueFormsError } from '@/errors';
+import { VueFormsError } from '@/helpers/errors';
 import type { NumberModelType } from '@/types/form';
 
 interface Props {

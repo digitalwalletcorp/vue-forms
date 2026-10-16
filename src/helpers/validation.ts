@@ -1,4 +1,4 @@
-import { VueFormsError } from '@/errors';
+import { VueFormsError } from '@/helpers/errors';
 
 export interface ValidationRule {
   /** バリデーションルール */

@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
 import type { BooleanModelType, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';

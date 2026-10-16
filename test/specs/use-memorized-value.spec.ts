@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref, toRef } from 'vue';
 import type { Component, ComponentCustomProperties, Ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { useMemorizedValue } from '@/use-memorized-value';
+import { useMemorizedValue } from '@/helpers/use-memorized-value';
 
 const STORAGE_KEY = 'dwui-memorized-form-value';
 

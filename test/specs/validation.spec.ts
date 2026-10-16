@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { VueFormsError } from '@/errors';
-import * as Validation from '@/validation';
-import { clearErrors, containsError, doValidate, extractErrors } from '@/validation';
-import type { ValidationError, ValidationRule } from '@/validation';
+import { VueFormsError } from '@/helpers/errors';
+import * as Validation from '@/helpers/validation';
+import { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';
+import type { ValidationError, ValidationRule } from '@/helpers/validation';
 
 describe('validation', () => {
   describe('doValidate', () => {

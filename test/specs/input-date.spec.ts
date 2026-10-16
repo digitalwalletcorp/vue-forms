@@ -3,11 +3,11 @@ import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
 import InputDate from '@/input-date.vue';
-import { errorObserverKey } from '@/error-observer';
-import { VueFormsError } from '@/errors';
-import { inputDateOptionsKey } from '@/input-date-options';
-import type { InputDateOptions } from '@/input-date-options';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey } from '@/helpers/error-observer';
+import { VueFormsError } from '@/helpers/errors';
+import { inputDateOptionsKey } from '@/helpers/input-date-options';
+import type { InputDateOptions } from '@/helpers/input-date-options';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 import { installPopoverApi } from '#/helpers/popover';
 

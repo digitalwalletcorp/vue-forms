@@ -43,7 +43,7 @@ tickmarksを指定すると目盛りを表示する
 <script setup lang="ts">
 import { ref, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
 import type { NumberModelType, ValueLabelPair } from '@/types/form';

@@ -1,7 +1,7 @@
 import { computed, inject, provide, reactive, toValue } from 'vue';
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { ErrorItem, ValidationError } from '@/validation';
+import type { ErrorItem, ValidationError } from '@/helpers/validation';
 
 /**
  * エラーオブザーバをprovide/injectするためのキー

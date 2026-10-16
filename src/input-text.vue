@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { NumberUtil } from '@digitalwalletcorp/utils';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, NumberModelType, StringModelType } from '@/types/form';

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputNumber from '@/input-number.vue';
-import { errorObserverKey } from '@/error-observer';
-import { VueFormsError } from '@/errors';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey } from '@/helpers/error-observer';
+import { VueFormsError } from '@/helpers/errors';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 
 type InputNumberProps = InstanceType<typeof InputNumber>['$props'];

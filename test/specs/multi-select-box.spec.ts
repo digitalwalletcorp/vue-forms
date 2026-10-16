@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import MultiSelectBox from '@/multi-select-box.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 import { installPopoverApi } from '#/helpers/popover';
 

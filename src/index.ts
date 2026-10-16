@@ -1,10 +1,10 @@
 export * from '@/components';
-export { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/error-observer';
+export { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/helpers/error-observer';
 export { vErrorTooltip } from '@/internal/error-tooltip';
-export { VueFormsError } from '@/errors';
-export { inputDateOptionsKey } from '@/input-date-options';
-export type { InputDateHoliday, InputDateOptions } from '@/input-date-options';
-export { useMemorizedValue } from '@/use-memorized-value';
-export { clearErrors, containsError, doValidate, extractErrors, validateChunk } from '@/validation';
-export type { ErrorItem, ValidationError, ValidationRule } from '@/validation';
+export { VueFormsError } from '@/helpers/errors';
+export { inputDateOptionsKey } from '@/helpers/input-date-options';
+export type { InputDateHoliday, InputDateOptions } from '@/helpers/input-date-options';
+export { useMemorizedValue } from '@/helpers/use-memorized-value';
+export { clearErrors, containsError, doValidate, extractErrors, validateChunk } from '@/helpers/validation';
+export type { ErrorItem, ValidationError, ValidationRule } from '@/helpers/validation';
 export type { AllowType, BooleanModelType, GroupValueLabelPair, LabelText, MultiSelectBoxButtonLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';

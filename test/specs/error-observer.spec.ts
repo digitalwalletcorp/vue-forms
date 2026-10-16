@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/error-observer';
-import { doValidate } from '@/validation';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/helpers/error-observer';
+import { doValidate } from '@/helpers/validation';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 
 /** tooltip()はuseI18n()を使うため、コンポーネントの描画中に呼んで結果を得る */

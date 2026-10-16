@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import MultiInputCheckBox from '@/multi-input-check-box.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 
 type MultiInputCheckBoxProps = InstanceType<typeof MultiInputCheckBox>['$props'];

@@ -153,7 +153,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SvgChevron, SvgChevronDouble, SvgDot, SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
-import type { InputDateHoliday } from '@/input-date-options';
+import type { InputDateHoliday } from '@/helpers/input-date-options';
 import { addMonths, calendarDays, formatYmd, today, toYmd } from '@/internal/date';
 import type { Ymd } from '@/internal/date';
 

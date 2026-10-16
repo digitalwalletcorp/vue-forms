@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputFile from '@/input-file.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
 import { createTestI18n } from '#/helpers/i18n';
 
 type InputFileProps = InstanceType<typeof InputFile>['$props'];
