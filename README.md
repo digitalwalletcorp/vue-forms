@@ -70,6 +70,24 @@ export default defineNuxtConfig({
 });
 ```
 
+##### 🔤 Types
+
+The props, events and slots of each component are exported as types named `<Component>Props`, `<Component>Emits` and `<Component>Slots`, such as `InputTextProps` and `InputTextEmits`.
+Use them when you wrap a component in your own component.
+
+```vue
+<script setup lang="ts">
+import { InputText } from '@digitalwalletcorp/vue-forms';
+import type { InputTextProps } from '@digitalwalletcorp/vue-forms';
+
+const props = defineProps<InputTextProps>();
+</script>
+
+<template>
+  <InputText v-bind="props" class="app-input" />
+</template>
+```
+
 ##### 📐 Stylesheet
 
 Import the stylesheet for the default styles of the components.

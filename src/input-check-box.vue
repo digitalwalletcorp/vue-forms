@@ -36,7 +36,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。trueValueと一致するときにチェック状態になる */
@@ -67,13 +67,13 @@ const props = withDefaults(defineProps<Props>(), {
   falseValue: false
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: string | number | boolean): void;
   (e: 'emit:change', value: string | number | boolean): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   default?(): unknown;
 }
 defineSlots<Slots>();

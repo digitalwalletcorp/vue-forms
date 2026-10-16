@@ -45,7 +45,7 @@ import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
 import type { BooleanModelType, GroupValueLabelPair, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -65,7 +65,7 @@ const props = withDefaults(defineProps<Props>(), {
   modelType: 'string'
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType | NumberModelType | BooleanModelType): void;
   (e: 'emit:change', value: StringModelType | NumberModelType | BooleanModelType): void;
 }

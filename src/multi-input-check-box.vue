@@ -38,7 +38,7 @@ import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import type { NumberModelType, StringModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。チェックされたチェックボックスのvalueの配列 */
@@ -68,13 +68,13 @@ const props = withDefaults(defineProps<Props>(), {
   modelType: 'string'
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: (StringModelType | NumberModelType)[]): void;
   (e: 'emit:change', value: (StringModelType | NumberModelType)[]): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   default?(): unknown;
 }
 defineSlots<Slots>();

@@ -18,7 +18,7 @@ import { ref, watch } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。nullにすると選択を解除する */
@@ -30,7 +30,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: FileList | null): void;
   (e: 'emit:change', value: FileList | null): void;
 }

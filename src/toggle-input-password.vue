@@ -76,7 +76,7 @@ import InputPassword from '@/input-password.vue';
 import InputText from '@/input-text.vue';
 import type { AllowType, StringModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -116,7 +116,7 @@ const props = withDefaults(defineProps<Props>(), {
   visibleCreateButton: true
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType): void;
   (e: 'emit:blur', value: StringModelType): void;
   (e: 'emit:enter', value: StringModelType): void;
@@ -124,7 +124,7 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   create?(): unknown;
 }
 defineSlots<Slots>();

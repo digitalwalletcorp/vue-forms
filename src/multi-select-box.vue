@@ -58,7 +58,7 @@ import type { GroupValueLabelPair, MultiSelectBoxButtonLabels, NumberModelType, 
 
 type Item = ValueLabelPair<StringModelType | NumberModelType> | GroupValueLabelPair<StringModelType | NumberModelType>;
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。選択された項目のvalueの配列 */
@@ -102,7 +102,7 @@ const props = withDefaults(defineProps<Props>(), {
   rows: 1
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: (StringModelType | NumberModelType)[]): void;
   (e: 'emit:change', value: (StringModelType | NumberModelType)[]): void;
   (e: 'emit:listClosed'): void;

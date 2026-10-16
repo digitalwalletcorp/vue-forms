@@ -86,7 +86,7 @@ import DatePicker from '@/internal/date-picker.vue';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { useLightDismiss } from '@/internal/use-light-dismiss';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。区切り文字を除いた数字の並び(yyyyMMdd など) */
@@ -122,7 +122,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: string): void;
   (e: 'emit:blur', value: string): void;
   (e: 'emit:enter', value: string): void;

@@ -48,7 +48,7 @@ import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
 import type { NumberModelType, ValueLabelPair } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -80,7 +80,7 @@ const props = withDefaults(defineProps<Props>(), {
   visibleValue: true
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: NumberModelType): void;
   (e: 'emit:change', value: NumberModelType): void;
 }

@@ -24,7 +24,7 @@ import { vErrorTooltip } from '@/internal/error-tooltip';
 import { VueFormsError } from '@/helpers/errors';
 import type { NumberModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -40,7 +40,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: NumberModelType): void;
   (e: 'emit:blur', value: NumberModelType): void;
   (e: 'emit:enter', value: NumberModelType): void;

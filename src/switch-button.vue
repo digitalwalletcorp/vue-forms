@@ -34,7 +34,7 @@ import type { StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。trueのときON */
@@ -60,13 +60,13 @@ const props = withDefaults(defineProps<Props>(), {
   modelValue: false
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: boolean): void;
   (e: 'emit:change', value: boolean): void;
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   'label-on'?(): unknown;
   'label-off'?(): unknown;
 }

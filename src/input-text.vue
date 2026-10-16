@@ -26,7 +26,7 @@ import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, NumberModelType, StringModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   modelType: 'string'
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType | NumberModelType): void;
   (e: 'emit:blur', value: StringModelType | NumberModelType): void;
   (e: 'emit:enter', value: StringModelType | NumberModelType): void;
