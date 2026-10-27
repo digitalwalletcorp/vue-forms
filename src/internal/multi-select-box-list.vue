@@ -275,7 +275,7 @@ onBeforeMount(() => {
   max-width: 80vw;
   max-height: 80vh;
   overflow: auto;
-  padding: 8px;
+  padding: 0.67em;
 }
 
 :where(.dwui-multi-select-box-group) {
@@ -288,8 +288,8 @@ onBeforeMount(() => {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: start;
-  column-gap: 4px;
-  margin-top: 16px;
+  column-gap: 0.33em;
+  margin-top: 1.33em;
 }
 
 :where(.dwui-multi-select-box-buttons > button) {

@@ -242,7 +242,7 @@ defineExpose({
 :where(.dwui-toggle-input-password) {
   display: inline-flex;
   align-items: center;
-  gap: var(--dwui-gap-toggle-input-password, 2px);
+  gap: var(--dwui-gap-toggle-input-password, 0.17em);
 }
 
 /* 表示の切り替えはアイコンだけを見せる。ボタンの枠や背景は付けない */

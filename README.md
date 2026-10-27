@@ -126,6 +126,30 @@ export default defineNuxtConfig({
 });
 ```
 
+##### 📏 Sizes
+
+The spaces around the texts, such as paddings, gaps, and margins, are set in `em`, so that they follow the font size of your application.
+The defaults are the `em` values that give the pixel sizes below at a font size of `12px`.
+Line elements (borders, outlines, shadows) and non-text component sizes are set in `px`.
+
+| px | em |
+| -- | ------ |
+| 2  | 0.17   |
+| 3  | 0.25   |
+| 4  | 0.33   |
+| 5  | 0.4    |
+| 6  | 0.5    |
+| 8  | 0.67   |
+| 10 | 0.83   |
+| 12 | 1      |
+| 14 | 1.17   |
+| 16 | 1.33   |
+| 18 | 1.5    |
+| 20 | 1.67   |
+| 22 | 1.83   |
+| 28 | 2.33   |
+| 30 | 2.5    |
+
 #### 🧱 Root Elements & Style Guidelines
 
 Components are categorized into two types based on their root DOM element. Knowing the difference helps you style them correctly and apply HTML attributes/events as expected.
@@ -261,7 +285,7 @@ const { hasError, message } = useInputError(() => props.vid);
 | `--dwui-background-form-tooltip-error`   | `#cf1e5c`                       | Background of the tooltip and its arrow. |
 | `--dwui-border-color-form-tooltip-error` | Same as the background          | Border color of the tooltip. |
 | `--dwui-color-text-form-tooltip-error`   | `aliceblue`                     | Text color of the tooltip. |
-| `--dwui-padding-form-tooltip-error`      | `6px 10px`                      | Padding of the tooltip. |
+| `--dwui-padding-form-tooltip-error`      | `0.5em 0.83em`                  | Padding of the tooltip. |
 | `--dwui-radius-form-tooltip-error`       | `4px`                           | Corner radius of the tooltip. |
 | `--dwui-max-width-form-tooltip-error`    | `calc(100vw - 16px)`            | Maximum width of the tooltip. |
 | `--dwui-max-height-form-tooltip-error`   | `calc(100vh - 16px)`            | Maximum height of the tooltip. Messages taller than this scroll inside it. |

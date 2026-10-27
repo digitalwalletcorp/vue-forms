@@ -149,7 +149,7 @@ defineExpose({
 /* 並べたチェックボックス同士の間隔 */
 :where(.dwui-multi-input-check-box) {
   display: inline-block;
-  margin-right: 4px;
+  margin-right: 0.33em;
 }
 
 /* ブラウザ既定のbaselineではボタンが文字より上に寄るため、ボタンと文字の中心を揃える */
@@ -159,7 +159,7 @@ defineExpose({
 
 /* チェックボックスとラベルの間隔。gapはflex専用のためmarginで空ける */
 :where(.dwui-multi-input-check-box > label > span) {
-  margin-left: var(--dwui-gap-multi-input-check-box, 2px);
+  margin-left: var(--dwui-gap-multi-input-check-box, 0.17em);
 }
 
 /* チェックボックスはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */

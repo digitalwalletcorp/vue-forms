@@ -337,37 +337,36 @@ onMounted(() => {
 
 <style>
 :where(.dwui-date-picker) {
-  padding: 4px;
+  padding: 0.33em;
   background: var(--dwui-background-date-picker, light-dark(#ffffff, #2d2f34));
   color: var(--dwui-color-text-date-picker, light-dark(#000000, #e6e6e6));
-  font-size: 12px;
 }
 
 :where(.dwui-date-picker-header) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2px;
+  padding: 0.17em;
 }
 
 :where(.dwui-date-picker-title) {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.33em;
   font-weight: 700;
 }
 
 :where(.dwui-date-picker-navs) {
   display: flex;
-  gap: 2px;
+  gap: 0.17em;
 }
 
 /* 移動のボタンはアイコンだけを見せる */
 :where(.dwui-date-picker-nav) {
   display: inline-flex;
   align-items: center;
-  padding: 2px;
+  padding: 0.17em;
   border: none;
   background: none;
   color: inherit;
@@ -385,8 +384,8 @@ onMounted(() => {
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 6px;
+  gap: 0.33em;
+  padding: 0.5em;
   border: 1px solid color-mix(in srgb, var(--dwui-color-text-date-picker, light-dark(#000000, #e6e6e6)) 8%, transparent);
   border-radius: 10px;
   background: var(--dwui-background-date-picker, light-dark(#ffffff, #2d2f34));
@@ -395,7 +394,7 @@ onMounted(() => {
 }
 
 :where(.dwui-date-picker-month-panel > button) {
-  padding: 4px 6px;
+  padding: 0.33em 0.5em;
   border: 1px solid color-mix(in srgb, var(--dwui-color-text-date-picker, light-dark(#000000, #e6e6e6)) 6%, transparent);
   border-radius: 6px;
   background: color-mix(in srgb, var(--dwui-color-date-picker-accent, light-dark(rgb(70, 138, 226), rgb(110, 168, 255))) 4%, var(--dwui-background-date-picker, light-dark(#ffffff, #2d2f34)));
@@ -422,21 +421,21 @@ onMounted(() => {
 
 :where(.dwui-date-picker-week) {
   display: grid;
-  grid-template-columns: repeat(7, minmax(28px, 1fr));
+  grid-template-columns: repeat(7, minmax(2.33em, 1fr));
   border-bottom: 1px solid color-mix(in srgb, var(--dwui-color-text-date-picker, light-dark(#000000, #e6e6e6)) 20%, transparent);
   text-align: center;
 }
 
 :where(.dwui-date-picker-days) {
   display: grid;
-  grid-template-columns: repeat(7, minmax(28px, 1fr));
-  grid-template-rows: repeat(6, 18px);
+  grid-template-columns: repeat(7, minmax(2.33em, 1fr));
+  grid-template-rows: repeat(6, 1.5em);
 }
 
 :where(.dwui-date-picker-days > button) {
   padding: 0;
   border: none;
-  border-radius: 16px;
+  border-radius: 1em;
   background: none;
   color: inherit;
   font: inherit;
@@ -480,14 +479,14 @@ onMounted(() => {
 :where(.dwui-date-picker-time) {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  padding: 4px;
+  gap: 0.33em;
+  margin-top: 0.17em;
+  padding: 0.33em;
   border: 1px solid var(--dwui-color-date-picker-accent, light-dark(rgb(70, 138, 226), rgb(110, 168, 255)));
 }
 
 :where(.dwui-date-picker-calendar + .dwui-date-picker-time) {
-  margin-top: 2px;
+  margin-top: 0.17em;
 }
 
 :where(.dwui-date-picker-nav:focus-visible, .dwui-date-picker-month-panel > button:focus-visible, .dwui-date-picker-days > button:focus-visible) {

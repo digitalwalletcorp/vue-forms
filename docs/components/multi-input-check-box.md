@@ -79,10 +79,10 @@ const statuses = [
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-gap-multi-input-check-box` | `2px`                                   | Space between the checkbox and the label. |
+| `--dwui-gap-multi-input-check-box` | `0.17em`                                | Space between the checkbox and the label. |
 | `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the checkbox while it has an error. |
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
 
-> 💡 Each checkbox has a right margin of `4px` by default.
+> 💡 Each checkbox has a right margin of `0.33em` by default.

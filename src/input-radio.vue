@@ -173,7 +173,7 @@ defineExpose({
 
 /* ラジオとラベルの間隔。gapはflex専用のためmarginで空ける */
 :where(.dwui-input-radio > label > span) {
-  margin-left: var(--dwui-gap-input-radio, 2px);
+  margin-left: var(--dwui-gap-input-radio, 0.17em);
 }
 
 /* ラジオはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */

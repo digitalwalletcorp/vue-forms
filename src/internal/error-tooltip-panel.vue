@@ -42,7 +42,7 @@ const emit = defineEmits<Emits>();
 :where(.dwui-error-tooltip) {
   --dwui-max-width-anchored-popover: var(--dwui-max-width-form-tooltip-error, calc(100vw - 16px));
   --dwui-max-height-anchored-popover: var(--dwui-max-height-form-tooltip-error, calc(100vh - 16px));
-  --dwui-padding-anchored-popover: var(--dwui-padding-form-tooltip-error, 6px 10px);
+  --dwui-padding-anchored-popover: var(--dwui-padding-form-tooltip-error, 0.5em 0.83em);
   --dwui-border-color-anchored-popover: var(--dwui-border-color-form-tooltip-error, var(--dwui-background-form-tooltip-error, #cf1e5c));
   --dwui-radius-anchored-popover: var(--dwui-radius-form-tooltip-error, 4px);
   --dwui-background-anchored-popover: var(--dwui-background-form-tooltip-error, #cf1e5c);

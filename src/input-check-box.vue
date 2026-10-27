@@ -164,7 +164,7 @@ defineExpose({
 
 /* チェックボックスとラベルの間隔。gapはflex専用のためmarginで空ける */
 :where(.dwui-input-check-box > label > span) {
-  margin-left: var(--dwui-gap-input-check-box, 2px);
+  margin-left: var(--dwui-gap-input-check-box, 0.17em);
 }
 
 /* チェックボックスはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */

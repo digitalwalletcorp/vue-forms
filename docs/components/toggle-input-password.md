@@ -72,7 +72,7 @@ A password input whose text can be shown and hidden, with an optional button tha
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-gap-toggle-input-password` | `2px`       | Space between the input and the buttons. |
+| `--dwui-gap-toggle-input-password` | `0.17em`    | Space between the input and the buttons. |
 | `--dwui-outline-width-focus-ring`  | `2px`       | Width of the focus ring of the buttons. |
 | `--dwui-outline-color-focus-ring`  | `Highlight` | Color of the focus ring of the buttons. |
 | `--dwui-outline-offset-focus-ring` | `2px`       | Offset of the focus ring of the buttons. |

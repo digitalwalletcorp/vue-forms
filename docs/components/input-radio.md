@@ -60,7 +60,7 @@ A radio button with a label. It is checked when the bound value matches its item
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
-| `--dwui-gap-input-radio`           | `2px`                                   | Space between the radio and the label. |
+| `--dwui-gap-input-radio`           | `0.17em`                                | Space between the radio and the label. |
 | `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the radio button while it has an error. |
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |

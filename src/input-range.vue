@@ -149,7 +149,7 @@ defineExpose({
 :where(.dwui-input-range) {
   display: inline-flex;
   align-items: center;
-  gap: var(--dwui-gap-input-range, 4px);
+  gap: var(--dwui-gap-input-range, 0.33em);
 }
 
 /* スライダーはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */

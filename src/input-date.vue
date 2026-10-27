@@ -790,7 +790,7 @@ defineExpose({
 :where(.dwui-input-date-button) {
   display: inline-flex;
   align-items: center;
-  margin: 0 4px;
+  margin: 0 0.33em;
   padding: 0;
   border: none;
   background: none;
