@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import InputDataList from '@/input-data-list.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
 type InputDataListProps = InstanceType<typeof InputDataList>['$props'];
 
@@ -13,7 +13,7 @@ const mountInputDataList = (props: InputDataListProps = {}, options: { attrs?: R
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -55,15 +55,17 @@ describe('InputDataList', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts id, name, placeholder, maxlength, autocomplete, readonly and disabled on the input', () => {
-      const wrapper = mountInputDataList({
-        id: 'fruit',
-        name: 'fruit',
-        placeholder: 'Pick a fruit',
-        maxlength: 10,
-        autocomplete: 'off',
-        readonly: true,
-        disabled: true
+    it('puts attributes other than class and style on the input', () => {
+      const wrapper = mountInputDataList({}, {
+        attrs: {
+          id: 'fruit',
+          name: 'fruit',
+          placeholder: 'Pick a fruit',
+          maxlength: 10,
+          autocomplete: 'off',
+          readonly: true,
+          disabled: true
+        }
       });
       expect(wrapper.attributes('id')).toBeUndefined();
       const input = wrapper.find('input');

@@ -48,7 +48,7 @@ A multi-line text input. It filters what the user types, highlights the input wh
 | ----------------- | --------------------- | ----------- |
 | `getInstance`     | `HTMLTextAreaElement` | Returns the textarea element. |
 | `setFocus`        | `void`                | Focuses the textarea. |
-| `fireBlur`        | `void`                | Emits `emit:blur` with the text of the textarea. |
+| `fireBlur`        | `void`                | Runs the blur handling as if the textarea lost focus, and emits the same events. |
 | `getCurrentValue` | `string`              | Returns the text of the textarea. |
 
 ##### 🎨 Styling
@@ -64,5 +64,4 @@ A multi-line text input. It filters what the user types, highlights the input wh
 | `--dwui-outline-color-focus-ring`            | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`           | `2px`                                   | Offset of the focus ring. |
 
-> 💡 Set each background and its text color as a pair, so that the text stays readable in every theme.
-> When the textarea has an error and is at the maximum length at the same time, the maximum-length style is shown.
+> 💡 When the textarea has an error and is at the maximum length at the same time, the maximum-length style is shown.

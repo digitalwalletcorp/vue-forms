@@ -322,13 +322,6 @@
   resolved "https://registry.yarnpkg.com/@csstools/selector-specificity/-/selector-specificity-6.0.0.tgz#ef28e27c1ded1d8e5c54879a9399e7055aed1920"
   integrity sha512-4sSgl78OtOXEX/2d++8A83zHNTgwCJMaR24FvsYL7Uf/VS8HZk9PTwR51elTbGqMuwH3szLvvOXEaVnqn0Z3zA==
 
-"@digitalwalletcorp/utils@^0.2.0":
-  version "0.2.0"
-  resolved "https://registry.yarnpkg.com/@digitalwalletcorp/utils/-/utils-0.2.0.tgz#ef348af26f9c25f4edfa6d2c52b5cc3ab5fb958b"
-  integrity sha512-HRVskW+tvNv/s96NPwI6NaTXURBd1fxHQmRpgt64/QpzJ/OMjDDNcCrY++Sz2s6J19iLhQla/1hxvn6g/jONyA==
-  dependencies:
-    big.js "7.0.1"
-
 "@digitalwalletcorp/vue-svg-icons@^1.15.3":
   version "1.15.3"
   resolved "https://registry.yarnpkg.com/@digitalwalletcorp/vue-svg-icons/-/vue-svg-icons-1.15.3.tgz#d12349381db727c3259e8250d6b6456216c49d2a"
@@ -2320,11 +2313,6 @@ baseline-browser-mapping@^2.11.26:
   version "2.11.26"
   resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.26.tgz#01bf6774efb3fbb9de20afc6b923ab85c7d230a6"
   integrity sha512-GLQdD3y6UF8iVuMJl5fHgE4jdn/ua7n+toKfLgNlg3BqQtOZjpy68T8Tup8/wGWZCDlm7KMg7tPb4MPn7oN0TQ==
-
-big.js@7.0.1:
-  version "7.0.1"
-  resolved "https://registry.yarnpkg.com/big.js/-/big.js-7.0.1.tgz#c537c649ec6ea11d1306723d13c096ba199aadc4"
-  integrity sha512-iFgV784tD8kq4ccF1xtNMZnXeZzVuXWWM+ERFzKQjv+A5G9HC8CY3DuV45vgzFFcW+u2tIvmF95+AzWgs6BjCg==
 
 bindings@^1.4.0:
   version "1.5.0"

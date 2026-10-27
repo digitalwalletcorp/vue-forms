@@ -7,19 +7,18 @@
     v-error-tooltip="invalidMessage || errorMessage"
     class="dwui-input-date"
     :class="{ 'dwui-error': invalidMessage || hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <input
-      :id="props.id"
       ref="refInputDate"
       type="text"
       :value="displayValue"
-      :name="props.name"
-      :placeholder="props.placeholder"
       :size="textboxSize"
       :readonly="props.readonly"
       :disabled="props.disabled"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @input="onInput"
       @blur="onBlur"
       @keydown="onKeyDown"
@@ -33,7 +32,8 @@
         class="dwui-input-date-button"
         :class="props.buttonClass"
         :style="props.buttonStyle"
-        :aria-label="typeDatePicker ? 'Open calendar' : 'Open time picker'"
+        :aria-label="typeDatePicker ? text('openCalendar', 'dwui.input-date.open-calendar') : text('openTimePicker', 'dwui.input-date.open-time-picker')"
+        :aria-expanded="showDatePicker"
         :disabled="props.disabled"
         @click="onToggleDatePicker"
       >
@@ -63,6 +63,7 @@
           :date-format="dateFormat"
           :timezone="timezone"
           :fetch-holidays="fetchHolidays"
+          :labels="pickerLabels"
           @emit:select-day="emitSelectDay"
           @emit:change-time="emitChangeTime"
         />
@@ -72,19 +73,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { SvgCalendar, SvgClock } from '@digitalwalletcorp/vue-svg-icons';
 import { useInputError } from '@/helpers/error-observer';
 import { VueFormsError } from '@/helpers/errors';
-import { inputDateOptionsKey } from '@/helpers/input-date-options';
 import type { InputDateHoliday } from '@/helpers/input-date-options';
+import type { VueFormsMessageKey } from '@/helpers/vue-forms-options';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
 import { isValidDateValue } from '@/internal/date';
 import DatePicker from '@/internal/date-picker.vue';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { resolveLibraryText, useVueFormsOptions } from '@/internal/library-text';
 import { useLightDismiss } from '@/internal/use-light-dismiss';
+import type { InputDateLabels } from '@/types/form';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -95,21 +101,17 @@ export interface Props {
   formatType: 'date' | 'time' | 'datetime' | 'dateHourMinute' | 'timestamp' | 'year' | 'yearMonth' | 'monthDay' | 'hourMinute';
   /** 日付・時刻の選択を開くボタンを表示する */
   calendar?: boolean;
-  /** 「今日」の基準にするIANAのタイムゾーン名。未指定ならinputDateOptionsKeyでprovideされた値、それも無ければブラウザのローカル時刻 */
+  /** 「今日」の基準にするIANAのタイムゾーン名。未指定ならvueFormsOptionsKeyのinputDate.timezone、それも無ければブラウザのローカル時刻 */
   timezone?: string;
-  /** 指定した年月の祝日を返す。未指定ならinputDateOptionsKeyでprovideされた値、それも無ければ祝日を表示しない */
+  /** 指定した年月の祝日を返す。未指定ならvueFormsOptionsKeyのinputDate.fetchHolidays、それも無ければ祝日を表示しない */
   fetchHolidays?: (year: number, month: number) => Promise<InputDateHoliday[]>;
+  /** 文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定 */
+  labels?: InputDateLabels;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
-  /** inputのid。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputのplaceholder。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  placeholder?: string;
-  /** inputの読取専用。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
+  /** inputの読取専用。trueのときは日付・時刻の選択を開かない */
   readonly?: boolean;
-  /** inputの非活性。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
+  /** inputの非活性。trueのときは日付・時刻の選択を開くボタンも非活性にする */
   disabled?: boolean;
   /** inputに付けるclass */
   inputClass?: ClassValue;
@@ -130,9 +132,10 @@ export interface Emits {
 }
 const emit = defineEmits<Emits>();
 
+const attrs = useAttrs();
+
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
-const options = inject(inputDateOptionsKey, {});
-const { t, te } = useI18n();
+const options = useVueFormsOptions();
 
 const TEMPLATE_DATE = Array.from('____-__-__');
 const TEMPLATE_TIME = Array.from('__:__:__');
@@ -143,22 +146,6 @@ const TEMPLATE_YEAR = Array.from('____');
 const TEMPLATE_YEAR_MONTH = Array.from('____-__');
 const TEMPLATE_MONTH_DAY = Array.from('__-__');
 const TEMPLATE_HOUR_MINUTE = Array.from('__:__');
-
-/** 入力値が不正なときにツールチップに出す文言のメッセージキーと、アプリのi18nメッセージに無いときの文言 */
-const INVALID_MESSAGES = {
-  date: {
-    key: 'dwui.input-date.invalid-date',
-    fallback: 'Invalid date'
-  },
-  time: {
-    key: 'dwui.input-date.invalid-time',
-    fallback: 'Invalid time'
-  },
-  format: {
-    key: 'dwui.input-date.invalid-format',
-    fallback: 'Invalid format'
-  }
-};
 
 const showDatePicker = ref(false);
 const composing = ref(false);
@@ -249,28 +236,34 @@ const invalidMessage = computed((): string => {
   if (!props.modelValue || isValidDateValue(props.modelValue, plainFormat.value)) {
     return '';
   }
-  let message;
   switch (props.formatType) {
     case 'time':
     case 'hourMinute':
-      message = INVALID_MESSAGES.time;
-      break;
+      return text('invalidTime', 'dwui.input-date.invalid-time');
     case 'datetime':
     case 'dateHourMinute':
     case 'timestamp':
-      message = INVALID_MESSAGES.format;
-      break;
+      return text('invalidFormat', 'dwui.input-date.invalid-format');
     default:
-      message = INVALID_MESSAGES.date;
+      return text('invalidDate', 'dwui.input-date.invalid-date');
   }
-  return te(message.key) ? t(message.key) : message.fallback;
 });
 
+/** 日付・時刻の選択に渡す文言 */
+const pickerLabels = computed(() => ({
+  selectMonth: text('selectMonth', 'dwui.input-date.select-month'),
+  previousYear: text('previousYear', 'dwui.input-date.previous-year'),
+  previousMonth: text('previousMonth', 'dwui.input-date.previous-month'),
+  thisMonth: text('thisMonth', 'dwui.input-date.this-month'),
+  nextMonth: text('nextMonth', 'dwui.input-date.next-month'),
+  nextYear: text('nextYear', 'dwui.input-date.next-year')
+}));
+
 /** 「今日」の基準にするタイムゾーン。propsが優先で、無ければアプリ既定の設定 */
-const timezone = computed((): string | undefined => props.timezone ?? options.timezone);
+const timezone = computed((): string | undefined => props.timezone ?? options.inputDate?.timezone);
 
 /** 祝日の取得。propsが優先で、無ければアプリ既定の設定 */
-const fetchHolidays = computed(() => props.fetchHolidays ?? options.fetchHolidays);
+const fetchHolidays = computed(() => props.fetchHolidays ?? options.inputDate?.fetchHolidays);
 
 /**
  * フォーマット種別に応じたテンプレート（文字列）を返す
@@ -632,8 +625,7 @@ const closeDatePicker = (): void => {
  * @param {Event} e イベント
  */
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emit('emit:blur', toModelValue(target.value));
+  handleBlur(e.target as HTMLInputElement);
 };
 
 /**
@@ -734,6 +726,24 @@ const setValue = (displayValue: string, cursorPosition: number) => {
   element.setSelectionRange(cursor, cursor);
 };
 
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
+  emit('emit:blur', toModelValue(target.value));
+};
+
+/**
+ * 文言を返す。labels propの指定、アプリの翻訳、英語の既定の順に採る
+ *
+ * @param {keyof InputDateLabels} name labelsの項目
+ * @param {VueFormsMessageKey} key 翻訳キー
+ * @returns {string}
+ */
+const text = (name: keyof InputDateLabels, key: VueFormsMessageKey): string => resolveLibraryText(options, props.labels?.[name], key);
+
 defineExpose({
   /**
    * INPUTエレメントを返す
@@ -751,7 +761,7 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    emit('emit:blur', toModelValue(refInputDate.value!.value));
+    handleBlur(refInputDate.value!);
   },
   /**
    * 現在の設定値を返す

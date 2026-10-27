@@ -68,11 +68,14 @@ const currencies: ValueLabelPair<string>[] = [
 | ----------------- | ------------------------------------- | ----------- |
 | `getInstance`     | `HTMLSelectElement`                   | Returns the select element. |
 | `setFocus`        | `void`                                | Focuses the select. |
-| `setCurrent`      | `void`                                | Selects the option for the current `modelValue` again. Use it when a `null` value is not reflected. |
-| `fireChange`      | `void`                                | Emits `update:modelValue` and `emit:change` with the selected value, converted by `modelType`. |
+| `fireChange`      | `void`                                | Runs the change handling with the current state of the select, as if the user changed it, and emits the same events. |
 | `getCurrentValue` | `string \| number \| boolean \| null` | Returns the selected value, converted by `modelType`. |
 
 ##### Items
+
+An item is an option (`ValueLabelPair`) or a group of options (`GroupValueLabelPair`).
+
+Option (`ValueLabelPair`):
 
 | Property   | Type                                  | Default | Description |
 | ---------- | ------------------------------------- | ------- | ----------- |
@@ -80,8 +83,15 @@ const currencies: ValueLabelPair<string>[] = [
 | `label`    | `LabelText`                           |         | The label of the option: a string, or a function that returns a string. |
 | `disabled` | `boolean`                             |         | Makes the option unselectable. |
 | `visible`  | `boolean`                             |         | Hides the option when `false`. |
-| `optGroup` | `string`                              |         | Makes the item a group with this label (`GroupValueLabelPair`). Its options are given by `children`. |
-| `children` | `ValueLabelPair[]`                    |         | The options of the group. |
+
+Group (`GroupValueLabelPair`):
+
+| Property   | Type               | Default | Description |
+| ---------- | ------------------ | ------- | ----------- |
+| `optGroup` | `string`           |         | The label of the group. |
+| `children` | `ValueLabelPair[]` |         | The options of the group. |
+| `disabled` | `boolean`          |         | Makes every option of the group unselectable. |
+| `visible`  | `boolean`          |         | Hides the group when `false`. |
 
 ##### 🎨 Styling
 
@@ -93,5 +103,3 @@ const currencies: ValueLabelPair<string>[] = [
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

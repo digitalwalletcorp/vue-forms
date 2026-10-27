@@ -19,9 +19,9 @@ A number input. The value is always bound as a number, settled when the input lo
 
 > 💡 **Usage Notes**
 > * The root element is the `<input type="number">` itself. Attributes such as `class`, `style`, `id`, `name`, `placeholder`, `step`, `autocomplete`, `readonly`, and `disabled` are passed directly through to it.
-> * The value is bound as a number, and an empty input as `null`. `update:modelValue` is emitted only on blur, together with `emit:blur`, because converting each keystroke to a number would break partial input. Changes cannot be detected character by character.
+> * The value is bound as a number, and an empty input as `null`. `update:modelValue` is emitted only on blur, together with `emit:blur`.
 > * To bind the value as a string, use [`InputText`](./input-text.md) with `allow-type="number"` or `allow-type="decimal"`.
-> * `e` and `E` cannot be typed, because exponent notation is not supported.
+> * `e` and `E` cannot be typed.
 > * When the error observer has an error for `vid`, the `dwui-error` class is added and the messages are shown in a tooltip on the right. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
@@ -49,7 +49,7 @@ A number input. The value is always bound as a number, settled when the input lo
 | ----------------- | ------------------ | ----------- |
 | `getInstance`     | `HTMLInputElement` | Returns the input element. |
 | `setFocus`        | `void`             | Focuses the input. |
-| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus. |
+| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus, and emits the same events. |
 | `getCurrentValue` | `number \| null`   | Returns the number of the input, or `null` when it is empty. |
 
 ##### 🎨 Styling
@@ -62,5 +62,3 @@ A number input. The value is always bound as a number, settled when the input lo
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

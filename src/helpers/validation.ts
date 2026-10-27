@@ -1,37 +1,55 @@
 import { VueFormsError } from '@/helpers/errors';
+import type { LabelText } from '@/types/form';
 
-export interface ValidationRule {
+/**
+ * codeの文言に渡すパラメータ
+ * 文字列は翻訳キー、数値はそのまま、'$index'は1起点の行番号になる。配列は行の添字で1つを選ぶ
+ */
+export type ValidationBindParam = string | number | (string | number)[];
+
+/** エラーの文言を翻訳キーで指定する */
+export interface ValidationMessageCode {
+  /** 文言の翻訳キー */
+  code: string;
+  /** 文言へ埋め込む値 */
+  bind?: ValidationBindParam[];
+  message?: never;
+}
+
+/** エラーの文言を、文言そのものか文言を返す関数で指定する */
+export interface ValidationMessageText {
+  message: LabelText;
+  code?: never;
+  bind?: never;
+}
+
+/** エラーの文言の指定。codeとmessageのどちらか一方を指定する */
+export type ValidationMessage = ValidationMessageCode | ValidationMessageText;
+
+export type ValidationRule = ValidationMessage & {
   /** バリデーションルール */
   rule: boolean | boolean[];
   /** エラー発生項目のキー */
   key?: string | string[];
-  /** エラー時のメッセージコード */
-  code: string;
-  /** バインドパラメータ */
-  bind?: any[];
   /** 条件（validを指定すると条件が正常を示すようになる） */
   condition?: 'valid' | 'invalid';
   /** ルールID */
   ruleId?: string;
   /** 前提条件となるルールIDの配列 */
   prerequisite?: string | string[];
-}
+};
 
 export interface ValidationError {
   /** 項目名： エラーアイテム配列 */
   [key: string]: ErrorItem[];
 }
 
-export interface ErrorItem {
+export type ErrorItem = ValidationMessage & {
   /** エラー発生項目のキー */
   key?: string;
-  /** エラーコード */
-  code: string;
-  /** バインドパラメータ */
-  bind?: any[];
   /** ルールID */
   ruleId?: string;
-}
+};
 
 /**
  * バリデーションチェックを行う
@@ -39,33 +57,27 @@ export interface ErrorItem {
  * 項目名を省略した場合は、バリデーションマップに含まれる全てのチェックを行う
  * 項目名を指定した場合は、バリデーションマップの項目名に該当するチェックのみ行う
  *
- * @param {ValidationError | undefined} validationError エラーオブザーバ
+ * @param {ValidationError | undefined} errorObserver エラーオブザーバ
  * @param {Record<string, ValidationRule[]>} validationRules バリデーションルール
- * @param {string | string[]} [items] 項目名
+ * @param {string | string[]} [keys] 項目名
  * @param {number} [index] インデックス番号。指定すると、ruleがbooleanのルールのエラーを `key[index]` に格納する。特定の行だけをチェックするときに使う
  * @returns 全てのバリデーションチェックが正常だった場合 true
  */
 export function doValidate(
-  validationError: ValidationError | undefined,
+  errorObserver: ValidationError | undefined,
   validationRules: Record<string, ValidationRule[]>,
-  items?: string | string[],
+  keys?: string | string[],
   index?: number
 ): boolean {
-  if (!validationError) {
-    throw new VueFormsError('Function doValidate has been called but no referrence for validation error observer found.');
+  if (!errorObserver) {
+    throw new VueFormsError('Function doValidate has been called but no reference for validation error observer found.');
   }
-  const targetKeys = items
-    ? typeof items === 'string'
-      ? [items]
-      : items
+  const targetKeys = keys
+    ? typeof keys === 'string'
+      ? [keys]
+      : keys
     : Object.keys(validationRules);
-  for (const targetKey of targetKeys) {
-    for (const errorKey of Object.keys(validationError)) {
-      if (errorKey === targetKey || indexedKeyPattern(targetKey).test(errorKey)) {
-        delete validationError[errorKey];
-      }
-    }
-  }
+  clearErrors(errorObserver, targetKeys);
   for (const key of targetKeys) {
     if (!Object.hasOwn(validationRules, key)) {
       throw new VueFormsError(`key '${key}' not exists in validationRules`, {
@@ -76,15 +88,15 @@ export function doValidate(
       if (Array.isArray(rules.rule)) {
         // boolean[] の場合
         for (const index of rules.rule.keys()) {
-          validateChunk(validationError, key, rules, index);
+          validateChunk(errorObserver, key, rules, index);
         }
       } else {
         // boolean の場合
-        validateChunk(validationError, key, rules, index);
+        validateChunk(errorObserver, key, rules, index);
       }
     }
   }
-  return !containsError(validationError, targetKeys);
+  return !containsError(errorObserver, targetKeys);
 }
 
 /**
@@ -124,80 +136,91 @@ export function validateChunk(errors: ValidationError, key: string, rules: Valid
     : rule === true
   ) {
     const errorItems = errors[indexedKey] || [];
-    const errorItem = {
-      key: Array.isArray(rules.key) ? rules.key[index || 0] : rules.key,
-      code: rules.code,
-      bind: rules.bind,
-      ruleId: rules.ruleId && (index != null || Array.isArray(rules.rule))
-        ? `${rules.ruleId}[${index || 0}]`
-        : rules.ruleId
-    } as ErrorItem;
+    const itemKey = Array.isArray(rules.key) ? rules.key[index || 0] : rules.key;
+    const ruleId = rules.ruleId && (index != null || Array.isArray(rules.rule))
+      ? `${rules.ruleId}[${index || 0}]`
+      : rules.ruleId;
+    const errorItem: ErrorItem = rules.message != null
+      ? { key: itemKey, ruleId, message: rules.message }
+      : { key: itemKey, ruleId, code: rules.code, bind: rules.bind };
     errorItems.push(errorItem);
     errors[indexedKey] = errorItems;
   }
 }
 
 /**
- * バリデーションエラーが含まれているか判定する
+ * 指定したキーのエラーがあるかを返す
+ * 文字列のキーは、そのキーと添字付きキー(`key[0]`など)に一致する。正規表現はエラーキーと照合する
  *
- * @param {ValidationError} validationError バリデーションエラー
- * @param {string[]} keys 対象キー
+ * @param {ValidationError | undefined} errorObserver エラーオブザーバ
+ * @param {string | RegExp | (string | RegExp)[]} [keys] 対象のキー。省略した場合はすべてのキー
  * @returns {boolean}
  */
-export function containsError(validationError: ValidationError, keys: string[]): boolean {
-  return !!keys.find(a => Object.keys(validationError).find(b => b === a || indexedKeyPattern(a).test(b)));
+export function containsError(errorObserver: ValidationError | undefined, keys?: string | RegExp | (string | RegExp)[]): boolean {
+  if (!errorObserver) {
+    return false;
+  }
+  return Object.keys(errorObserver).some(errorKey => matchesErrorKey(errorKey, keys));
 }
 
 /**
- * errorObserver内から指定したキーのエラー情報のみ抽出する
+ * 指定したキーのエラーを抜き出して返す
+ * 文字列のキーは、そのキーと添字付きキー(`key[0]`など)に一致する。正規表現はエラーキーと照合する
  *
- * @param {ValidationError | undefined} errorObserver
- * @param {string[]} [keys]
+ * @param {ValidationError | undefined} errorObserver エラーオブザーバ
+ * @param {string | RegExp | (string | RegExp)[]} [keys] 対象のキー。省略した場合はすべてのキー
  * @returns {ValidationError}
  */
-export function extractErrors(errorObserver: ValidationError | undefined, keys?: string[]): ValidationError {
+export function extractErrors(errorObserver: ValidationError | undefined, keys?: string | RegExp | (string | RegExp)[]): ValidationError {
+  const extracted: ValidationError = {};
   if (!errorObserver) {
-    return {} as ValidationError;
+    return extracted;
   }
-  return Object.entries(errorObserver).reduce((acc, [key, errorItems]) => {
-    if (!keys || keys.includes(key)) {
-      acc[key] = errorItems;
+  for (const [errorKey, errorItems] of Object.entries(errorObserver)) {
+    if (matchesErrorKey(errorKey, keys)) {
+      extracted[errorKey] = errorItems;
     }
-    return acc;
-  }, {} as ValidationError);
+  }
+  return extracted;
 }
 
 /**
- * errorObserver内から指定したキーのエラー情報をクリアする
+ * 指定したキーのエラーを消す
+ * 文字列のキーは、そのキーと添字付きキー(`key[0]`など)に一致する。正規表現はエラーキーと照合する
  *
- * @param {ValidationError | undefined} errorObserver
- * @param {string[]} [keys]
+ * @param {ValidationError | undefined} errorObserver エラーオブザーバ
+ * @param {string | RegExp | (string | RegExp)[]} [keys] 対象のキー。省略した場合はすべてのキー
  */
 export function clearErrors(errorObserver: ValidationError | undefined, keys?: string | RegExp | (string | RegExp)[]): void {
   if (!errorObserver) {
     return;
   }
-  if (keys) {
-    if (Array.isArray(keys)) {
-      for (const key of keys) {
-        if (typeof key === 'string') {
-          delete errorObserver[key];
-        } else {
-          Object.keys(errorObserver).filter(k => k.match(key)).forEach(a => delete errorObserver[a]);
-        }
-      }
-    } else {
-      if (typeof keys === 'string') {
-        delete errorObserver[keys];
-      } else {
-        Object.keys(errorObserver).filter(k => k.match(keys)).forEach(a => delete errorObserver[a]);
-      }
-    }
-  } else {
-    for (const key of Object.keys(errorObserver)) {
-      delete errorObserver[key];
+  for (const errorKey of Object.keys(errorObserver)) {
+    if (matchesErrorKey(errorKey, keys)) {
+      delete errorObserver[errorKey];
     }
   }
+}
+
+/**
+ * エラーキーが対象のキーに一致するかを返す。対象のキーを省略した場合は常に一致する
+ *
+ * @param {string} errorKey エラーキー
+ * @param {string | RegExp | (string | RegExp)[]} [keys] 対象のキー
+ * @returns {boolean}
+ */
+function matchesErrorKey(errorKey: string, keys?: string | RegExp | (string | RegExp)[]): boolean {
+  if (keys == null) {
+    return true;
+  }
+  const selectors = Array.isArray(keys) ? keys : [keys];
+  return selectors.some(selector => {
+    if (typeof selector === 'string') {
+      return errorKey === selector || indexedKeyPattern(selector).test(errorKey);
+    }
+    // gフラグ付きの正規表現でもlastIndexに左右されないよう、testではなくsearchで照合する
+    return errorKey.search(selector) !== -1;
+  });
 }
 
 /**

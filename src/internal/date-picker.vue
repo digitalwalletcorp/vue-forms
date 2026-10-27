@@ -14,7 +14,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav"
-            aria-label="Select a month"
+            :aria-label="props.labels.selectMonth"
             @click="showMonthPanel = !showMonthPanel"
           >
             <SvgTriangleButton />
@@ -38,7 +38,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav"
-            aria-label="Previous year"
+            :aria-label="props.labels.previousYear"
             @click="onClickMove(-12)"
           >
             <SvgChevronDouble
@@ -49,7 +49,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav"
-            aria-label="Previous month"
+            :aria-label="props.labels.previousMonth"
             @click="onClickMove(-1)"
           >
             <SvgChevron
@@ -60,7 +60,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav dwui-date-picker-nav-today"
-            aria-label="This month"
+            :aria-label="props.labels.thisMonth"
             @click="onClickThisMonth"
           >
             <SvgDot :size="12" />
@@ -68,7 +68,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav"
-            aria-label="Next month"
+            :aria-label="props.labels.nextMonth"
             @click="onClickMove(1)"
           >
             <SvgChevron
@@ -79,7 +79,7 @@
           <button
             type="button"
             class="dwui-date-picker-nav"
-            aria-label="Next year"
+            :aria-label="props.labels.nextYear"
             @click="onClickMove(12)"
           >
             <SvgChevronDouble
@@ -150,12 +150,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { computed, onMounted, ref, toValue } from 'vue';
 import { SvgChevron, SvgChevronDouble, SvgDot, SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import type { InputDateHoliday } from '@/helpers/input-date-options';
 import { addMonths, calendarDays, formatYmd, today, toYmd } from '@/internal/date';
 import type { Ymd } from '@/internal/date';
+import { useVueFormsOptions } from '@/internal/library-text';
 
 type TimeUnit = 'hour' | 'minute' | 'second';
 
@@ -168,6 +168,8 @@ interface Props {
   timezone?: string;
   /** 指定した年月の祝日を返す。未指定なら祝日を表示しない */
   fetchHolidays?: (year: number, month: number) => Promise<InputDateHoliday[]>;
+  /** 読み上げ名 */
+  labels: Record<'selectMonth' | 'previousYear' | 'previousMonth' | 'thisMonth' | 'nextMonth' | 'nextYear', string>;
 }
 const props = defineProps<Props>();
 
@@ -177,7 +179,10 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-const { locale } = useI18n();
+const options = useVueFormsOptions();
+
+/** 月名・曜日名のロケール。アプリの設定が無ければブラウザの言語。サーバー側の描画ではnavigatorが無いので実行環境の既定 */
+const locale = computed((): string | undefined => toValue(options.locale) ?? (typeof navigator === 'undefined' ? undefined : navigator.language));
 
 const todayYmd = today(props.timezone);
 const showMonthPanel = ref(false);

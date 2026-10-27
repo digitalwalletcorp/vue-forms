@@ -22,6 +22,8 @@ const GroupHost = defineComponent({
 
 const panel = (): HTMLElement | null => document.body.querySelector('.dwui-error-tooltip');
 
+const host = (): HTMLElement | null => document.body.querySelector('.dwui-error-tooltip-host');
+
 describe('vErrorTooltip', () => {
   enableAutoUnmount(afterEach);
   let showPopover: ReturnType<typeof installPopoverApi>['showPopover'];
@@ -40,6 +42,22 @@ describe('vErrorTooltip', () => {
     expect(showPopover).not.toHaveBeenCalled();
   });
 
+  it('does not put anything in the body while the message is empty', () => {
+    mount(Host, { props: { message: '' }, attachTo: document.body });
+    expect(host()).toBeNull();
+    expect(panel()).toBeNull();
+  });
+
+  it('adds the panel when a message arrives, and removes it when the message is cleared', async () => {
+    const wrapper = mount(Host, { props: { message: '' }, attachTo: document.body });
+    await wrapper.setProps({ message: 'Name is required' });
+    expect(panel()!.textContent?.trim()).toBe('Name is required');
+
+    await wrapper.setProps({ message: '' });
+    expect(host()).toBeNull();
+    expect(panel()).toBeNull();
+  });
+
   it('links the element to the panel with aria-describedby only while there is a message', async () => {
     const wrapper = mount(Host, { props: { message: '' }, attachTo: document.body });
     const host = wrapper.find('.host');
@@ -51,6 +69,27 @@ describe('vErrorTooltip', () => {
 
     await wrapper.setProps({ message: '' });
     expect(host.attributes('aria-describedby')).toBeUndefined();
+  });
+
+  it('marks the element invalid only while there is a message', async () => {
+    const wrapper = mount(Host, { props: { message: 'Name is required' }, attachTo: document.body });
+    const host = wrapper.find('.host');
+    expect(host.attributes('aria-invalid')).toBe('true');
+    await wrapper.setProps({ message: '' });
+    expect(host.attributes('aria-invalid')).toBeUndefined();
+  });
+
+  it('describes and marks the inputs inside a wrapper element instead of the wrapper', async () => {
+    const wrapper = mount(GroupHost, { props: { message: 'Pick one' }, attachTo: document.body });
+    expect(wrapper.find('.host').attributes('aria-describedby')).toBeUndefined();
+    expect(wrapper.find('.host').attributes('aria-invalid')).toBeUndefined();
+    for (const input of [wrapper.find('.first'), wrapper.find('.second')]) {
+      expect(input.attributes('aria-describedby')).toBe(panel()!.id);
+      expect(input.attributes('aria-invalid')).toBe('true');
+    }
+    await wrapper.setProps({ message: '' });
+    expect(wrapper.find('.first').attributes('aria-describedby')).toBeUndefined();
+    expect(wrapper.find('.first').attributes('aria-invalid')).toBeUndefined();
   });
 
   it('keeps the other ids in aria-describedby', async () => {
@@ -117,6 +156,7 @@ describe('vErrorTooltip', () => {
 
     await wrapper.setProps({ message: '' });
     expect(hidePopover).toHaveBeenCalledTimes(1);
+    expect(panel()).toBeNull();
   });
 
   it('reopens the panel to place it again when the message changes while shown', async () => {
@@ -137,6 +177,6 @@ describe('vErrorTooltip', () => {
     wrapper.unmount();
     await nextTick();
     expect(panel()).toBeNull();
-    expect(document.body.querySelector('.dwui-error-tooltip-host')).toBeNull();
+    expect(host()).toBeNull();
   });
 });

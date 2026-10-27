@@ -48,7 +48,7 @@ A file picker. It binds the selected files, and shows validation errors from the
 | ----------------- | ------------------ | ----------- |
 | `getInstance`     | `HTMLInputElement` | Returns the input element. |
 | `setFocus`        | `void`             | Focuses the input. |
-| `fireChange`      | `void`             | Emits `update:modelValue` and `emit:change` with the selected files. |
+| `fireChange`      | `void`             | Runs the change handling with the current state of the file input, as if the user changed it, and emits the same events. |
 | `clearInput`      | `void`             | Clears the input. The bound value is not changed and no event is emitted. |
 | `getCurrentValue` | `FileList \| null` | Returns the selected files, or `null` when no file is selected. |
 
@@ -62,6 +62,4 @@ A file picker. It binds the selected files, and shows validation errors from the
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable in every theme.
 > The file selector button is drawn by the browser. Style it in your application with `.dwui-input-file::file-selector-button`.

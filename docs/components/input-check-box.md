@@ -18,10 +18,9 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 [Try it in the demo](https://digitalwalletcorp.github.io/vue-forms/demo/#input-check-box)
 
 > 💡 **Usage Notes**
-> * The root element is a `<div>` wrapping a `<label>`, which contains the `<input type="checkbox">` and a `<span>` with the default slot. Clicking the label text toggles the checkbox.
-> * The default slot is wrapped in a single `<span>`, so mixed content such as `foo <b>bar</b>` stays together as the label.
-> * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, and `disabled` are props, because they have to reach the checkbox inside. Use `inputClass` / `inputStyle` for the checkbox and `labelClass` / `labelStyle` for the label text.
-> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. Browsers draw checkboxes natively, so the error is shown with an outline around the checkbox. The label text is not colored by default. To color it in your application, use `.dwui-input-check-box.dwui-error > label > span`. See [Validation](../../README.md#-validation) for how to provide the error observer.
+> * The root element is a `<div>` wrapping a `<label>`, which contains the `<input type="checkbox">` and a `<span>` with the default slot.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `disabled`, `aria-label`, and `@focus`, are applied to the checkbox inside. Use `inputClass` / `inputStyle` for the checkbox and `labelClass` / `labelStyle` for the label text.
+> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. The error is shown with an outline around the checkbox. The label text is not colored by default. To color it in your application, use `.dwui-input-check-box.dwui-error > label > span`. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
 
@@ -30,9 +29,6 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 | `modelValue` | `string \| number \| boolean \| null` |         | The bound value. The checkbox is checked when it equals `trueValue`. |
 | `trueValue`  | `string \| number \| boolean`         | `true`  | The value bound when checked. |
 | `falseValue` | `string \| number \| boolean`         | `false` | The value bound when unchecked. |
-| `id`         | `string`                              |         | The id of the checkbox. |
-| `name`       | `string`                              |         | The name of the checkbox. |
-| `disabled`   | `boolean`                             |         | Disables the checkbox. |
 | `inputClass` | `ClassValue`                          |         | Class for the checkbox. |
 | `inputStyle` | `StyleValue`                          |         | Style for the checkbox. |
 | `labelClass` | `ClassValue`                          |         | Class for the `<span>` wrapping the label text. |
@@ -47,7 +43,7 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 | `update:modelValue` | `string \| number \| boolean` | Emitted when the checkbox is toggled, with `trueValue` or `falseValue`. |
 | `emit:change`       | `string \| number \| boolean` | Emitted right after `update:modelValue`, with the same value. |
 
-> 💡 The native `change` event of the checkbox also reaches the root and can be listened to with `@change`, but it gives a DOM `Event`. Listen to `emit:change` to receive the value.
+> 💡 `@change` is attached to the checkbox inside and gives a DOM `Event`. Listen to `emit:change` to receive the value.
 
 ##### 🧩 Slots
 
@@ -62,7 +58,7 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 | `getInstance`     | `HTMLInputElement`            | Returns the checkbox element. |
 | `setChecked`      | `void`                        | Sets the checked state shown on the checkbox. The bound value is not changed and no event is emitted. |
 | `setFocus`        | `void`                        | Focuses the checkbox. |
-| `fireChange`      | `void`                        | Emits `update:modelValue` and `emit:change` with the value of the checked state. |
+| `fireChange`      | `void`                        | Runs the change handling with the current state of the checkbox, as if the user changed it, and emits the same events. |
 | `getCurrentValue` | `string \| number \| boolean` | Returns `trueValue` or `falseValue` by the checked state. |
 
 ##### 🎨 Styling

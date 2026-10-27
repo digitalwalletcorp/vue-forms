@@ -6,18 +6,17 @@
     v-error-tooltip="errorMessage"
     class="dwui-input-radio"
     :class="{ 'dwui-error': hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <label>
       <input
-        :id="props.id"
         ref="refInputRadio"
         type="radio"
         :value="props.item.value"
         :checked="props.item.value === String(props.modelValue)"
-        :name="props.name"
-        :disabled="props.disabled"
         :class="props.inputClass"
         :style="props.inputStyle"
+        v-bind="controlAttrs(attrs)"
         @change="onChange"
       >
       <span
@@ -31,12 +30,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
 import type { BooleanModelType, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -49,12 +52,6 @@ export interface Props {
   item: ValueLabelPair<string>;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
-  /** inputのid。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputの非活性。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -76,6 +73,8 @@ export interface Emits {
 }
 const emit = defineEmits<Emits>();
 
+const attrs = useAttrs();
+
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
 const refInputRadio = ref<HTMLInputElement>();
@@ -83,8 +82,7 @@ const refInputRadio = ref<HTMLInputElement>();
 const label = computed(() => resolveLabel(props.item.label));
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emitChange(toModelValue(target.value));
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -119,6 +117,15 @@ const toModelValue = (value: string): StringModelType | NumberModelType | Boolea
   return value;
 };
 
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  emitChange(toModelValue(target.value));
+};
+
 defineExpose({
   /**
    * INPUTエレメントを返す
@@ -136,7 +143,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    emitChange(toModelValue(refInputRadio.value!.value));
+    handleChange(refInputRadio.value!);
   },
   /**
    * 現在の設定値を返す

@@ -1,7 +1,9 @@
 import { computed, inject, provide, reactive, toValue } from 'vue';
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { ErrorItem, ValidationError } from '@/helpers/validation';
+import type { VueFormsTranslate } from '@/helpers/vue-forms-options';
+import { resolveLabel } from '@/internal/form-helper';
+import { translateMessage, useVueFormsOptions } from '@/internal/library-text';
 
 /**
  * エラーオブザーバをprovide/injectするためのキー
@@ -34,10 +36,10 @@ export function useInputError(
   index?: MaybeRefOrGetter<number | undefined>
 ): { hasError: ComputedRef<boolean>; message: ComputedRef<string> } {
   const errorObserver = inject(errorObserverKey, undefined);
-  const { t } = useI18n();
+  const { translate } = useVueFormsOptions();
   return {
     hasError: computed(() => hasInputError(errorObserver, toValue(key), toValue(index))),
-    message: computed(() => buildTooltip(t, errorObserver, toValue(key), toValue(index)))
+    message: computed(() => buildTooltip(translate, errorObserver, toValue(key), toValue(index)))
   };
 }
 
@@ -51,23 +53,6 @@ export function useInputError(
  */
 export function hasInputError(errorObserver: ValidationError | undefined, key: string | undefined, index?: number): boolean {
   return 0 < findErrorItems(errorObserver, key, index).length;
-}
-
-/**
- * 指定したキー項目に該当するエラーのツールチップ表示用の文字列を返す
- * メッセージの翻訳にuseI18n()を使うため、コンポーネントの描画中に呼ぶこと
- *
- * @param {ValidationError | undefined} errorObserver バリデーションエラーのセット
- * @param {string | undefined} key バリデーションルールのキー
- * @param {number} [index=0] インデックス番号
- * @returns {string} ツールチップ表示用の文字列
- */
-export function tooltip(errorObserver: ValidationError | undefined, key: string | undefined, index?: number): string {
-  if (findErrorItems(errorObserver, key, index).length === 0) {
-    return '';
-  }
-  const { t } = useI18n();
-  return buildTooltip(t, errorObserver, key, index);
 }
 
 /**
@@ -86,27 +71,33 @@ function findErrorItems(errorObserver: ValidationError | undefined, key: string 
 }
 
 /**
- * エラーアイテムを翻訳し、', 'で連結した文字列を返す
+ * エラーアイテムを文言にし、', 'で連結した文字列を返す
+ * messageがあればそれを文言にし、無ければcodeをbindとともに翻訳する
  *
- * @param {(key: string, params?: unknown[]) => string} t 翻訳関数
+ * @param {VueFormsTranslate | undefined} translate アプリの翻訳
  * @param {ValidationError | undefined} errorObserver
  * @param {string | undefined} key
  * @param {number} [index]
  * @returns {string}
  */
-function buildTooltip(t: (key: string, params?: unknown[]) => string, errorObserver: ValidationError | undefined, key: string | undefined, index?: number): string {
+function buildTooltip(translate: VueFormsTranslate | undefined, errorObserver: ValidationError | undefined, key: string | undefined, index?: number): string {
   const messages: string[] = [];
   for (const errorItem of findErrorItems(errorObserver, key, index)) {
+    if (errorItem.message != null) {
+      messages.push(resolveLabel(errorItem.message));
+      continue;
+    }
     const bindParams = (errorItem.bind ?? []).map(bind => {
-      if (Array.isArray(bind)) {
-        return t(bind[index ?? 0]);
+      const param = Array.isArray(bind) ? bind[index ?? 0] : bind;
+      if (typeof param === 'number') {
+        return String(param);
       }
-      if (bind === '$index') {
+      if (param === '$index') {
         return String((index ?? 0) + 1);
       }
-      return t(bind);
+      return translateMessage(translate, param);
     });
-    messages.push(t(errorItem.code, bindParams));
+    messages.push(translateMessage(translate, errorItem.code, bindParams));
   }
   return messages.join(', ');
 }

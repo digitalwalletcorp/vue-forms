@@ -14,8 +14,11 @@
       v-for="(option, idx) in selectOptions"
       :key="idx"
     >
-      <template v-if="isGroup(option)">
-        <optgroup :label="option.optGroup">
+      <template v-if="'optGroup' in option">
+        <optgroup
+          :label="option.optGroup"
+          :disabled="option.disabled"
+        >
           <option
             v-for="(child, idx2) in option.children"
             :key="idx2"
@@ -83,11 +86,11 @@ const selectOptions = computed(() => {
   if (props.items) {
     return props.items.reduce((acc, item) => {
       if (item.visible !== false) {
-        if (isGroup(item)) {
+        if ('optGroup' in item) {
           acc.push({
             disabled: item.disabled,
             optGroup: item.optGroup,
-            children: item.children?.reduce((acc2, child) => {
+            children: item.children.reduce((acc2, child) => {
               if (child.visible !== false) {
                 acc2.push({
                   value: String(child.value),
@@ -96,7 +99,7 @@ const selectOptions = computed(() => {
                 });
               }
               return acc2;
-            }, [] as ValueLabelPair<string, string>[]) ?? []
+            }, [] as ValueLabelPair<string, string>[])
           });
         } else {
           acc.push({
@@ -113,10 +116,7 @@ const selectOptions = computed(() => {
 });
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLSelectElement;
-  const emitValue = toModelValue(target.value);
-  emit('update:modelValue', emitValue);
-  emit('emit:change', emitValue);
+  handleChange(e.target as HTMLSelectElement);
 };
 
 /**
@@ -142,21 +142,29 @@ const toModelValue = (value: string): StringModelType | NumberModelType | Boolea
   return value;
 };
 
-// optGroupを持つGroupValueLabelPairか判定するタイプガード
-const isGroup = (item: ValueLabelPair<unknown, unknown> | GroupValueLabelPair<unknown, unknown>): item is GroupValueLabelPair => 'optGroup' in item;
-
 /**
  * modelValueがnullのとき、空白(値が''または'null')の選択肢を選択状態にする
  * :valueのバインドだけではnullに対応する選択肢が選ばれないため
  */
 const selectCurrent = () => {
   if (props.modelValue === null) {
-    const flatOptions = selectOptions.value.flatMap(item => isGroup(item) ? item.children : [item]);
+    const flatOptions = selectOptions.value.flatMap(item => 'optGroup' in item ? item.children : [item]);
     const index = flatOptions.findIndex(a => ['', 'null'].includes(String(a.value)));
     if (index !== -1 && refSelect.value) {
       refSelect.value.selectedIndex = index;
     }
   }
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLSelectElement} target 入力要素
+ */
+const handleChange = (target: HTMLSelectElement): void => {
+  const emitValue = toModelValue(target.value);
+  emit('update:modelValue', emitValue);
+  emit('emit:change', emitValue);
 };
 
 onMounted(() => {
@@ -185,22 +193,10 @@ defineExpose({
     refSelect.value!.focus();
   },
   /**
-   * 現在のmodelValueの値をセレクトボックスの選択値に反映する
-   * nullが設定されている場合、この関数を呼び出さないと反映できない場合がある
-   */
-  setCurrent: (): void => {
-    selectCurrent();
-  },
-  /**
    * SELECTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (!refSelect.value) {
-      return;
-    }
-    const value = toModelValue(refSelect.value.value);
-    emit('update:modelValue', value);
-    emit('emit:change', value);
+    handleChange(refSelect.value!);
   },
   /**
    * 現在の設定値を返す

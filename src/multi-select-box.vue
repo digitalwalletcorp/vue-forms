@@ -3,21 +3,23 @@
 選択した項目のラベルをテキストエリアに表示し、クリックすると選択リストをドロップダウンで開く
 -->
 <template>
-  <div class="dwui-multi-select-box">
+  <div
+    class="dwui-multi-select-box"
+    v-bind="rootAttrs(attrs)"
+  >
     <!-- vidを指定してerrorObserverが機能するようにしてあるので、生のtextareaではなくTextAreaを利用する -->
     <TextArea
       ref="refTextArea"
       :model-value="displayLabel"
       :vid="props.vid"
       :index="props.index"
-      :id="props.id"
-      :name="props.name"
-      :cols="props.cols"
-      :rows="props.rows"
       :disabled="props.disabled"
       readonly
+      :rows="1"
+      :aria-expanded="shown"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @click="onClickTextArea"
       @keydown="onKeydownTextArea"
     />
@@ -35,8 +37,7 @@
         v-if="shown"
         :model-value="props.modelValue"
         :items="props.items"
-        :no-blank="props.noBlank"
-        :button-labels="props.buttonLabels"
+        :labels="listLabels"
         :button-class="props.buttonClass"
         :button-style="props.buttonStyle"
         @emit:apply="onApply"
@@ -47,14 +48,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { resolveLabel } from '@/internal/form-helper';
 import { useLightDismiss } from '@/internal/use-light-dismiss';
 import TextArea from '@/text-area.vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
 import MultiSelectBoxList from '@/internal/multi-select-box-list.vue';
-import type { GroupValueLabelPair, MultiSelectBoxButtonLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import { resolveLibraryText, useVueFormsOptions } from '@/internal/library-text';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+import type { GroupValueLabelPair, MultiSelectBoxLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 type Item = ValueLabelPair<StringModelType | NumberModelType> | GroupValueLabelPair<StringModelType | NumberModelType>;
 
@@ -67,23 +73,13 @@ export interface Props {
   modelType?: 'string' | 'number';
   /** 選択肢 */
   items?: Item[];
-  /** 選択リストの先頭に空白の選択肢を置かない */
-  noBlank?: boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
   /** trueの場合、テキストエリアに選択した項目を1行ずつ表示する。falseの場合はカンマ区切り */
   lineFeed?: boolean;
-  /** 選択リストのボタンの文言 */
-  buttonLabels?: MultiSelectBoxButtonLabels;
-  /** textareaのid。ルートが入れ物のため、属性の引き継ぎではtextareaに届かない */
-  id?: string;
-  /** textareaのname。ルートが入れ物のため、属性の引き継ぎではtextareaに届かない */
-  name?: string;
-  /** textareaの列数。ルートが入れ物のため、属性の引き継ぎではtextareaに届かない */
-  cols?: number;
-  /** textareaの行数。ルートが入れ物のため、属性の引き継ぎではtextareaに届かない */
-  rows?: number;
-  /** textareaの非活性。ルートが入れ物のため、属性の引き継ぎではtextareaに届かない */
+  /** 選択リストのボタンの文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定 */
+  labels?: MultiSelectBoxLabels;
+  /** textareaの非活性。trueのときは選択リストを開かない */
   disabled?: boolean;
   /** textareaに付けるclass */
   inputClass?: ClassValue;
@@ -96,10 +92,7 @@ export interface Props {
 }
 const props = withDefaults(defineProps<Props>(), {
   modelType: 'string',
-  items: () => [],
-  noBlank: true,
-  cols: 20,
-  rows: 1
+  items: () => []
 });
 
 export interface Emits {
@@ -108,6 +101,10 @@ export interface Emits {
   (e: 'emit:listClosed'): void;
 }
 const emit = defineEmits<Emits>();
+
+const attrs = useAttrs();
+
+const options = useVueFormsOptions();
 
 const refTextArea = ref<InstanceType<typeof TextArea>>();
 const refPopover = ref<InstanceType<typeof AnchoredPopover>>();
@@ -133,6 +130,14 @@ const displayLabel = computed(() => {
 });
 
 const anchor = computed((): HTMLElement | undefined => refTextArea.value?.getInstance());
+
+/** 選択リストに渡すボタンの文言。labels propの指定、アプリの翻訳、英語の既定の順に採る */
+const listLabels = computed(() => ({
+  ok: resolveLibraryText(options, props.labels?.ok, 'dwui.multi-select-box.ok'),
+  selectAll: resolveLibraryText(options, props.labels?.selectAll, 'dwui.multi-select-box.select-all'),
+  clear: resolveLibraryText(options, props.labels?.clear, 'dwui.multi-select-box.clear'),
+  close: resolveLibraryText(options, props.labels?.close, 'dwui.multi-select-box.close')
+}));
 
 const onClickTextArea = (e: MouseEvent) => {
   const target = e.target as HTMLTextAreaElement;
@@ -194,9 +199,6 @@ const emitChange = (value: (StringModelType | NumberModelType)[]): void => {
   emit('emit:change', value);
 };
 
-// optGroupを持つGroupValueLabelPairか判定するタイプガード
-const isGroup = (item: Item): item is GroupValueLabelPair<StringModelType | NumberModelType> => 'optGroup' in item;
-
 /**
  * グループを展開し、選択できる項目だけを選択肢の並び順で返す
  *
@@ -204,7 +206,7 @@ const isGroup = (item: Item): item is GroupValueLabelPair<StringModelType | Numb
  * @returns {ValueLabelPair<string | number | null>[]}
  */
 const flattenItems = (items: Item[]): ValueLabelPair<StringModelType | NumberModelType>[] => {
-  return items.flatMap(item => isGroup(item) ? item.children : [item]);
+  return items.flatMap(item => 'optGroup' in item ? item.children : [item]);
 };
 
 /**

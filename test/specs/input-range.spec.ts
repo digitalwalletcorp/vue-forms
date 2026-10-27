@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import InputRange from '@/input-range.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
 type InputRangeProps = InstanceType<typeof InputRange>['$props'];
 
@@ -13,7 +13,7 @@ const mountInputRange = (props: InputRangeProps = {}, options: { attrs?: Record<
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -42,14 +42,16 @@ describe('InputRange', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts id, name, min, max, step and disabled on the input', () => {
-      const wrapper = mountInputRange({
-        id: 'volume',
-        name: 'volume',
-        min: 0,
-        max: 100,
-        step: 5,
-        disabled: true
+    it('puts attributes other than class and style on the input', () => {
+      const wrapper = mountInputRange({}, {
+        attrs: {
+          id: 'volume',
+          name: 'volume',
+          min: 0,
+          max: 100,
+          step: 5,
+          disabled: true
+        }
       });
       expect(wrapper.attributes('id')).toBeUndefined();
       const input = wrapper.find('input');
@@ -120,21 +122,14 @@ describe('InputRange', () => {
 
   describe('input and change', () => {
     it('emits the number on input and on change', async () => {
-      const wrapper = mountInputRange({
-        min: 0,
-        max: 100
-      });
+      const wrapper = mountInputRange({}, { attrs: { min: 0, max: 100 } });
       await wrapper.find('input').setValue('40');
       expect(wrapper.emitted('update:modelValue')).toEqual([[40]]);
       expect(wrapper.emitted('emit:change')).toEqual([[40]]);
     });
 
     it('follows changes of modelValue', async () => {
-      const wrapper = mountInputRange({
-        modelValue: 10,
-        min: 0,
-        max: 100
-      });
+      const wrapper = mountInputRange({ modelValue: 10 }, { attrs: { min: 0, max: 100 } });
       expect(slider(wrapper).value).toBe('10');
       await wrapper.setProps({ modelValue: 70 });
       expect(slider(wrapper).value).toBe('70');
@@ -161,20 +156,12 @@ describe('InputRange', () => {
     });
 
     it('getCurrentValue returns the number shown on the input', () => {
-      const wrapper = mountInputRange({
-        modelValue: 25,
-        min: 0,
-        max: 100
-      });
+      const wrapper = mountInputRange({ modelValue: 25 }, { attrs: { min: 0, max: 100 } });
       expect(wrapper.vm.getCurrentValue()).toBe(25);
     });
 
     it('fireChange emits the number shown on the input', () => {
-      const wrapper = mountInputRange({
-        modelValue: 25,
-        min: 0,
-        max: 100
-      });
+      const wrapper = mountInputRange({ modelValue: 25 }, { attrs: { min: 0, max: 100 } });
       wrapper.vm.fireChange();
       expect(wrapper.emitted('emit:change')).toEqual([[25]]);
       expect(wrapper.emitted('update:modelValue')).toBeUndefined();

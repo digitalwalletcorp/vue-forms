@@ -45,7 +45,7 @@ A single-line text input. It filters what the user types, converts the value to 
 | ----------------- | -------------------------- | ----------- |
 | `getInstance`     | `HTMLInputElement`         | Returns the input element. |
 | `setFocus`        | `void`                     | Focuses the input. |
-| `fireBlur`        | `void`                     | Runs the blur handling as if the input lost focus. |
+| `fireBlur`        | `void`                     | Runs the blur handling as if the input lost focus, and emits the same events. |
 | `getCurrentValue` | `string \| number \| null` | Returns the current value of the input, converted by `modelType`. |
 
 ##### Model Types
@@ -76,5 +76,3 @@ A single-line text input. It filters what the user types, converts the value to 
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.

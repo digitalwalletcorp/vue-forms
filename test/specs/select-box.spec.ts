@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import SelectBox from '@/select-box.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
 type SelectBoxProps = InstanceType<typeof SelectBox>['$props'];
 
@@ -13,7 +13,7 @@ const mountSelectBox = (props: SelectBoxProps = {}, options: { attrs?: Record<st
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -99,6 +99,7 @@ describe('SelectBox', () => {
       const wrapper = mountSelectBox({
         items: [{
           optGroup: 'Fruits',
+          disabled: true,
           children: [
             fruits[0]!,
             {
@@ -110,6 +111,7 @@ describe('SelectBox', () => {
         noBlank: true
       });
       expect(wrapper.find('optgroup').attributes('label')).toBe('Fruits');
+      expect(wrapper.find('optgroup').attributes('disabled')).toBeDefined();
       expect(wrapper.findAll('optgroup > option').map(option => option.text())).toEqual(['Apple']);
     });
 

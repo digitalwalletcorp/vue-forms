@@ -80,8 +80,6 @@ export default defineConfig({
         '@nuxt/kit',
         // peerDependenciesのため利用側でインストールしたものを使う。
         // バンドルに含めると利用側と二重になり、i18nのインスタンスが共有されない
-        'vue-i18n',
-        /^@digitalwalletcorp\/utils(\/.*)?$/,
         /^@digitalwalletcorp\/vue-svg-icons(\/.*)?$/
       ],
       output: [

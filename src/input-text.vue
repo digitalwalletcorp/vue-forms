@@ -6,7 +6,7 @@
     ref="refInputText"
     v-error-tooltip="errorMessage"
     type="text"
-    :value="props.modelValue"
+    :value="displayValue"
     class="dwui-input-text"
     :class="{ 'dwui-error': hasError }"
     @compositionstart="onCompositionStart"
@@ -19,8 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
-import { NumberUtil } from '@digitalwalletcorp/utils';
+import { computed, nextTick, ref } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
@@ -56,8 +55,30 @@ const { hasError, message: errorMessage } = useInputError(() => props.vid, () =>
 const refInputText = ref<HTMLInputElement>();
 
 const composing = ref(false);
+const focused = ref(false);
 
 const shouldBeNumber = computed(() => ['number', 'comma-digit'].includes(props.modelType));
+
+const commaFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 20 });
+
+/**
+ * 数値をカンマ区切りの文字列にする。数値にできない値はそのまま返す
+ *
+ * @param {string | number | null | undefined} value
+ * @returns {string}
+ */
+const formatComma = (value: StringModelType | NumberModelType | undefined): string => {
+  if (value == null || value === '') {
+    return '';
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? commaFormat.format(num) : String(value);
+};
+
+/** input に表示する値。comma-digit はフォーカスが無い間だけカンマ区切りにする */
+const displayValue = computed((): StringModelType | NumberModelType | undefined => {
+  return props.modelType === 'comma-digit' && !focused.value ? formatComma(props.modelValue) : props.modelValue;
+});
 
 /** IME編集開始 */
 const onCompositionStart = (): void => {
@@ -145,6 +166,7 @@ const onInput = (e: Event) => {
 };
 
 const onFocus = (e: Event) => {
+  focused.value = true;
   if (props.modelType === 'comma-digit') {
     const target = e.target as HTMLInputElement;
     target.value = target.value.replace(/,/g, '');
@@ -152,7 +174,26 @@ const onFocus = (e: Event) => {
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
+  handleBlur(e.target as HTMLInputElement);
+};
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Enter') {
+    const target = e.target as HTMLInputElement;
+    if (target && !e.isComposing) {
+      e.preventDefault();
+      emit('emit:enter', target.value || '');
+    }
+  }
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
+  focused.value = false;
   const value = target.value;
   let emitValue: StringModelType | NumberModelType = value;
   switch (props.modelType) {
@@ -170,7 +211,7 @@ const onBlur = (e: Event) => {
           if (props.modelType === 'comma-digit') {
             const num = Number(value.replace(/,/g, ''));
             emitValue = num;
-            target.value = NumberUtil.formatComma(num);
+            target.value = formatComma(num);
           } else {
             emitValue = Number(value);
           }
@@ -181,26 +222,6 @@ const onBlur = (e: Event) => {
   emit('update:modelValue', emitValue);
   emit('emit:blur', emitValue);
 };
-
-const onKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') {
-    const target = e.target as HTMLInputElement;
-    if (target && !e.isComposing) {
-      e.preventDefault();
-      emit('emit:enter', target.value || '');
-    }
-  }
-};
-
-onMounted(() => {
-  // comma-digitは初期表示時にカンマ整形する(以降の整形はonBlurが担う)
-  if (props.modelType === 'comma-digit' && refInputText.value && props.modelValue != null && props.modelValue !== '') {
-    const num = Number(props.modelValue);
-    if (!Number.isNaN(num)) {
-      refInputText.value.value = NumberUtil.formatComma(num);
-    }
-  }
-});
 
 defineExpose({
   /**
@@ -219,9 +240,7 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    if (refInputText.value) {
-      onBlur({ target: refInputText.value } as unknown as FocusEvent);
-    }
+    handleBlur(refInputText.value!);
   },
   /**
    * 現在の設定値を返す

@@ -6,7 +6,7 @@ Form components for Vue 3.
 
 #### ✨ Features
 
-* **Validation built in**: Define rules, run `doValidate`, and inputs show their errors with a tooltip. Error messages are translated with `vue-i18n`.
+* **Validation built in**: Define rules, run `doValidate`, and inputs show their errors with a tooltip. Error messages are translated by the function you provide, such as `t` of `vue-i18n`, or given as plain texts.
 * **Memorized inputs**: `useMemorizedValue` keeps an input value such as a search condition, and restores it the next time the page is shown.
 * **Tree-shaking**: Only import what you use. Importing a single component won't bundle the rest of the library.
 * **Easy overrides**: Default styles use zero specificity (`:where()`), so your own CSS always wins.
@@ -14,16 +14,14 @@ Form components for Vue 3.
 #### 📦 Installation
 
 ```bash
-npm install @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n
+npm install @digitalwalletcorp/vue-forms @digitalwalletcorp/vue-svg-icons
 # or
-yarn add @digitalwalletcorp/vue-forms @digitalwalletcorp/utils @digitalwalletcorp/vue-svg-icons vue-i18n
+yarn add @digitalwalletcorp/vue-forms @digitalwalletcorp/vue-svg-icons
 ```
 
 > ##### ⚠️ Requirements
 >
 > * **Vue 3.5.29+**: Props are typed with Vue's `ClassValue`, which is exported since Vue 3.5.29.
-> * **vue-i18n 11.0.0+**: Error messages are translated with the i18n instance of your application. Create it with `legacy: false`.
-> * **@digitalwalletcorp/utils 0.2.0+**: Used as typescript libraries.
 > * **@digitalwalletcorp/vue-svg-icons 1.15.3+**: Used for the icons in components.
 
 #### 📖 Usage
@@ -88,6 +86,22 @@ const props = defineProps<InputTextProps>();
 </template>
 ```
 
+The other exported types are listed below.
+
+| Type | Description |
+| ---- | ----------- |
+| `ValidationRule`, `ValidationMessage`, `ValidationBindParam` | A validation rule, its `code` and `bind` or `message` part, and an element of `bind`. See [Validation](#-validation). |
+| `ValidationError`, `ErrorItem` | The error observer, which maps a key to its errors, and an error stored in it by `doValidate`. |
+| `VueFormsOptions`, `VueFormsTranslate`, `VueFormsMessageKey` | The options provided with `vueFormsOptionsKey`, its `translate` function, and a key of `vueFormsMessages`. See [Translation](#-translation). |
+| `InputDateOptions`, `InputDateHoliday` | The `inputDate` options of `VueFormsOptions`, and a holiday returned by its `fetchHolidays`. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md). |
+| `MemorizedValueOptions`, `UseMemorizedValueOptions`, `UseMemorizedValueReturn` | The `memorizedValue` options of `VueFormsOptions`, and the options and the return value of `useMemorizedValue`. See [Memorizing Values](#-memorizing-values). |
+| `LabelText` | A text, or a function that returns it so that the text follows the locale. See [Labels](#️-labels). |
+| `ValueLabelPair`, `GroupValueLabelPair` | An option, and a group of options, of `SelectBox`, `MultiSelectBox`, `InputRadio` and `InputRange`. |
+| `InputDateLabels`, `ToggleInputPasswordLabels`, `MultiSelectBoxLabels` | The `labels` prop of `InputDate`, `ToggleInputPassword` and `MultiSelectBox`. |
+| `AllowType` | The `allowType` prop of `InputText`, `TextArea`, `InputPassword` and `ToggleInputPassword`. |
+| `StringModelType`, `NumberModelType`, `BooleanModelType` | The types of `modelValue` of the components that bind a selected value, such as `SelectBox`. |
+| `VueFormsError` | The error thrown by the library, such as by `doValidate` for a missing observer. |
+
 ##### 📐 Stylesheet
 
 Import the stylesheet for the default styles of the components.
@@ -121,7 +135,7 @@ Components are categorized into two types based on their root DOM element. Knowi
 | Kind | Components | Root DOM Element | How attributes & events work | How to style inner elements |
 | :--- | :--- | :--- | :--- | :--- |
 | **Form Element Root** | `InputText`, `InputPassword`, `InputNumber`, `InputFile`, `TextArea`, `SelectBox` | The HTML `<input>`, `<select>`, or `<textarea>` itself | Passed directly to the form element (e.g., `id`, `placeholder`, `disabled`, `@focus`, `@paste`). | Standard CSS selectors work directly on the root element. |
-| **Wrapped in `<div>`** | `InputRadio`, `InputCheckBox`, `MultiInputCheckBox`, `SwitchButton`, `ToggleInputPassword`, `MultiSelectBox`, `InputDate`, `InputDataList`, `InputRange` | A parent `<div>` wrapping the control, labels, or extra UI elements | Root `<div>` receives unrecognized attributes/events. Control-specific options (e.g., `disabled`) are handled via **props**. | Use component props (e.g., `inputClass`, `labelClass`) to style inner elements. |
+| **Wrapped in `<div>`** | `InputRadio`, `InputCheckBox`, `MultiInputCheckBox`, `SwitchButton`, `ToggleInputPassword`, `MultiSelectBox`, `InputDate`, `InputDataList`, `InputRange` | A parent `<div>` wrapping the control, labels, or extra UI elements | Root `<div>` receives `class` and `style`. Other attributes and events are passed to the inner form element. | Use component props (e.g., `inputClass`, `labelClass`) to style inner elements. |
 
 #### Key Behavioral Differences
 
@@ -129,7 +143,7 @@ Components are categorized into two types based on their root DOM element. Knowi
    Because CSS `class` and `style` attributes **always apply to the root element** of every component, adding `margins` or `widths` works predictably across all components in the library.
 2. **Attribute & Event Passthrough**
    - **Form Element Root:** Behaves like a native HTML form element. Any attribute (`aria-*`, `autocomplete`) or listener (`@blur`, `@keydown`) attaches directly to the input itself.
-   - **Wrapped in `<div>`:** Standard attributes (like `id`, `name`, `disabled`) are passed via explicit **props**. Unrecognized attributes/listeners will land on the outer `<div>` wrapper instead of the inner `<input>`.
+   - **Wrapped in `<div>`:** `class` and `style` land on the outer `<div>` wrapper. Any other attribute (`id`, `aria-*`) or listener (`@focus`, `@keydown`) attaches to the inner form element.
 
 #### ✅ Validation
 
@@ -163,11 +177,16 @@ const onClickSave = () => {
 
 ```ts
 // Rule Structure
-type ValidationRule = {
+type ValidationBindParam = string | number | (string | number)[];
+
+type ValidationMessage =
+  | { code: string; bind?: ValidationBindParam[]; message?: never }
+  | { message: string | (() => string); code?: never; bind?: never };
+
+type ValidationRule = ValidationMessage & {
   rule: boolean | boolean[];
-  code: string;
-  bind?: string[];
-  condition?: 'valid';
+  key?: string | string[];
+  condition?: 'valid' | 'invalid';
   ruleId?: string;
   prerequisite?: string | string[];
 };
@@ -178,8 +197,10 @@ type ValidationRule = {
 | Property       | Type                     | Default | Description |
 | -------------- | ------------------------ | ------- | ----------- |
 | `rule`         | `boolean` \| `boolean[]` |         | Trigger condition for the error. By default, evaluating to `true` triggers an error (reversed when `condition: 'valid'`). Pass a `boolean[]` to evaluate array/row-based items. |
-| `code`         | `string`                 |         | An `i18n` message key or a raw text string. When an `i18n` key is specified, it is translated along with `bind` parameters. If a raw text string is passed, it is displayed directly as the error message. |
-| `bind`         | `string[]`               |         | (Optional) Translation keys passed as parameters to the `code` message. In array-based rules, `'$index'` is dynamically replaced with the 1-based row index. Note: Ignored if `code` does not recognize as `i18n` key. |
+| `key`          | `string` \| `string[]`   |         | (Optional) A value stored as `key` of the error item. In row-based checks, an array gives the value of each row. |
+| `code`         | `string`                 |         | The translation key of the error message, translated with `bind` by `translate` (see [Translation](#-translation)). Without `translate`, the key is shown as it is. Specify either `code` or `message`. |
+| `bind`         | `ValidationBindParam[]`  |         | (Optional) Parameters passed to `translate` with `code`. A string is translated by `translate` when it is a key, and shown as it is otherwise. A number is shown as it is. In row-based checks, `'$index'` is replaced with the 1-based row index, and an array gives the parameter of each row. Not used with `message`. |
+| `message`      | `string \| (() => string)` |         | The error message itself, shown as it is. A function returns the message, so the message can be translated by the caller. Specify either `code` or `message`. |
 | `condition`    | `'valid'` \| `'invalid'` |         | (Optional) Inverts rule evaluation logic. When set to `'valid'`, evaluating to `false` triggers an error. |
 | `ruleId`       | `string`                 |         | (Optional) The ID of the rule, referred to by `prerequisite` of other rules. |
 | `prerequisite` | `string` \| `string[]`   |         | (Optional) The rules that this rule depends on. If one of them already has an error, this rule evaluation is skipped. Specify `ruleId` for a rule of the same key, or `key.ruleId` for a rule of another key. In row-based checks, the rule of the same row is referred to. With `key.ruleId`, the rule of a key without rows (e.g., a header item) is also referred to. |
@@ -193,14 +214,26 @@ type ValidationRule = {
 | ------------------ | ----------- |
 | `useErrorObserver` | Creates an error observer, provides it to the components below, and returns it. Call it in `setup`. |
 | `useInputError`    | Returns `hasError` and `message` of a `vid` (and `index`) as computed refs, from the provided observer. Call it in `setup` of your own input component. |
-| `doValidate`       | Checks the rules, stores the errors in the error observer, and returns `true` when there is none. When item keys are given, only those rules are checked and only their previous errors are cleared. With `index`, the errors of the rules whose `rule` is a single boolean are stored under `` `${key}[${index}]` ``, to check one row. |
-| `clearErrors`      | Clears the errors of the given keys (strings or regular expressions), or all errors. |
-| `extractErrors`    | Returns the errors of the given keys. |
-| `containsError`    | Returns whether there is an error for the given keys, including indexed keys. |
+| `doValidate`       | Checks the rules, stores the errors in the error observer, and returns `true` when there is none. When item keys are given, only those rules are checked and only their previous errors are cleared. Passing an `index` allows validating a single row in a list, storing errors under an indexed key like `key[index]`. |
+| `clearErrors`      | Clears the errors of the given keys, or all errors when no key is given. |
+| `extractErrors`    | Returns the errors of the given keys, or all errors when no key is given. |
+| `containsError`    | Returns whether there is an error for the given keys, or any error when no key is given. |
 | `hasInputError`    | Returns whether there is an error for a `vid` (and `index`), from an observer given as the argument. |
-| `tooltip`          | Returns the translated messages for a `vid` (and `index`), from an observer given as the argument. Call it while a component is rendering. |
+
+`clearErrors`, `extractErrors`, and `containsError` take a key, a regular expression, or an array of them.
+A key also matches its indexed keys, such as `rows[0]`, and a regular expression is tested against the error keys.
 
 `doValidate` throws `VueFormsError` when the error observer is missing or an item key is not in the rules.
+
+`useErrorObserver` provides the observer with `errorObserverKey`.
+Inject it with the key to read the errors in your own component or composable, or provide an observer you created elsewhere with the key.
+
+```ts
+import { inject } from 'vue';
+import { errorObserverKey } from '@digitalwalletcorp/vue-forms';
+
+const errorObserver = inject(errorObserverKey);
+```
 
 ##### 💬 Error Tooltip
 
@@ -208,6 +241,7 @@ Each input shows its error messages in a tooltip on its right, while the mouse i
 The tooltip uses the HTML `popover` attribute. Ensure your target browsers support the Popover API.
 
 To show the errors of your own input component in the same way, use the `vErrorTooltip` directive with the `message` of `useInputError`.
+While there is a message, the directive sets `aria-invalid` and `aria-describedby` on the element, or on the `input`, `select` and `textarea` elements inside it when it is placed on a wrapper.
 
 ```vue
 <script setup lang="ts">
@@ -237,7 +271,7 @@ const { hasError, message } = useInputError(() => props.vid);
 
 The labels of options, such as `items` of `SelectBox` and `item` of `InputRadio`, are `LabelText`: a string, or a function that returns a string. The components do not translate them.
 
-To ensure labels update dynamically when changing the `vue-i18n` locale, pass an arrow function so it is evaluated on each render:
+To ensure labels update dynamically when changing the locale of your application, pass an arrow function so it is evaluated on each render:
 
 ```ts
 const currencies: ValueLabelPair<string>[] = [
@@ -254,15 +288,64 @@ const currencies: ValueLabelPair<string>[] = [
 
 > 💡 **Note:** Passing a plain string directly to `label` will prevent the text from updating when the application locale changes at runtime.
 
-##### 🌐 Messages of the library
+##### 🌐 Translation
 
-`InputDate` shows a message when the value is not a valid date or time. The messages are looked up in your i18n messages by the keys below, and fall back to English when a key is missing in the current locale.
+The library does not depend on an i18n library.
+Provide `vueFormsOptionsKey` with `translate` to translate the error messages and the texts of the components, and with `locale` to localize the names of months and days of the week in `InputDate`.
+`translate` receives a key and the parameters to put into the message, and returns the key as it is when it has no message for the key.
+Without `translate`, the keys are shown as they are, and the texts of the components are English.
 
-| Key                               | Fallback |
-| --------------------------------- | -------- |
-| `dwui.input-date.invalid-date`    | `Invalid date` |
-| `dwui.input-date.invalid-time`    | `Invalid time` |
-| `dwui.input-date.invalid-format`  | `Invalid format` |
+```ts
+// Vue: main.ts
+import { createApp } from 'vue';
+import { createI18n } from 'vue-i18n';
+import { vueFormsMessages, vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'en',
+  messages: {
+    en: {
+      ...vueFormsMessages,
+      'message.required': '{0} is required'
+    }
+  }
+});
+
+const app = createApp(App).use(i18n);
+app.provide(vueFormsOptionsKey, {
+  translate: (key, params) => i18n.global.te(key) ? i18n.global.t(key, params ?? []) : key,
+  locale: () => i18n.global.locale.value
+});
+app.mount('#app');
+```
+
+In Nuxt, provide it in a plugin with `nuxtApp.vueApp.provide`, as in [Memorizing Values](#-memorizing-values).
+
+The texts of the components are translated by the keys below, and `vueFormsMessages` holds them with the English texts.
+Spread it into your messages, as above, and translate the texts in the other locales.
+Each component also takes a `labels` prop to change its texts in one place. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md), [`ToggleInputPassword`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/toggle-input-password.md), and [`MultiSelectBox`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/multi-select-box.md).
+
+| Key                                   | English |
+| ------------------------------------- | ------- |
+| `dwui.input-date.invalid-date`        | `Invalid date` |
+| `dwui.input-date.invalid-time`        | `Invalid time` |
+| `dwui.input-date.invalid-format`      | `Invalid format` |
+| `dwui.input-date.open-calendar`       | `Open calendar` |
+| `dwui.input-date.open-time-picker`    | `Open time picker` |
+| `dwui.input-date.select-month`        | `Select a month` |
+| `dwui.input-date.previous-year`       | `Previous year` |
+| `dwui.input-date.previous-month`      | `Previous month` |
+| `dwui.input-date.this-month`          | `This month` |
+| `dwui.input-date.next-month`          | `Next month` |
+| `dwui.input-date.next-year`           | `Next year` |
+| `dwui.toggle-input-password.show`     | `Show password` |
+| `dwui.toggle-input-password.hide`     | `Hide password` |
+| `dwui.toggle-input-password.create`   | `CREATE` |
+| `dwui.multi-select-box.ok`            | `OK` |
+| `dwui.multi-select-box.select-all`    | `Select all` |
+| `dwui.multi-select-box.clear`         | `Clear` |
+| `dwui.multi-select-box.close`         | `Close` |
 
 ##### ⚙️ Adapting to your application
 
@@ -291,9 +374,6 @@ We recommend creating a `dwui-variables.css` file to map your application's desi
   --dwui-outline-offset-focus-ring: var(--outline-offset-focus-ring);
 }
 ```
-
-> 💡 **Component-Specific Notes:**
-> * Dropdown Colors: To customize dropdown panel colors (`InputDate` and `MultiSelectBox`), override their `--dwui-*` CSS variables rather than targeting internal dropdown classes directly.
 
 #### 💾 Memorizing Values
 
@@ -328,6 +408,43 @@ onMounted(() => {
 - **Use Cases:** Persisting search filter criteria, table page size preferences, or user view settings across sessions.
 - **Execution Lifecycle:** Restores saved values on `onMounted` and automatically saves updates whenever the source ref changes.
 - **Storage Key Resolution:** State identity is scoped by `[Route Path] + [Component Hierarchy] + [Key]`.
+- **Forgetting Values:** `useMemorizedValue` returns `clear()`, which forgets the value of the key. Changes made after that are saved again. Call `clearMemorizedValues()` to forget every memorized value, or `clearMemorizedValues(namespace)` to forget the values of one user.
+- **Validation:** Pass `validate` in the third argument to check the stored value before restoring it. A value that fails the check is not restored and is forgotten.
+- **Per-user Memory:** On a shared device, provide `vueFormsOptionsKey` with `memorizedValue.namespace` that returns a value identifying who is using the application, such as the user ID. The values are then memorized and restored per user. While `namespace` returns `undefined`, or without the provide, the values are shared by every user.
+
+```ts
+const { clear } = useMemorizedValue('status', toRef(searchCondition, 'statuses'), {
+  validate: (value): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string')
+});
+
+const onClickReset = () => {
+  searchCondition.statuses = [];
+  clear();
+};
+```
+
+```ts
+// Vue: main.ts
+import { createApp } from 'vue';
+import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+
+const app = createApp(App);
+app.provide(vueFormsOptionsKey, {
+  memorizedValue: { namespace: () => userSession.userId }
+});
+app.mount('#app');
+```
+
+```ts
+// Nuxt: plugins/vue-forms.ts
+import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.provide(vueFormsOptionsKey, {
+    memorizedValue: { namespace: () => userSession.userId }
+  });
+});
+```
 
 > ⚠️ **Important Caveats**
 > * **JSON Serializability:** Only JSON-compatible values (`string`, `number`, `boolean`, `null`, `Array`, `Object`) can be persisted. Non-serializable objects (e.g., `Date`, `Function`) are not supported.

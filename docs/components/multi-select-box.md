@@ -9,22 +9,44 @@ A multiple selection box. It shows the labels of the selected items in a read-on
     vid="statuses"
     :items="statuses"
     :cols="40"
-    :button-labels="{
-      ok: t('button.ok'),
-      selectAll: t('button.select-all'),
-      clear: t('button.clear'),
-      close: t('button.close')
+    :labels="{
+      ok: () => t('button.ok'),
+      selectAll: () => t('button.select-all'),
+      clear: () => t('button.clear'),
+      close: () => t('button.close')
     }"
     button-class="btn"
   />
 </template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { MultiSelectBox } from '@digitalwalletcorp/vue-forms';
+import type { ValueLabelPair } from '@digitalwalletcorp/vue-forms';
+
+const { t } = useI18n();
+
+const form = reactive({ statuses: [] as string[] });
+
+const statuses: ValueLabelPair<string>[] = [
+  {
+    value: 'open',
+    label: () => t('item.status.open')
+  },
+  {
+    value: 'closed',
+    label: () => t('item.status.closed')
+  }
+];
+</script>
 ```
 
 [Try it in the demo](https://digitalwalletcorp.github.io/vue-forms/demo/#multi-select-box)
 
 > 💡 **Usage Notes**
 > * The root element is a `<div>` containing the textarea. The selection list opens below the textarea. The list uses the HTML `popover` attribute. Ensure your target browsers support the Popover API.
-> * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, `cols`, `rows`, and `disabled` are props, because they have to reach the textarea inside. Use `inputClass` / `inputStyle` for the textarea and `buttonClass` / `buttonStyle` for the buttons of the list.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `cols`, `rows`, `aria-label`, and `@focus`, are applied to the textarea inside. The textarea has one row unless `rows` is given. Use `inputClass` / `inputStyle` for the textarea and `buttonClass` / `buttonStyle` for the buttons of the list.
 > * The list opens on a click, or on the Enter or Space key. A click near the bottom-right corner is treated as resizing the textarea and does not open the list.
 > * The selection is applied with OK. Close, a click outside the list, or `Esc` closes it without changing the value.
 > * The selected values are bound in the order of `items`, not in the order they were checked.
@@ -37,7 +59,7 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 
 * Checking an item without a group unchecks the items of the groups that belong to it.
 * Checking an item of a group unchecks the item without a group that the group belongs to.
-* Select all checks every item of the groups, but not the items without a group, when both kinds are mixed. Otherwise it checks every item.
+* Select all checks every item of the groups, but not the items without a group, when both kinds are mixed. Otherwise it checks every item. Hidden and disabled items are never checked.
 
 ##### 🔧 Props
 
@@ -46,13 +68,8 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 | `modelValue`   | `(string \| number \| null)[]` |            | The bound array of the selected values. Required. |
 | `modelType`    | `'string' \| 'number'`         | `'string'` | The type of the elements of the array. With `'number'`, a value of `''` or `'null'` is bound as `null`. |
 | `items`        | `(ValueLabelPair \| GroupValueLabelPair)[]` |            | The items. See [Groups](#groups). |
-| `noBlank`      | `boolean`                      | `true`     | Does not place a blank item first in the list. |
 | `lineFeed`     | `boolean`                      |            | Shows one label per line in the textarea. Otherwise the labels are joined with commas. |
-| `buttonLabels` | `MultiSelectBoxButtonLabels`   | `{ ok: 'OK', selectAll: 'Select all', clear: 'Clear', close: 'Close' }` | The labels of the buttons of the list, as `{ ok, selectAll, clear, close }`. |
-| `id`           | `string`                       |            | The id of the textarea. |
-| `name`         | `string`                       |            | The name of the textarea. |
-| `cols`         | `number`                       | `20`       | The columns of the textarea. |
-| `rows`         | `number`                       | `1`        | The rows of the textarea. |
+| `labels`       | `MultiSelectBoxLabels`         |            | The texts of the buttons of the list, as `{ ok, selectAll, clear, close }` of `string` or `() => string`. An item not given comes from the translation of your application by `dwui.multi-select-box.ok`, `select-all`, `clear`, or `close`, or from English. See [Translation](../../README.md#-translation). |
 | `disabled`     | `boolean`                      |            | Disables the textarea. The list does not open. |
 | `inputClass`   | `ClassValue`                   |            | Class for the textarea. |
 | `inputStyle`   | `StyleValue`                   |            | Style for the textarea. |
@@ -69,13 +86,15 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 | `emit:change`       | `(string \| number \| null)[]` | Emitted right after `update:modelValue`, with the same value. |
 | `emit:listClosed`   | —                              | Emitted when the list is closed, whether the selection was applied or not. |
 
+> 💡 `@change` is attached to the textarea inside, which is read-only and never fires a native `change` event. Listen to `emit:change` to receive the value.
+
 ##### 🛠️ Exposed Methods
 
 | Method            | Returns                        | Description |
 | ----------------- | ------------------------------ | ----------- |
 | `getInstance`     | `HTMLTextAreaElement`          | Returns the textarea element. |
 | `setFocus`        | `void`                         | Focuses the textarea. |
-| `fireChange`      | `void`                         | Emits `update:modelValue` and `emit:change` with the current `modelValue`. |
+| `fireChange`      | `void`                         | Emits the same events as applying the selection, with the current `modelValue`. |
 | `getCurrentValue` | `(string \| number \| null)[]` | Returns the current `modelValue`. |
 
 ##### 🎨 Styling

@@ -1,0 +1,58 @@
+import type { InjectionKey, MaybeRefOrGetter } from 'vue';
+import type { InputDateOptions } from '@/helpers/input-date-options';
+import type { MemorizedValueOptions } from '@/helpers/use-memorized-value';
+
+/**
+ * 翻訳キーを文言にする関数。キーに対応する文言が無いときはキーをそのまま返すこと
+ *
+ * @param {string} key 翻訳キー
+ * @param {(string | number)[]} [params] 文言に埋め込む値。{0} のような箇所に順に入る
+ * @returns {string}
+ */
+export type VueFormsTranslate = (key: string, params?: (string | number)[]) => string;
+
+/** アプリ全体の設定 */
+export type VueFormsOptions = {
+  /** 翻訳。ライブラリの文言(dwui.で始まるキー)と、バリデーションルールのcode・bindを翻訳する。未指定なら翻訳しない */
+  translate?: VueFormsTranslate;
+  /** 月名・曜日名のロケール。未指定ならブラウザの言語 */
+  locale?: MaybeRefOrGetter<string | undefined>;
+  /** InputDateのアプリ既定の設定 */
+  inputDate?: InputDateOptions;
+  /** useMemorizedValueのアプリ全体の設定 */
+  memorizedValue?: MemorizedValueOptions;
+};
+
+/**
+ * アプリ全体の設定をprovide/injectするためのキー
+ * provideは任意。画面の上位またはapp.provideで使う
+ */
+export const vueFormsOptionsKey: InjectionKey<VueFormsOptions> = Symbol('dwui-vue-forms-options');
+
+/**
+ * ライブラリが表示する文言の英語の既定。translateに渡すキーと文言の対応
+ * アプリの翻訳ファイルに展開すると、翻訳の元にできる
+ */
+export const vueFormsMessages = {
+  'dwui.input-date.invalid-date': 'Invalid date',
+  'dwui.input-date.invalid-time': 'Invalid time',
+  'dwui.input-date.invalid-format': 'Invalid format',
+  'dwui.input-date.open-calendar': 'Open calendar',
+  'dwui.input-date.open-time-picker': 'Open time picker',
+  'dwui.input-date.select-month': 'Select a month',
+  'dwui.input-date.previous-year': 'Previous year',
+  'dwui.input-date.previous-month': 'Previous month',
+  'dwui.input-date.this-month': 'This month',
+  'dwui.input-date.next-month': 'Next month',
+  'dwui.input-date.next-year': 'Next year',
+  'dwui.toggle-input-password.show': 'Show password',
+  'dwui.toggle-input-password.hide': 'Hide password',
+  'dwui.toggle-input-password.create': 'CREATE',
+  'dwui.multi-select-box.ok': 'OK',
+  'dwui.multi-select-box.select-all': 'Select all',
+  'dwui.multi-select-box.clear': 'Clear',
+  'dwui.multi-select-box.close': 'Close'
+} as const;
+
+/** ライブラリの文言のキー */
+export type VueFormsMessageKey = keyof typeof vueFormsMessages;

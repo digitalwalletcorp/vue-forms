@@ -8,20 +8,16 @@ tickmarksを指定すると目盛りを表示する
     v-error-tooltip="errorMessage"
     class="dwui-input-range"
     :class="{ 'dwui-error': hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <input
-      :id="props.id"
       ref="refInputRange"
       type="range"
       :value="props.modelValue"
-      :name="props.name"
-      :min="props.min"
-      :max="props.max"
-      :step="props.step"
       :list="props.tickmarks ? tickmarksId : undefined"
-      :disabled="props.disabled"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @input="onInput"
       @change="onChange"
     >
@@ -41,12 +37,16 @@ tickmarksを指定すると目盛りを表示する
 </template>
 
 <script setup lang="ts">
-import { ref, useId } from 'vue';
+import { ref, useAttrs, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
 import type { NumberModelType, ValueLabelPair } from '@/types/form';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -55,22 +55,10 @@ export interface Props {
   modelValue?: NumberModelType;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
-  /** 最小値 */
-  min?: number;
-  /** 最大値 */
-  max?: number;
-  /** 刻み幅 */
-  step?: number;
   /** 目盛り。valueの位置に目盛りを打ち、labelが空でなければその文字を添える */
   tickmarks?: ValueLabelPair<number>[];
   /** 現在値をスライダーの右に表示する */
   visibleValue?: boolean;
-  /** inputのid。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputの非活性。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -85,6 +73,8 @@ export interface Emits {
   (e: 'emit:change', value: NumberModelType): void;
 }
 const emit = defineEmits<Emits>();
+
+const attrs = useAttrs();
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
@@ -113,7 +103,15 @@ const onInput = (e: Event) => {
 };
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
+  handleChange(e.target as HTMLInputElement);
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
   emit('emit:change', toModelValue(target.value));
 };
 
@@ -134,9 +132,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (refInputRange.value) {
-      onChange({ target: refInputRange.value } as unknown as Event);
-    }
+    handleChange(refInputRange.value!);
   },
   /**
    * 現在の設定値を返す

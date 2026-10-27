@@ -68,8 +68,7 @@ const onInput = (e: Event) => {
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emit('emit:blur', target.value);
+  handleBlur(e.target as HTMLInputElement);
 };
 
 const onKeydown = (e: KeyboardEvent) => {
@@ -80,6 +79,15 @@ const onKeydown = (e: KeyboardEvent) => {
       emit('emit:enter', target.value || '');
     }
   }
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
+  emit('emit:blur', target.value);
 };
 
 defineExpose({
@@ -99,7 +107,7 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    emit('emit:blur', refInputPassword.value!.value);
+    handleBlur(refInputPassword.value!);
   },
   /**
    * 現在の設定値を返す

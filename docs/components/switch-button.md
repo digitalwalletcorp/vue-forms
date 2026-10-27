@@ -4,31 +4,40 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 
 ```vue
 <template>
+  <!-- Basic usage -->
   <SwitchButton
     v-model="form.notify"
     vid="notify"
     label-on="ON"
     label-off="OFF"
   />
-
-  <!-- The labels can be replaced with icons by the slots -->
+  <!-- Customizing with slots and CSS variables -->
   <SwitchButton
     v-model="isDark"
-    bg-on="darkslategray"
-    bg-off="azure"
+    :style="{ '--dwui-background-switch-button': 'azure', '--dwui-background-switch-button-checked': 'darkslategray' }"
   >
-    <template #label-off><svg-high-brightness /></template>
-    <template #label-on><svg-moon-phases /></template>
+    <template #label-off><SvgHighBrightness /></template>
+    <template #label-on><SvgMoonPhases /></template>
   </SwitchButton>
 </template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { SwitchButton } from '@digitalwalletcorp/vue-forms';
+// Icons can be imported from a library like @digitalwalletcorp/vue-svg-icons
+import { SvgHighBrightness, SvgMoonPhases } from '@digitalwalletcorp/vue-svg-icons';
+
+const form = reactive({ notify: true });
+const isDark = ref(false);
+</script>
 ```
 
 [Try it in the demo](https://digitalwalletcorp.github.io/vue-forms/demo/#switch-button)
 
 > 💡 **Usage Notes**
-> * The root element is a `<div>` wrapping a `<label>`, which contains a transparent `<input type="checkbox">`, the track with the labels, and the handle. Clicking anywhere on the switch toggles it.
-> * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, and `disabled` are props, because they have to reach the checkbox inside.
-> * The look of the track and the handle is changed with the CSS variables below, and the labels with the slots. There are no class props for the parts.
+> * The root element is a `<div>` wrapping a `<label>`, which contains a transparent `<input type="checkbox" role="switch">`, the track with the labels, and the handle. Clicking anywhere on the switch toggles it.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `disabled`, `aria-label`, and `@focus`, are applied to the checkbox inside.
+> * The look of the track and the handle is changed with the CSS variables below, and the labels with the slots.
 > * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. The error is shown with an outline around the track. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
@@ -38,11 +47,6 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 | `modelValue` | `boolean` |         | The bound value. `true` means on. |
 | `labelOn`    | `string`  |         | The label shown while on. The `label-on` slot takes precedence. |
 | `labelOff`   | `string`  |         | The label shown while off. The `label-off` slot takes precedence. |
-| `bgOn`       | `string`  |         | The background of the track while on, as a `background` value. Sets `--dwui-background-switch-button-checked`. |
-| `bgOff`      | `string`  |         | The background of the track while off, as a `background` value. Sets `--dwui-background-switch-button`. |
-| `id`         | `string`  |         | The id of the checkbox. |
-| `name`       | `string`  |         | The name of the checkbox. |
-| `disabled`   | `boolean` |         | Disables the switch. |
 | `vid`        | `string`  |         | The key of the validation rules. The errors of this key are shown on this switch. |
 | `index`      | `number`  |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 
@@ -53,7 +57,7 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 | `update:modelValue` | `boolean` | Emitted when the switch is toggled. |
 | `emit:change`       | `boolean` | Emitted right after `update:modelValue`, with the same value. |
 
-> 💡 The native `change` event of the checkbox also reaches the root and can be listened to with `@change`, but it gives a DOM `Event`. Listen to `emit:change` to receive the value.
+> 💡 `@change` is attached to the checkbox inside and gives a DOM `Event`. Listen to `emit:change` to receive the value.
 
 ##### 🧩 Slots
 
@@ -69,10 +73,12 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 | `getInstance`     | `HTMLInputElement` | Returns the checkbox element. |
 | `setChecked`      | `void`             | Sets the on/off state shown on the switch. The bound value is not changed and no event is emitted. |
 | `setFocus`        | `void`             | Focuses the switch. |
-| `fireChange`      | `void`             | Emits `update:modelValue` and `emit:change` with the on/off state. |
+| `fireChange`      | `void`             | Runs the change handling with the current state of the switch, as if the user changed it, and emits the same events. |
 | `getCurrentValue` | `boolean`          | Returns the on/off state. |
 
 ##### 🎨 Styling
+
+The size of the switch follows the font size of the surrounding text.
 
 | CSS variable        | Default     | Description |
 | ------------------- | ----------- | ----------- |
@@ -86,4 +92,4 @@ A checkbox shown as an on/off switch. It binds a boolean, and shows validation e
 | `--dwui-outline-color-focus-ring`         | `Highlight`                                                        | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`        | `2px`                                                              | Offset of the focus ring. |
 
-> 💡 The checkbox is transparent, so the focus ring is drawn on the track.
+> 💡 The focus ring is drawn on the track.

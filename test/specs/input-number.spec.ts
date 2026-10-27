@@ -5,7 +5,7 @@ import InputNumber from '@/input-number.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import { VueFormsError } from '@/helpers/errors';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
 type InputNumberProps = InstanceType<typeof InputNumber>['$props'];
 
@@ -15,7 +15,7 @@ const mountInputNumber = (props: InputNumberProps = {}, options: { attrs?: Recor
     attrs: options.attrs,
     attachTo: options.attachTo,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });

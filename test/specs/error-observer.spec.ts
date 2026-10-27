@@ -1,17 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { errorObserverKey, hasInputError, tooltip, useErrorObserver, useInputError } from '@/helpers/error-observer';
+import { errorObserverKey, hasInputError, useErrorObserver, useInputError } from '@/helpers/error-observer';
 import { doValidate } from '@/helpers/validation';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
-/** tooltip()はuseI18n()を使うため、コンポーネントの描画中に呼んで結果を得る */
-const renderTooltip = (errorObserver: ValidationError, key: string, index?: number): string => {
+/** provideしたエラーオブザーバに対する useInputError の message を描画して得る */
+const renderTooltip = (errorObserver: ValidationError, key: string, index?: number, withTranslate = true): string => {
   const Probe = defineComponent({
-    setup: () => () => h('span', tooltip(errorObserver, key, index))
+    setup: () => {
+      const { message } = useInputError(key, index);
+      return () => h('span', message.value);
+    }
   });
-  return mount(Probe, { global: { plugins: [createTestI18n()] } }).text();
+  return mount(Probe, { global: { plugins: withTranslate ? [createTestOptions()] : [], provide: { [errorObserverKey as symbol]: errorObserver } } }).text();
 };
 
 describe('error-observer', () => {
@@ -32,7 +35,7 @@ describe('error-observer', () => {
     });
   });
 
-  describe('tooltip', () => {
+  describe('useInputError message', () => {
     it('translates the message and its bind parameters', () => {
       expect(renderTooltip({ name: [{ code: 'code.W001', bind: ['item.name'] }] }, 'name')).toBe('Name is required');
     });
@@ -46,6 +49,16 @@ describe('error-observer', () => {
       expect(renderTooltip(errors, 'rows', 1)).toBe('Second is required');
     });
 
+    it('shows a number as it is, without translating it', () => {
+      expect(renderTooltip({ rows: [{ code: 'code.W002', bind: [32] }] }, 'rows')).toBe('Row 32 is invalid');
+    });
+
+    it('picks a number of the index from an array, and mixes numbers and keys', () => {
+      const errors: ValidationError = { 'rows[1]': [{ code: 'code.W002', bind: [['item.first', 7]] }] };
+      expect(renderTooltip(errors, 'rows', 1)).toBe('Row 7 is invalid');
+      expect(renderTooltip({ 'rows[0]': [{ code: 'code.W001', bind: [['item.first', 7]] }] }, 'rows', 0)).toBe('First is required');
+    });
+
     it('joins multiple messages with a comma', () => {
       const errors: ValidationError = {
         name: [
@@ -54,6 +67,19 @@ describe('error-observer', () => {
         ]
       };
       expect(renderTooltip(errors, 'name')).toBe('Name is required, First is required');
+    });
+
+    it('shows message as it is, and calls it when it is a function', () => {
+      expect(renderTooltip({ name: [{ message: 'Name must be set' }] }, 'name')).toBe('Name must be set');
+      expect(renderTooltip({ name: [{ message: () => 'Name is required!' }] }, 'name')).toBe('Name is required!');
+    });
+
+    it('does not translate message', () => {
+      expect(renderTooltip({ name: [{ message: 'code.W001' }] }, 'name')).toBe('code.W001');
+    });
+
+    it('shows the code as it is when translate is not provided', () => {
+      expect(renderTooltip({ name: [{ code: 'code.W001', bind: ['item.name'] }] }, 'name', undefined, false)).toBe('code.W001');
     });
 
     it('returns an empty string when there is no error', () => {
@@ -82,7 +108,7 @@ describe('error-observer', () => {
           return () => h(Child, { vid: 'name' });
         }
       });
-      const wrapper = mount(Parent, { global: { plugins: [createTestI18n()] } });
+      const wrapper = mount(Parent, { global: { plugins: [createTestOptions()] } });
       expect(wrapper.find('span').classes()).not.toContain('error');
       expect(wrapper.text()).toBe('');
 
@@ -104,7 +130,7 @@ describe('error-observer', () => {
       });
       const wrapper = mount(Parent, {
         global: {
-          plugins: [createTestI18n()],
+          plugins: [createTestOptions()],
           provide: { [errorObserverKey as symbol]: errorObserver }
         }
       });
@@ -117,7 +143,7 @@ describe('error-observer', () => {
     it('reports no error when nothing is provided', () => {
       const wrapper = mount(Child, {
         props: { vid: 'name' },
-        global: { plugins: [createTestI18n()] }
+        global: { plugins: [createTestOptions()] }
       });
       expect(wrapper.find('span').classes()).not.toContain('error');
       expect(wrapper.text()).toBe('');

@@ -41,10 +41,7 @@ const { hasError, message: errorMessage } = useInputError(() => props.vid, () =>
 const refInputFile = ref<HTMLInputElement>();
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const files = toModelValue(target.files);
-  emit('update:modelValue', files);
-  emit('emit:change', files);
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -64,6 +61,17 @@ const clearInput = () => {
   if (refInputFile.value) {
     refInputFile.value.value = '';
   }
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  const files = toModelValue(target.files);
+  emit('update:modelValue', files);
+  emit('emit:change', files);
 };
 
 watch(() => props.modelValue, (newValue: FileList | null | undefined, oldValue: FileList | null | undefined): void => {
@@ -90,9 +98,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (refInputFile.value) {
-      onChange({ target: refInputFile.value } as unknown as Event);
-    }
+    handleChange(refInputFile.value!);
   },
   /**
    * ファイルの選択表示を解除する。バインド値は変更しない

@@ -7,16 +7,15 @@
     v-error-tooltip="errorMessage"
     class="dwui-switch-button"
     :class="{ 'dwui-error': hasError }"
-    :style="backgroundStyle"
+    v-bind="rootAttrs(attrs)"
   >
     <label>
       <input
-        :id="props.id"
         ref="refInputCheckBox"
         type="checkbox"
+        role="switch"
         :checked="props.modelValue"
-        :name="props.name"
-        :disabled="props.disabled"
+        v-bind="controlAttrs(attrs)"
         @change="onChange"
       >
       <span class="dwui-switch-button-label">
@@ -29,10 +28,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import type { StyleValue } from 'vue';
+import { ref, useAttrs } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -45,16 +47,6 @@ export interface Props {
   labelOn?: string;
   /** OFFのときのラベル。label-offスロットを渡した場合はスロットが優先される */
   labelOff?: string;
-  /** ONのときの背景(backgroundの値)。未指定ならスタイルシートの既定が効く */
-  bgOn?: string;
-  /** OFFのときの背景(backgroundの値)。未指定ならスタイルシートの既定が効く */
-  bgOff?: string;
-  /** inputのid。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputの非活性。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
   modelValue: false
@@ -72,25 +64,14 @@ export interface Slots {
 }
 defineSlots<Slots>();
 
+const attrs = useAttrs();
+
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
 const refInputCheckBox = ref<HTMLInputElement>();
 
-// 背景はCSS変数で持ち、渡されたときだけ上書きする。渡されなければ:where()の既定が効く
-const backgroundStyle = computed((): StyleValue => {
-  const style: Record<string, string> = {};
-  if (props.bgOff != null) {
-    style['--dwui-background-switch-button'] = props.bgOff;
-  }
-  if (props.bgOn != null) {
-    style['--dwui-background-switch-button-checked'] = props.bgOn;
-  }
-  return style;
-});
-
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emitChange(target.checked);
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -101,6 +82,15 @@ const onChange = (e: Event) => {
 const emitChange = (value: boolean): void => {
   emit('update:modelValue', value);
   emit('emit:change', value);
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  emitChange(target.checked);
 };
 
 defineExpose({
@@ -128,7 +118,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    emitChange(refInputCheckBox.value!.checked);
+    handleChange(refInputCheckBox.value!);
   },
   /**
    * 現在の設定値を返す
@@ -146,9 +136,9 @@ defineExpose({
   position: relative;
   display: inline-block;
   vertical-align: top;
-  width: 46px;
-  height: 20px;
-  border-radius: 12px;
+  width: 3.85em;
+  height: 1.65em;
+  border-radius: 0.85em;
   cursor: pointer;
 }
 
@@ -175,7 +165,7 @@ defineExpose({
   border-radius: inherit;
   background: var(--dwui-background-switch-button, light-dark(#eceeef, #4a4d55));
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 2px rgba(0, 0, 0, 0.15);
-  font-size: 10px;
+  font-size: 0.85em;
   transition: opacity 0.15s ease-out, background 0.15s ease-out;
 }
 
@@ -207,12 +197,12 @@ defineExpose({
 }
 
 :where(.dwui-switch-button-label-off) {
-  right: 7px;
+  right: 0.6em;
   color: var(--dwui-color-text-switch-button, light-dark(#aaaaaa, #a0a4ab));
 }
 
 :where(.dwui-switch-button-label-on) {
-  left: 7px;
+  left: 0.6em;
   color: var(--dwui-color-text-switch-button-checked, #ffffff);
   opacity: 0;
 }
@@ -227,18 +217,18 @@ defineExpose({
 
 :where(.dwui-switch-button-handle) {
   position: absolute;
-  top: 1px;
+  top: 0.075em;
   left: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 10px;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.75em;
   background: var(--dwui-background-switch-button-handle, linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%));
   box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
   transition: left 0.15s ease-out;
 }
 
 :where(.dwui-switch-button > label > input:checked ~ .dwui-switch-button-handle) {
-  left: 27px;
+  left: calc(3.85em - 1.5em - 0.075em);
   box-shadow: -1px 1px 5px rgba(0, 0, 0, 0.2);
 }
 

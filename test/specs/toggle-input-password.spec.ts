@@ -4,18 +4,19 @@ import { mount } from '@vue/test-utils';
 import ToggleInputPassword from '@/toggle-input-password.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import type { VueFormsOptions } from '@/helpers/vue-forms-options';
+import { createTestOptions } from '#/helpers/options';
 
 type ToggleInputPasswordProps = InstanceType<typeof ToggleInputPassword>['$props'];
 
-const mountToggle = (props: ToggleInputPasswordProps = {}, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError, slots?: Record<string, string>, attachTo?: HTMLElement } = {}) => {
+const mountToggle = (props: ToggleInputPasswordProps = {}, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError, slots?: Record<string, string>, attachTo?: HTMLElement, appOptions?: VueFormsOptions } = {}) => {
   return mount(ToggleInputPassword, {
     props,
     attrs: options.attrs,
     slots: options.slots,
     attachTo: options.attachTo,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions(options.appOptions)],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -27,13 +28,28 @@ const createButton = (wrapper: ReturnType<typeof mountToggle>) => wrapper.find('
 describe('ToggleInputPassword', () => {
   describe('root element', () => {
     it('renders a div container with a password input, the toggle button and the create button', () => {
-      const wrapper = mountToggle({ modelValue: 'secret' });
+      const wrapper = mountToggle({ modelValue: 'secret', visibleCreateButton: true });
       expect(wrapper.element.tagName).toBe('DIV');
       expect(wrapper.classes()).toEqual(['dwui-toggle-input-password']);
       expect(wrapper.find('input').attributes('type')).toBe('password');
-      expect(wrapper.find('input').attributes('autocomplete')).toBe('new-password');
+      expect(wrapper.find('input').attributes('autocomplete')).toBeUndefined();
       expect((wrapper.find('input').element as HTMLInputElement).value).toBe('secret');
       expect(toggleButton(wrapper).attributes('type')).toBe('button');
+      expect(createButton(wrapper).attributes('type')).toBe('button');
+    });
+
+    it('does not render the create button unless visibleCreateButton is true', () => {
+      expect(createButton(mountToggle()).exists()).toBe(false);
+      expect(createButton(mountToggle({ visibleCreateButton: false })).exists()).toBe(false);
+    });
+
+    it('uses the autocomplete prop while hidden and off while shown', async () => {
+      const wrapper = mountToggle({ modelValue: 'secret', autocomplete: 'current-password', visibleCreateButton: true });
+      expect(wrapper.find('input').attributes('autocomplete')).toBe('current-password');
+      await toggleButton(wrapper).trigger('click');
+      expect(wrapper.find('input').attributes('autocomplete')).toBe('off');
+      await toggleButton(wrapper).trigger('click');
+      expect(wrapper.find('input').attributes('autocomplete')).toBe('current-password');
       expect(createButton(wrapper).text()).toBe('CREATE');
     });
 
@@ -48,17 +64,22 @@ describe('ToggleInputPassword', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts the input attributes and parts props on the input and the create button', () => {
+    it('puts the other attributes and parts props on the input and the create button', () => {
       const wrapper = mountToggle({
-        id: 'password',
-        name: 'password',
-        placeholder: 'Password',
-        maxlength: 20,
+        visibleCreateButton: true,
         inputClass: 'wide',
         inputStyle: { margin: '2px' },
         buttonClass: 'btn',
         buttonStyle: { color: 'red' }
+      }, {
+        attrs: {
+          id: 'password',
+          name: 'password',
+          placeholder: 'Password',
+          maxlength: 20
+        }
       });
+      expect(wrapper.attributes('id')).toBeUndefined();
       const input = wrapper.find('input');
       expect(input.attributes('id')).toBe('password');
       expect(input.attributes('name')).toBe('password');
@@ -71,13 +92,30 @@ describe('ToggleInputPassword', () => {
     });
 
     it('replaces the create button label with the slot', () => {
-      const wrapper = mountToggle({}, { slots: { create: '<b>New</b>' } });
+      const wrapper = mountToggle({ visibleCreateButton: true }, { slots: { create: '<b>New</b>' } });
       expect(createButton(wrapper).html()).toContain('<b>New</b>');
     });
+  });
 
-    it('hides the create button with visibleCreateButton false', () => {
-      const wrapper = mountToggle({ visibleCreateButton: false });
-      expect(createButton(wrapper).exists()).toBe(false);
+  describe('labels', () => {
+    it('uses the labels prop for the toggle button and the create button', async () => {
+      const wrapper = mountToggle({ visibleCreateButton: true, labels: { show: '表示', hide: () => '非表示', create: '生成' } });
+      expect(toggleButton(wrapper).attributes('aria-label')).toBe('表示');
+      expect(createButton(wrapper).text()).toBe('生成');
+      await toggleButton(wrapper).trigger('click');
+      expect(toggleButton(wrapper).attributes('aria-label')).toBe('非表示');
+    });
+
+    it('uses the translation of the dwui keys when the labels prop is not given', () => {
+      const translate = (key: string): string => key === 'dwui.toggle-input-password.create' ? '作成' : key;
+      const wrapper = mountToggle({ visibleCreateButton: true }, { appOptions: { translate } });
+      expect(createButton(wrapper).text()).toBe('作成');
+      expect(toggleButton(wrapper).attributes('aria-label')).toBe('Show password');
+    });
+
+    it('prefers the create slot over labels.create', () => {
+      const wrapper = mountToggle({ visibleCreateButton: true, labels: { create: '生成' } }, { slots: { create: '<b>New</b>' } });
+      expect(createButton(wrapper).html()).toContain('<b>New</b>');
     });
   });
 
@@ -119,7 +157,7 @@ describe('ToggleInputPassword', () => {
 
   describe('creating a password', () => {
     it('emits a created password of 12 characters including every kind of character by default', async () => {
-      const wrapper = mountToggle();
+      const wrapper = mountToggle({ visibleCreateButton: true });
       for (let i = 0; i < 20; i++) {
         await createButton(wrapper).trigger('click');
       }
@@ -136,14 +174,14 @@ describe('ToggleInputPassword', () => {
     });
 
     it('uses createPassword when it is given', async () => {
-      const wrapper = mountToggle({ createPassword: () => 'custom-password' });
+      const wrapper = mountToggle({ visibleCreateButton: true, createPassword: () => 'custom-password' });
       await createButton(wrapper).trigger('click');
       expect(wrapper.emitted('emit:passwordCreated')).toEqual([['custom-password']]);
     });
 
     it('disables the create button while readonly or disabled', () => {
-      expect(createButton(mountToggle({ readonly: true })).attributes('disabled')).toBeDefined();
-      expect(createButton(mountToggle({ disabled: true })).attributes('disabled')).toBeDefined();
+      expect(createButton(mountToggle({ visibleCreateButton: true, readonly: true })).attributes('disabled')).toBeDefined();
+      expect(createButton(mountToggle({ visibleCreateButton: true, disabled: true })).attributes('disabled')).toBeDefined();
     });
   });
 

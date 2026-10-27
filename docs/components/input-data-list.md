@@ -20,8 +20,7 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 
 > 💡 **Usage Notes**
 > * The root element is a `<div>` containing the `<input type="text">` and a `<datalist>` with the items.
-> * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, `placeholder`, `maxlength`, `autocomplete`, `readonly`, and `disabled` are props, because they have to reach the input inside. Use `inputClass` / `inputStyle` for the input.
-> * How suggestions are shown depends on the browser.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `placeholder`, `maxlength`, `autocomplete`, `readonly`, `disabled`, `aria-label`, and `@focus`, are applied to the input inside. Use `inputClass` / `inputStyle` for the input.
 > * When the error observer has an error for `vid`, the `dwui-error` class is added to the root, the input is styled with the error colors, and the messages are shown in a tooltip on the right. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
@@ -30,13 +29,6 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 | -------------- | ---------------- | ------- | ----------- |
 | `modelValue`   | `string \| null` |         | The bound value. |
 | `items`        | `string[]`       | `[]`    | The suggestions. |
-| `id`           | `string`         |         | The id of the input. |
-| `name`         | `string`         |         | The name of the input. |
-| `placeholder`  | `string`         |         | The placeholder of the input. |
-| `maxlength`    | `number`         |         | The maximum length of the input. |
-| `autocomplete` | `'on' \| 'off'`  |         | The `autocomplete` attribute of the input. |
-| `readonly`     | `boolean`        |         | Makes the input read-only. |
-| `disabled`     | `boolean`        |         | Disables the input. |
 | `inputClass`   | `ClassValue`     |         | Class for the input. |
 | `inputStyle`   | `StyleValue`     |         | Style for the input. |
 | `vid`          | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
@@ -57,8 +49,8 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 | ----------------- | ------------------ | ----------- |
 | `getInstance`     | `HTMLInputElement` | Returns the input element. |
 | `setFocus`        | `void`             | Focuses the input. |
-| `fireBlur`        | `void`             | Emits `emit:blur` with the text of the input. |
-| `fireChange`      | `void`             | Emits `emit:change` with the text of the input. |
+| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus, and emits the same events. |
+| `fireChange`      | `void`             | Runs the change handling with the current state of the input, as if the user changed it, and emits the same events. |
 | `getCurrentValue` | `string`           | Returns the text of the input. |
 
 ##### 🎨 Styling
@@ -71,5 +63,3 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 | `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable in every theme.

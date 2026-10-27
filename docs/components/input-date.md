@@ -17,11 +17,11 @@ A date and time input. It takes the digits along the template of the format, suc
 
 > 💡 **Usage Notes**
 > * The root element is a `<div>` containing the `<input>` and the button that opens the picker. The picker opens below the button, and closes when a day is selected, when you click outside it, or when `Esc` is pressed. The picker uses the HTML `popover` attribute. Ensure your target browsers support the Popover API.
-> * Attributes such as `class` and `style` are applied to the root `<div>`. `id`, `name`, `placeholder`, `readonly`, and `disabled` are props, because they have to reach the input inside. Use `inputClass` / `inputStyle` for the input and `buttonClass` / `buttonStyle` for the button.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `placeholder`, `aria-label`, and `@focus`, are applied to the input inside. Use `inputClass` / `inputStyle` for the input and `buttonClass` / `buttonStyle` for the button.
 > * The value is bound as the digits without the separators, such as `20260930` for `2026-09-30`. While typing, the positions not typed yet are bound as `_`, such as `2026____`. An input with only the template is bound as an empty string.
-> * When the value is not a valid date or time, the `dwui-error` class is added to the root and a message is shown in a tooltip. The message comes from your i18n messages by a reserved key, with an English fallback. When the error observer has an error for `vid`, it is shown in the same way. See [Validation](../../README.md#-validation) for how to provide the error observer.
+> * When the value is not a valid date or time, the `dwui-error` class is added to the root and a message is shown in a tooltip. The message comes from `labels`, the translation of your application, or English, in this order. See [Translation](../../README.md#-translation). When the error observer has an error for `vid`, it is shown in the same way. See [Validation](../../README.md#-validation) for how to provide the error observer.
 > * The template is fixed in the order of year, month, and day, separated by `-` and `:` as in [Format Types](#format-types), regardless of the locale. The locale changes only the labels in the picker.
-> * The names of months and days of the week, and the labels of hours, minutes, and seconds, follow the current locale of `vue-i18n`.
+> * The names of months and days of the week, and the labels of hours, minutes, and seconds, follow `locale` of `vueFormsOptionsKey`, or the language of the browser without it.
 
 ##### Format Types
 
@@ -41,17 +41,19 @@ A date and time input. It takes the digits along the template of the format, suc
 
 ##### Holidays and today
 
-The holidays shown in the calendar and the time zone that decides today are given as props, because they can differ from one input to another. For the inputs that share them, an application-wide default can be provided with `inputDateOptionsKey`, in a component above the inputs or with `app.provide`. A prop wins over the provided default, and without either, no holidays are shown and today is the local date of the browser.
+The holidays shown in the calendar and the time zone that decides today are given as props, because they can differ from one input to another. For the inputs that share them, an application-wide default can be provided as `inputDate` of `vueFormsOptionsKey`, in a component above the inputs or with `app.provide`. A prop wins over the provided default, and without either, no holidays are shown and today is the local date of the browser.
 
 ```ts
 // Application-wide default, for example in a plugin
-import { inputDateOptionsKey } from '@digitalwalletcorp/vue-forms';
+import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
 
-app.provide(inputDateOptionsKey, {
-  fetchHolidays: async (year, month) => [
-    { date: '2026-01-01', name: "New Year's Day" }
-  ],
-  timezone: 'Asia/Tokyo'
+app.provide(vueFormsOptionsKey, {
+  inputDate: {
+    fetchHolidays: async (year, month) => [
+      { date: '2026-01-01', name: "New Year's Day" }
+    ],
+    timezone: 'Asia/Tokyo'
+  }
 });
 ```
 
@@ -69,9 +71,27 @@ app.provide(inputDateOptionsKey, {
 | Option          | Type     | Default | Description |
 | --------------- | -------- | ------- | ----------- |
 | `fetchHolidays` | `(year: number, month: number) => Promise<InputDateHoliday[]>` |         | Returns the holidays of the month. A holiday is `{ date: 'yyyy-MM-dd', name, regional? }`, and a regional one is shown in another color. When it fails, no holidays are shown. |
+| `labels`        | `InputDateLabels`                 |         | The messages and the names read out. See [Labels](#labels). |
 | `timezone`      | `string` |         | The IANA time zone that decides today, such as `Asia/Tokyo`. |
 
-> 💡 The messages for an invalid value are taken from your i18n messages by the keys `dwui.input-date.invalid-date`, `dwui.input-date.invalid-time`, and `dwui.input-date.invalid-format`, and fall back to English. See [Messages of the library](../../README.md#-messages-of-the-library).
+##### Labels
+
+The messages for an invalid value and the names read out for the buttons of the picker are given by the `labels` prop, as `string` or `() => string`.
+An item not given comes from the translation of your application by the key below, or from English. See [Translation](../../README.md#-translation).
+
+| Item            | Key                                | English |
+| --------------- | ---------------------------------- | ------- |
+| `invalidDate`   | `dwui.input-date.invalid-date`     | `Invalid date` |
+| `invalidTime`   | `dwui.input-date.invalid-time`     | `Invalid time` |
+| `invalidFormat` | `dwui.input-date.invalid-format`   | `Invalid format` |
+| `openCalendar`  | `dwui.input-date.open-calendar`    | `Open calendar` |
+| `openTimePicker` | `dwui.input-date.open-time-picker` | `Open time picker` |
+| `selectMonth`   | `dwui.input-date.select-month`     | `Select a month` |
+| `previousYear`  | `dwui.input-date.previous-year`    | `Previous year` |
+| `previousMonth` | `dwui.input-date.previous-month`   | `Previous month` |
+| `thisMonth`     | `dwui.input-date.this-month`       | `This month` |
+| `nextMonth`     | `dwui.input-date.next-month`       | `Next month` |
+| `nextYear`      | `dwui.input-date.next-year`        | `Next year` |
 
 ##### 🔧 Props
 
@@ -82,9 +102,6 @@ app.provide(inputDateOptionsKey, {
 | `calendar`      | `boolean`                         |         | Shows the button that opens the picker, for the formats with a picker. |
 | `fetchHolidays` | `(year, month) => Promise<InputDateHoliday[]>` |         | Returns the holidays of the month shown in the calendar. Wins over the provided default. See [Holidays and today](#holidays-and-today). |
 | `timezone`      | `string`                          |         | The IANA time zone that decides today. Wins over the provided default. |
-| `id`            | `string`                          |         | The id of the input. |
-| `name`          | `string`                          |         | The name of the input. |
-| `placeholder`   | `string`                          |         | The placeholder of the input. |
 | `readonly`      | `boolean`                         |         | Makes the input read-only. The picker does not open. |
 | `disabled`      | `boolean`                         |         | Disables the input and the button. |
 | `inputClass`    | `ClassValue`                      |         | Class for the input. |
@@ -109,7 +126,7 @@ app.provide(inputDateOptionsKey, {
 | ----------------- | ------------------ | ----------- |
 | `getInstance`     | `HTMLInputElement` | Returns the input element. |
 | `setFocus`        | `void`             | Focuses the input. |
-| `fireBlur`        | `void`             | Emits `emit:blur` with the bound value of the input. |
+| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus, and emits the same events. |
 | `getCurrentValue` | `string`           | Returns the bound value of the input. |
 
 ##### 🎨 Styling
@@ -134,5 +151,3 @@ app.provide(inputDateOptionsKey, {
 | `--dwui-outline-width-focus-ring`                | `2px`                                                      | Width of the focus ring. |
 | `--dwui-outline-color-focus-ring`                | `Highlight`                                                | Color of the focus ring. |
 | `--dwui-outline-offset-focus-ring`               | `2px`                                                      | Offset of the focus ring. |
-
-> 💡 The thin borders, shadows, and the days out of the month are made from the text color and the accent color with `color-mix()`, so they follow the variables above.

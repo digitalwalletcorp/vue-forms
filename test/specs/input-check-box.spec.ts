@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import InputCheckBox from '@/input-check-box.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { createTestOptions } from '#/helpers/options';
 
 type InputCheckBoxProps = InstanceType<typeof InputCheckBox>['$props'];
 
@@ -14,7 +14,7 @@ const mountInputCheckBox = (props: InputCheckBoxProps = {}, options: { attrs?: R
     attrs: options.attrs,
     slots: options.slot ? { default: options.slot } : undefined,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -44,16 +44,28 @@ describe('InputCheckBox', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts id, name and disabled on the checkbox', () => {
-      const wrapper = mountInputCheckBox({
-        id: 'agree',
-        name: 'agree',
-        disabled: true
+    it('puts attributes other than class and style on the checkbox', () => {
+      const wrapper = mountInputCheckBox({}, {
+        attrs: {
+          id: 'agree',
+          name: 'agree',
+          disabled: true,
+          'aria-label': 'Agree'
+        }
       });
       expect(wrapper.attributes('id')).toBeUndefined();
+      expect(wrapper.attributes('aria-label')).toBeUndefined();
+      expect(wrapper.find('input').attributes('aria-label')).toBe('Agree');
       expect(wrapper.find('input').attributes('id')).toBe('agree');
       expect(wrapper.find('input').attributes('name')).toBe('agree');
       expect(wrapper.find('input').attributes('disabled')).toBeDefined();
+    });
+
+    it('puts listeners on the checkbox', async () => {
+      const focused: string[] = [];
+      const wrapper = mountInputCheckBox({}, { attrs: { onFocus: () => focused.push('focus') } });
+      await wrapper.find('input').trigger('focus');
+      expect(focused).toEqual(['focus']);
     });
 
     it('puts inputClass/inputStyle on the checkbox and labelClass/labelStyle on the label text', () => {
@@ -114,7 +126,7 @@ describe('InputCheckBox', () => {
           });
         }
       });
-      const wrapper = mount(Parent, { global: { plugins: [createTestI18n()] } });
+      const wrapper = mount(Parent, { global: { plugins: [createTestOptions()] } });
       const input = wrapper.find('input');
       await input.setValue(true);
       expect(input.element.checked).toBe(true);

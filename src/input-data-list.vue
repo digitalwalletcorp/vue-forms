@@ -7,21 +7,16 @@
     v-error-tooltip="errorMessage"
     class="dwui-input-data-list"
     :class="{ 'dwui-error': hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <input
-      :id="props.id"
       ref="refInputDataList"
       type="text"
       :value="props.modelValue"
-      :name="props.name"
       :list="dataListId"
-      :placeholder="props.placeholder"
-      :maxlength="props.maxlength"
-      :autocomplete="props.autocomplete"
-      :readonly="props.readonly"
-      :disabled="props.disabled"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @input="onInput"
       @change="onChange"
       @blur="onBlur"
@@ -38,11 +33,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, useId } from 'vue';
+import { ref, useAttrs, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
 import type { StringModelType } from '@/types/form';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -53,20 +52,6 @@ export interface Props {
   index?: number;
   /** 入力の候補 */
   items?: string[];
-  /** inputのid。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputのplaceholder。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  placeholder?: string;
-  /** inputのmaxlength。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  maxlength?: number;
-  /** inputのautocomplete。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  autocomplete?: 'on' | 'off';
-  /** inputの読取専用。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  readonly?: boolean;
-  /** inputの非活性。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -84,6 +69,8 @@ export interface Emits {
 }
 const emit = defineEmits<Emits>();
 
+const attrs = useAttrs();
+
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
 const refInputDataList = ref<HTMLInputElement>();
@@ -97,13 +84,11 @@ const onInput = (e: Event) => {
 };
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emit('emit:change', target.value);
+  handleChange(e.target as HTMLInputElement);
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emit('emit:blur', target.value);
+  handleBlur(e.target as HTMLInputElement);
 };
 
 const onKeydown = (e: KeyboardEvent) => {
@@ -114,6 +99,24 @@ const onKeydown = (e: KeyboardEvent) => {
       emit('emit:enter', target.value);
     }
   }
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
+  emit('emit:blur', target.value);
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  emit('emit:change', target.value);
 };
 
 defineExpose({
@@ -133,17 +136,13 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    if (refInputDataList.value) {
-      onBlur({ target: refInputDataList.value } as unknown as FocusEvent);
-    }
+    handleBlur(refInputDataList.value!);
   },
   /**
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (refInputDataList.value) {
-      onChange({ target: refInputDataList.value } as unknown as Event);
-    }
+    handleChange(refInputDataList.value!);
   },
   /**
    * 現在の設定値を返す

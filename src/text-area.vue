@@ -81,7 +81,15 @@ const onInput = (e: Event) => {
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLTextAreaElement;
+  handleBlur(e.target as HTMLTextAreaElement);
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLTextAreaElement} target 入力要素
+ */
+const handleBlur = (target: HTMLTextAreaElement): void => {
   emit('emit:blur', target.value);
 };
 
@@ -102,7 +110,7 @@ defineExpose({
    * TEXTAREAエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    emit('emit:blur', refTextArea.value!.value);
+    handleBlur(refTextArea.value!);
   },
   /**
    * 現在の設定値を返す

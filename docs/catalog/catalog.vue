@@ -223,6 +223,7 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
             <ToggleInputPassword
               v-model="form.newPassword"
               vid="newPassword"
+              :visible-create-button="true"
             />
           </div>
           <div class="value">

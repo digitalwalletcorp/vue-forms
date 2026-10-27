@@ -23,6 +23,13 @@ describe('validation', () => {
       });
     });
 
+    it('records message as it is', () => {
+      const errors: ValidationError = {};
+      const message = (): string => 'Name is required';
+      doValidate(errors, { name: [{ rule: true, message }] });
+      expect(errors).toEqual({ name: [{ key: undefined, message, ruleId: undefined }] });
+    });
+
     it('returns true when no rule is violated', () => {
       const errors: ValidationError = {};
       expect(doValidate(errors, { name: [{ rule: false, code: 'code.W001' }] })).toBe(true);
@@ -148,6 +155,18 @@ describe('validation', () => {
       expect(containsError({ 'nameXfirst[0]': [{ code: 'x' }] }, ['name.first'])).toBe(false);
       expect(containsError({ 'name.first[0]': [{ code: 'x' }] }, ['name.first'])).toBe(true);
     });
+
+    it('accepts a single key and regular expressions', () => {
+      expect(containsError({ 'rows[0]': [{ code: 'x' }] }, 'rows')).toBe(true);
+      expect(containsError({ 'rows[0]': [{ code: 'x' }] }, /^rows\[/)).toBe(true);
+      expect(containsError({ 'rows[0]': [{ code: 'x' }] }, [/^name/, 'age'])).toBe(false);
+    });
+
+    it('checks every key when no key is given, and returns false without an error observer', () => {
+      expect(containsError({ name: [{ code: 'x' }] })).toBe(true);
+      expect(containsError({})).toBe(false);
+      expect(containsError(undefined, ['name'])).toBe(false);
+    });
   });
 
   describe('extractErrors', () => {
@@ -158,6 +177,20 @@ describe('validation', () => {
       };
       expect(extractErrors(errors, ['age'])).toEqual({ age: [{ code: 'y' }] });
       expect(extractErrors(undefined)).toEqual({});
+    });
+
+    it('includes the indexed keys of a string key, and matches regular expressions', () => {
+      const errors: ValidationError = {
+        'rows[0]': [{ code: 'x' }],
+        'rows[1]': [{ code: 'y' }],
+        'surname': [{ code: 'z' }]
+      };
+      expect(extractErrors(errors, 'rows')).toEqual({
+        'rows[0]': [{ code: 'x' }],
+        'rows[1]': [{ code: 'y' }]
+      });
+      expect(extractErrors(errors, [/name$/])).toEqual({ surname: [{ code: 'z' }] });
+      expect(extractErrors(errors)).toEqual(errors);
     });
   });
 
@@ -171,6 +204,29 @@ describe('validation', () => {
       };
       clearErrors(errors, ['name', /^rows\[/]);
       expect(Object.keys(errors)).toEqual(['age']);
+    });
+
+    it('clears the indexed keys of a string key', () => {
+      const errors: ValidationError = {
+        'rows[0]': [{ code: 'x' }],
+        'rows[1]': [{ code: 'x' }],
+        'rowsTotal': [{ code: 'x' }]
+      };
+      clearErrors(errors, 'rows');
+      expect(Object.keys(errors)).toEqual(['rowsTotal']);
+    });
+
+    it('matches every key with a regular expression that has the global flag', () => {
+      const errors: ValidationError = {
+        'rows[0]': [{ code: 'x' }],
+        'rows[1]': [{ code: 'x' }]
+      };
+      clearErrors(errors, /^rows/g);
+      expect(errors).toEqual({});
+    });
+
+    it('does nothing without an error observer', () => {
+      expect(() => clearErrors(undefined, 'rows')).not.toThrow();
     });
 
     it('clears every error when no key is given, keeping the same object', () => {

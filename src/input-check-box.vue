@@ -6,17 +6,16 @@
     v-error-tooltip="errorMessage"
     class="dwui-input-check-box"
     :class="{ 'dwui-error': hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <label>
       <input
-        :id="props.id"
         ref="refInputCheckBox"
         type="checkbox"
         :checked="props.modelValue === props.trueValue"
-        :name="props.name"
-        :disabled="props.disabled"
         :class="props.inputClass"
         :style="props.inputStyle"
+        v-bind="controlAttrs(attrs)"
         @change="onChange"
       >
       <!-- スロットに複数の要素が入っても1つにまとめ、ラベルとして扱えるようにする -->
@@ -31,10 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -47,12 +50,6 @@ export interface Props {
   falseValue?: string | number | boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
-  /** inputのid。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputの非活性。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -78,13 +75,14 @@ export interface Slots {
 }
 defineSlots<Slots>();
 
+const attrs = useAttrs();
+
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
 const refInputCheckBox = ref<HTMLInputElement>();
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emitChange(toModelValue(target.checked));
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -105,6 +103,15 @@ const emitChange = (value: string | number | boolean): void => {
  */
 const toModelValue = (checked: boolean): string | number | boolean => {
   return checked ? props.trueValue : props.falseValue;
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  emitChange(toModelValue(target.checked));
 };
 
 defineExpose({
@@ -132,7 +139,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    emitChange(toModelValue(refInputCheckBox.value!.checked));
+    handleChange(refInputCheckBox.value!);
   },
   /**
    * 現在の設定値を返す
