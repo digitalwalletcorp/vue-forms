@@ -155,7 +155,7 @@ import { SvgChevron, SvgChevronDouble, SvgDot, SvgTriangleButton } from '@digita
 import type { InputDateHoliday } from '@/helpers/input-date-options';
 import { addMonths, calendarDays, formatYmd, today, toYmd } from '@/internal/date';
 import type { Ymd } from '@/internal/date';
-import { useVueFormsOptions } from '@/internal/library-text';
+import { useVueFormsOptions } from '@/internal/form-helper';
 
 type TimeUnit = 'hour' | 'minute' | 'second';
 

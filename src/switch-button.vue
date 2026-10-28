@@ -31,7 +31,7 @@
 import { ref, useAttrs } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+import { controlAttrs, rootAttrs } from '@/internal/form-helper';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });

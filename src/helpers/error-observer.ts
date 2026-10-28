@@ -2,8 +2,7 @@ import { computed, inject, provide, reactive, toValue } from 'vue';
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue';
 import type { ErrorItem, ValidationError } from '@/helpers/validation';
 import type { VueFormsTranslate } from '@/helpers/vue-forms-options';
-import { resolveLabel } from '@/internal/form-helper';
-import { translateMessage, useVueFormsOptions } from '@/internal/library-text';
+import { resolveLabel, translateMessage, useVueFormsOptions } from '@/internal/form-helper';
 
 /**
  * エラーオブザーバをprovide/injectするためのキー

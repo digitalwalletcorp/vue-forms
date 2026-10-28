@@ -72,8 +72,7 @@ import { SvgEye } from '@digitalwalletcorp/vue-svg-icons';
 import InputPassword from '@/input-password.vue';
 import InputText from '@/input-text.vue';
 import type { VueFormsMessageKey } from '@/helpers/vue-forms-options';
-import { resolveLibraryText, useVueFormsOptions } from '@/internal/library-text';
-import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+import { controlAttrs, resolveLibraryText, rootAttrs, useVueFormsOptions } from '@/internal/form-helper';
 import type { AllowType, StringModelType, ToggleInputPasswordLabels } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す

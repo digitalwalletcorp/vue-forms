@@ -1,6 +1,6 @@
 import { getCurrentInstance, onMounted, toValue, watch } from 'vue';
 import type { ComponentInternalInstance, MaybeRefOrGetter, Ref } from 'vue';
-import { useVueFormsOptions } from '@/internal/library-text';
+import { useVueFormsOptions } from '@/internal/form-helper';
 
 /** 記憶した値をまとめて保存するlocalStorageのキー。利用者ごとの記憶は、この後ろに ':' と利用者を表す値を付けたキーに保存する */
 const STORAGE_KEY = 'dwui-memorized-form-value';

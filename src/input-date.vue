@@ -84,10 +84,8 @@ import AnchoredPopover from '@/internal/anchored-popover.vue';
 import { isValidDateValue } from '@/internal/date';
 import DatePicker from '@/internal/date-picker.vue';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { resolveLibraryText, useVueFormsOptions } from '@/internal/library-text';
-import { useLightDismiss } from '@/internal/use-light-dismiss';
+import { controlAttrs, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
 import type { InputDateLabels } from '@/types/form';
-import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });

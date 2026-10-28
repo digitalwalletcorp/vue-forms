@@ -50,13 +50,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { resolveLabel } from '@/internal/form-helper';
-import { useLightDismiss } from '@/internal/use-light-dismiss';
+import { controlAttrs, resolveLabel, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
 import TextArea from '@/text-area.vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
 import MultiSelectBoxList from '@/internal/multi-select-box-list.vue';
-import { resolveLibraryText, useVueFormsOptions } from '@/internal/library-text';
-import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
 import type { GroupValueLabelPair, MultiSelectBoxLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す

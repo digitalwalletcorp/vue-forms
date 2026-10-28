@@ -41,8 +41,7 @@ import { ref, useAttrs, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { resolveLabel } from '@/internal/form-helper';
-import { controlAttrs, rootAttrs } from '@/internal/wrapper-attrs';
+import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
 import type { NumberModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す

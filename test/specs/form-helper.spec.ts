@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import * as FormHelper from '@/internal/form-helper';
+import type { VueFormsTranslate } from '@/helpers/vue-forms-options';
+
+const translate: VueFormsTranslate = (key, params = []) => {
+  const messages: Record<string, string> = {
+    'message.required': '{0} is required',
+    'item.name': 'Name',
+    'dwui.multi-select-box.ok': '決定'
+  };
+  const message = messages[key];
+  return message == null ? key : message.replace('{0}', String(params[0] ?? ''));
+};
 
 describe('form-helper', () => {
   describe('checkAllowType', () => {
@@ -189,6 +200,30 @@ describe('form-helper', () => {
 
     it('calls a function and returns its result', () => {
       expect(FormHelper.resolveLabel(() => 'Fresh apple')).toBe('Fresh apple');
+    });
+  });
+
+  describe('translateMessage', () => {
+    it('translates a key with the parameters', () => {
+      expect(FormHelper.translateMessage(translate, 'message.required', ['Name'])).toBe('Name is required');
+    });
+
+    it('returns the key when translate does not know it', () => {
+      expect(FormHelper.translateMessage(translate, 'unknown.key', ['Name'])).toBe('unknown.key');
+    });
+
+    it('returns the key without translate', () => {
+      expect(FormHelper.translateMessage(undefined, 'message.required', ['Name'])).toBe('message.required');
+    });
+  });
+
+  describe('resolveLibraryText', () => {
+    it('prefers the override, then the translation, then the English default', () => {
+      expect(FormHelper.resolveLibraryText({ translate }, 'OK!', 'dwui.multi-select-box.ok')).toBe('OK!');
+      expect(FormHelper.resolveLibraryText({ translate }, () => 'Apply', 'dwui.multi-select-box.ok')).toBe('Apply');
+      expect(FormHelper.resolveLibraryText({ translate }, undefined, 'dwui.multi-select-box.ok')).toBe('決定');
+      expect(FormHelper.resolveLibraryText({ translate }, undefined, 'dwui.multi-select-box.close')).toBe('Close');
+      expect(FormHelper.resolveLibraryText({}, undefined, 'dwui.multi-select-box.close')).toBe('Close');
     });
   });
 });
