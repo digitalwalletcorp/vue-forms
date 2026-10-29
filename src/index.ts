@@ -14,14 +14,12 @@ export type { Props as SelectBoxProps, Emits as SelectBoxEmits } from '@/select-
 export type { Props as SwitchButtonProps, Emits as SwitchButtonEmits, Slots as SwitchButtonSlots } from '@/switch-button.vue';
 export type { Props as TextAreaProps, Emits as TextAreaEmits } from '@/text-area.vue';
 export type { Props as ToggleInputPasswordProps, Emits as ToggleInputPasswordEmits, Slots as ToggleInputPasswordSlots } from '@/toggle-input-password.vue';
-export { errorObserverKey, hasInputError, useErrorObserver, useInputError } from '@/helpers/error-observer';
+export { errorObserverKey, hasInputError, useErrorObserver, useInputError, VueFormsError } from '@/helpers/error-observer';
 export { vErrorTooltip } from '@/internal/error-tooltip';
-export { VueFormsError } from '@/helpers/errors';
-export type { InputDateHoliday, InputDateOptions } from '@/helpers/input-date-options';
 export { clearMemorizedValues, useMemorizedValue } from '@/helpers/use-memorized-value';
 export type { MemorizedValueOptions, UseMemorizedValueOptions, UseMemorizedValueReturn } from '@/helpers/use-memorized-value';
 export { vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
-export type { VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
+export type { InputDateHoliday, InputDateOptions, VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
 export { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';
 export type { ErrorItem, ValidationBindParam, ValidationError, ValidationMessage, ValidationRule } from '@/helpers/validation';
 export type { AllowType, BooleanModelType, GroupValueLabelPair, InputDateLabels, LabelText, MultiSelectBoxLabels, NumberModelType, StringModelType, ToggleInputPasswordLabels, ValueLabelPair } from '@/types/form';

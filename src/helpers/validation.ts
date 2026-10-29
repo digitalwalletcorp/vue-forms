@@ -1,4 +1,4 @@
-import { VueFormsError } from '@/helpers/errors';
+import { VueFormsError } from '@/helpers/error-observer';
 import type { LabelText } from '@/types/form';
 
 /**

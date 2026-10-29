@@ -21,7 +21,7 @@
 import { onBeforeMount, ref } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { VueFormsError } from '@/helpers/errors';
+import { VueFormsError } from '@/helpers/error-observer';
 import type { NumberModelType } from '@/types/form';
 
 export interface Props {

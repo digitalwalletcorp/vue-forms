@@ -70,7 +70,7 @@ app.provide(vueFormsOptionsKey, {
 
 | Option          | Type     | Default | Description |
 | --------------- | -------- | ------- | ----------- |
-| `fetchHolidays` | `(year: number, month: number) => Promise<InputDateHoliday[]>` |         | Returns the holidays of the month. A holiday is `{ date: 'yyyy-MM-dd', name, regional? }`, and a regional one is shown in another color. When it fails, no holidays are shown. |
+| `fetchHolidays` | `(year: number, month: number) => Promise<InputDateHoliday[]>` |         | Returns the holidays of the month. `month` is 1 to 12. A holiday is `{ date, name, regional? }`, where `date` is the ISO 8601 calendar date `yyyy-MM-dd`, and a regional one is shown in another color. When it fails, no holidays are shown. |
 | `labels`        | `InputDateLabels`                 |         | The messages and the names read out. See [Labels](#labels). |
 | `timezone`      | `string` |         | The IANA time zone that decides today, such as `Asia/Tokyo`. |
 

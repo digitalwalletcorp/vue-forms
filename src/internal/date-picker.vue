@@ -152,7 +152,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, toValue } from 'vue';
 import { SvgChevron, SvgChevronDouble, SvgDot, SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
-import type { InputDateHoliday } from '@/helpers/input-date-options';
+import type { InputDateHoliday } from '@/helpers/vue-forms-options';
 import { addMonths, calendarDays, formatYmd, today, toYmd } from '@/internal/date';
 import type { Ymd } from '@/internal/date';
 import { useVueFormsOptions } from '@/internal/form-helper';

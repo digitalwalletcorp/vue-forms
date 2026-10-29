@@ -3,7 +3,7 @@ import { nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputNumber from '@/input-number.vue';
 import { errorObserverKey } from '@/helpers/error-observer';
-import { VueFormsError } from '@/helpers/errors';
+import { VueFormsError } from '@/helpers/error-observer';
 import type { ValidationError } from '@/helpers/validation';
 import { createTestOptions } from '#/helpers/options';
 

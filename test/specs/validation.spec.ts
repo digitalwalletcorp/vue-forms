@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VueFormsError } from '@/helpers/errors';
+import { VueFormsError } from '@/helpers/error-observer';
 import * as Validation from '@/helpers/validation';
 import { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';
 import type { ValidationError, ValidationRule } from '@/helpers/validation';
