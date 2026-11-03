@@ -7,7 +7,7 @@ Form components for Vue 3.
 #### ✨ Features
 
 * **Validation built in**: Define rules, run `doValidate`, and inputs show their errors with a tooltip. Error messages are translated by the function you provide, such as `t` of `vue-i18n`, or given as plain texts.
-* **Memorized inputs**: `useMemorizedValue` keeps an input value such as a search condition, and restores it the next time the page is shown.
+* **Memorized inputs**: Give an input `memory-key`, and it keeps its value, such as a search condition, and restores it the next time the page is shown.
 * **Tree-shaking**: Only import what you use. Importing a single component won't bundle the rest of the library.
 * **Easy overrides**: Default styles use zero specificity (`:where()`), so your own CSS always wins.
 
@@ -94,7 +94,7 @@ The other exported types are listed below.
 | `ValidationError`, `ErrorItem` | The error observer, which maps a key to its errors, and an error stored in it by `doValidate`. |
 | `VueFormsOptions`, `VueFormsTranslate`, `VueFormsMessageKey` | The options provided with `vueFormsOptionsKey`, its `translate` function, and a key of `vueFormsMessages`. See [Translation](#-translation). |
 | `InputDateOptions`, `InputDateHoliday` | The `inputDate` options of `VueFormsOptions`, and a holiday returned by its `fetchHolidays`. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md). |
-| `MemorizedValueOptions`, `UseMemorizedValueOptions`, `UseMemorizedValueReturn` | The `memorizedValue` options of `VueFormsOptions`, and the options and the return value of `useMemorizedValue`. See [Memorizing Values](#-memorizing-values). |
+| `MemorizedValueOptions` | The `memorizedValue` options of `VueFormsOptions`, which separate the memory per user. See [Memorizing Values](#-memorizing-values). |
 | `LabelText` | A text, or a function that returns it so that the text follows the locale. See [Labels](#️-labels). |
 | `ValueLabelPair`, `GroupValueLabelPair` | An option, and a group of options, of `SelectBox`, `MultiSelectBox`, `InputRadio` and `InputRange`. |
 | `InputDateLabels`, `ToggleInputPasswordLabels`, `MultiSelectBoxLabels` | The `labels` prop of `InputDate`, `ToggleInputPassword` and `MultiSelectBox`. |
@@ -401,51 +401,58 @@ We recommend creating a `dwui-variables.css` file to map your application's desi
 
 #### 💾 Memorizing Values
 
-`useMemorizedValue` automatically persists input state to `localStorage` and restores it when the page reloads or mounts.
+Give an input `memory-key`, and it saves its value to `localStorage` and restores it the next time the page is shown.
+Use it for a value the user sets every time, such as a search condition.
 
 ```vue
 <script setup lang="ts">
-import { onMounted, reactive, toRef } from 'vue';
-import { MultiInputCheckBox, useMemorizedValue } from '@digitalwalletcorp/vue-forms';
+import { onMounted, reactive } from 'vue';
+import { MultiInputCheckBox, SelectBox } from '@digitalwalletcorp/vue-forms';
+import type { LabelText, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
 
-const searchCondition = reactive({ statuses: [] as string[] });
-// Call it before other onMounted hooks that use the value, such as the first search
-useMemorizedValue('status', toRef(searchCondition, 'statuses'));
+const searchCondition = reactive({
+  currency: '',
+  statuses: [] as string[]
+});
+
+const currencies: ValueLabelPair<string, LabelText>[] = [
+  {
+    value: 'JPY',
+    label: 'Japanese Yen'
+  },
+  {
+    value: 'USD',
+    label: 'US Dollar'
+  }
+];
 
 onMounted(() => {
+  // The memorized values are already restored here, so the first search uses them
   search(searchCondition);
 });
 </script>
 
 <template>
+  <SelectBox v-model="searchCondition.currency" :items="currencies" memory-key="currency" />
   <MultiInputCheckBox
     v-for="status in ['open', 'closed']"
     :key="status"
     v-model="searchCondition.statuses"
     :value="status"
+    memory-key="statuses"
   >
     {{ status }}
   </MultiInputCheckBox>
 </template>
 ```
 
-- **Use Cases:** Persisting search filter criteria, table page size preferences, or user view settings across sessions.
-- **Execution Lifecycle:** Restores saved values on `onMounted` and automatically saves updates whenever the source ref changes.
-- **Storage Key Resolution:** State identity is scoped by `[Route Path] + [Component Hierarchy] + [Key]`.
-- **Forgetting Values:** `useMemorizedValue` returns `clear()`, which forgets the value of the key. Changes made after that are saved again. Call `clearMemorizedValues()` to forget every memorized value, or `clearMemorizedValues(namespace)` to forget the values of one user.
-- **Validation:** Pass `validate` in the third argument to check the stored value before restoring it. A value that fails the check is not restored and is forgotten.
-- **Per-user Memory:** On a shared device, provide `vueFormsOptionsKey` with `memorizedValue.namespace` that returns a value identifying who is using the application, such as the user ID. The values are then memorized and restored per user. While `namespace` returns `undefined`, or without the provide, the values are shared by every user.
-
-```ts
-const { clear } = useMemorizedValue('status', toRef(searchCondition, 'statuses'), {
-  validate: (value): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string')
-});
-
-const onClickReset = () => {
-  searchCondition.statuses = [];
-  clear();
-};
-```
+- **Inputs:** `InputText`, `InputNumber`, `InputDate`, `TextArea`, `SelectBox`, `MultiSelectBox`, `InputDataList`, `InputCheckBox`, `SwitchButton`, `MultiInputCheckBox` and `InputRadio` take `memory-key`.
+- **When:** The value is restored by updating its `v-model` binding when the component is mounted (before the page's `onMounted` hooks). This restoration does not trigger an `emit:change` event. Any subsequent changes to the value are automatically saved.
+- **Scope:** The memory is identified by the route definition (`/detail/:id`, not `/detail/123`), the names of the components from the page down to the input, and `memory-key`.
+- **Shared values:** When multiple inputs bind to the same data (e.g., a group of `MultiInputCheckBox` components created with `v-for`), give them the same `memory-key`. They will all be treated as a single memorized value.
+- **Type check:** A saved value is restored only when it matches the type of the input, such as `modelType` of `SelectBox`, or an array of strings or numbers for `MultiSelectBox`. A value of another type is forgotten.
+- **Forgetting values:** Call `clearMemorizedValues()` to forget every memorized value, or `clearMemorizedValues(namespace)` to forget the values of one user.
+- **Per-user memory:** On a shared device, provide `vueFormsOptionsKey` with `memorizedValue.namespace` that returns a value identifying who is using the application, such as the user ID. The values are then memorized and restored per user. While `namespace` returns `undefined`, or without the provide, the values are shared by every user.
 
 ```ts
 // Vue: main.ts
@@ -470,9 +477,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 });
 ```
 
-> ⚠️ **Important Caveats**
-> * **JSON Serializability:** Only JSON-compatible values (`string`, `number`, `boolean`, `null`, `Array`, `Object`) can be persisted. Non-serializable objects (e.g., `Date`, `Function`) are not supported.
-> * **Refactoring Impact:** Renaming the host component or altering its parent layout tree will change its identifier, causing previously stored values to become unlinked.
+> ⚠️ **Refactoring Impact**
+> Renaming a component between the page and the input, or moving the input to another component, changes the identifier of the memory, and the value saved before is not restored.
 
 #### 🧰 Components
 

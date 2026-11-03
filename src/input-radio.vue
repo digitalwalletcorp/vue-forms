@@ -35,6 +35,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { BooleanModelType, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
@@ -51,6 +52,8 @@ export interface Props {
   item: ValueLabelPair<string, LabelText>;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -71,6 +74,11 @@ export interface Emits {
   (e: 'emit:change', value: StringModelType | NumberModelType | BooleanModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<StringModelType | NumberModelType | BooleanModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, props.modelType)
+});
 
 const attrs = useAttrs();
 

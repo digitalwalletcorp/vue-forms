@@ -34,6 +34,7 @@ A number input. The value is always bound as a number, settled when the input lo
 | `scale`      | `number`         |         | The maximum number of digits after the decimal point. Extra digits are cut off while typing. With `0`, the decimal point cannot be typed. A negative value throws `VueFormsError`. |
 | `vid`        | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
 | `index`      | `number`         |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`  | `string`         |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 

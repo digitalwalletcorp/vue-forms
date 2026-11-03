@@ -77,6 +77,7 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 | `buttonStyle`  | `StyleValue`                   |            | Style for the buttons of the list. |
 | `vid`          | `string`                       |            | The key of the validation rules. The errors of this key are shown on the textarea. |
 | `index`        | `number`                       |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`    | `string`                       |            | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 

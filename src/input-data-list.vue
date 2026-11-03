@@ -38,6 +38,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, rootAttrs } from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { StringModelType } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
@@ -50,6 +51,8 @@ export interface Props {
   modelValue?: StringModelType | null;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** 入力の候補 */
   items?: string[];
   /** inputに付けるclass */
@@ -68,6 +71,11 @@ export interface Emits {
   (e: 'emit:enter', value: StringModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<StringModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, 'string')
+});
 
 const attrs = useAttrs();
 

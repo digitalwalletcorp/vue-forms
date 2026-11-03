@@ -28,6 +28,7 @@ A single-line text input. It filters what the user types, converts the value to 
 | `modelType`   | `'string' \| 'number' \| 'comma-digit'` | `'string'` | The type of the bound value. See [Model Types](#model-types). |
 | `vid`         | `string`                                |            | The key of the validation rules. The errors of this key are shown on this input. |
 | `index`       | `number`                                |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`   | `string`                                |            | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 | `allowType`   | `AllowType`                             |            | Removes characters that do not match the type while typing. See [Allow Types](#allow-types). |
 | `allowRegexp` | `string \| RegExp \| null`              |            | Removes characters that make the value not match the regular expression while typing. |
 

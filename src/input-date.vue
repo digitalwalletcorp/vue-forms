@@ -85,6 +85,7 @@ import { isValidDateValue } from '@/internal/date';
 import DatePicker from '@/internal/date-picker.vue';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { InputDateLabels } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
@@ -107,6 +108,8 @@ export interface Props {
   labels?: InputDateLabels;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** inputの読取専用。trueのときは日付・時刻の選択を開かない */
   readonly?: boolean;
   /** inputの非活性。trueのときは日付・時刻の選択を開くボタンも非活性にする */
@@ -129,6 +132,11 @@ export interface Emits {
   (e: 'emit:selectDay', value: string): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<string>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, 'string')
+});
 
 const attrs = useAttrs();
 

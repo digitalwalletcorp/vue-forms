@@ -35,6 +35,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, rootAttrs } from '@/internal/form-helper';
+import { useMemorizedModel } from '@/internal/memorized-value';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
@@ -50,6 +51,8 @@ export interface Props {
   falseValue?: string | number | boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -69,6 +72,11 @@ export interface Emits {
   (e: 'emit:change', value: string | number | boolean): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<string | number | boolean>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => value === props.trueValue || value === props.falseValue
+});
 
 export interface Slots {
   default?(): unknown;

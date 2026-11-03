@@ -35,6 +35,7 @@ A checkbox with a label. It is checked when the bound value equals `trueValue`, 
 | `labelStyle` | `StyleValue`                          |         | Style for the `<span>` wrapping the label text. |
 | `vid`        | `string`                              |         | The key of the validation rules. The errors of this key are shown on this checkbox. |
 | `index`      | `number`                              |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`  | `string`                              |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 

@@ -23,6 +23,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { AllowType, NumberModelType, StringModelType } from '@/types/form';
 
 export interface Props {
@@ -34,6 +35,8 @@ export interface Props {
   modelType?: 'string' | 'number' | 'comma-digit';
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** 許容種別 */
   allowType?: AllowType;
   /** 許容正規表現 */
@@ -49,6 +52,11 @@ export interface Emits {
   (e: 'emit:enter', value: StringModelType | NumberModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<StringModelType | NumberModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, props.modelType === 'string' ? 'string' : 'number')
+});
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 

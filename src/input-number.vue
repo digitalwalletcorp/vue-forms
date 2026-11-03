@@ -21,6 +21,7 @@
 import { onBeforeMount, ref } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import { VueFormsError } from '@/helpers/error-observer';
 import type { NumberModelType } from '@/types/form';
 
@@ -31,6 +32,8 @@ export interface Props {
   modelValue?: number | null;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** 最小値。blur時にこの値を下回る入力はこの値に補正する */
   min?: number;
   /** 最大値。blur時にこの値を上回る入力はこの値に補正する */
@@ -46,6 +49,11 @@ export interface Emits {
   (e: 'emit:enter', value: NumberModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<NumberModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, 'number')
+});
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 

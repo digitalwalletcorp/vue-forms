@@ -16,8 +16,8 @@ export type { Props as TextAreaProps, Emits as TextAreaEmits } from '@/text-area
 export type { Props as ToggleInputPasswordProps, Emits as ToggleInputPasswordEmits, Slots as ToggleInputPasswordSlots } from '@/toggle-input-password.vue';
 export { errorObserverKey, hasInputError, useErrorObserver, useInputError, VueFormsError } from '@/helpers/error-observer';
 export { vErrorTooltip } from '@/internal/error-tooltip';
-export { clearMemorizedValues, useMemorizedValue } from '@/helpers/use-memorized-value';
-export type { MemorizedValueOptions, UseMemorizedValueOptions, UseMemorizedValueReturn } from '@/helpers/use-memorized-value';
+export { clearMemorizedValues } from '@/internal/memorized-value';
+export type { MemorizedValueOptions } from '@/internal/memorized-value';
 export { vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
 export type { InputDateHoliday, InputDateOptions, VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
 export { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';

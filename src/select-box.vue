@@ -46,6 +46,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { BooleanModelType, GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 export interface Props {
@@ -61,6 +62,8 @@ export interface Props {
   noBlank?: boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
   // modelValueの型にbooleanを含むため、未指定のときにfalseへ変換されないよう既定値を明示する
@@ -73,6 +76,11 @@ export interface Emits {
   (e: 'emit:change', value: StringModelType | NumberModelType | BooleanModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<StringModelType | NumberModelType | BooleanModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, props.modelType)
+});
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 

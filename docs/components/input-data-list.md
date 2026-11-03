@@ -33,6 +33,7 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 | `inputStyle`   | `StyleValue`     |         | Style for the input. |
 | `vid`          | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
 | `index`        | `number`         |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`    | `string`         |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 

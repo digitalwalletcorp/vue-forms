@@ -34,6 +34,7 @@ A multi-line text input. It filters what the user types, highlights the input wh
 | `allowRegexp`    | `string \| RegExp \| null` |         | Removes characters that make the value not match the regular expression while typing. |
 | `vid`            | `string`                   |         | The key of the validation rules. The errors of this key are shown on this textarea. |
 | `index`          | `number`                   |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`      | `string`                   |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 

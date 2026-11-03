@@ -53,6 +53,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { controlAttrs, resolveLabel, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
 import TextArea from '@/text-area.vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
+import { isMemorizedArray, useMemorizedModel } from '@/internal/memorized-value';
 import MultiSelectBoxList from '@/internal/multi-select-box-list.vue';
 import type { GroupValueLabelPair, LabelText, MultiSelectBoxLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
@@ -72,6 +73,8 @@ export interface Props {
   items?: Item[];
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** trueの場合、テキストエリアに選択した項目を1行ずつ表示する。falseの場合はカンマ区切り */
   lineFeed?: boolean;
   /** 選択リストのボタンの文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定 */
@@ -98,6 +101,11 @@ export interface Emits {
   (e: 'emit:listClosed'): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<(StringModelType | NumberModelType)[]>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedArray(value, props.modelType)
+});
 
 const attrs = useAttrs();
 

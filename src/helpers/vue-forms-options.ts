@@ -1,5 +1,5 @@
 import type { InjectionKey, MaybeRefOrGetter } from 'vue';
-import type { MemorizedValueOptions } from '@/helpers/use-memorized-value';
+import type { MemorizedValueOptions } from '@/internal/memorized-value';
 
 /**
  * 翻訳キーを文言にする関数。キーに対応する文言が無いときはキーをそのまま返すこと
@@ -36,7 +36,7 @@ export type VueFormsOptions = {
   locale?: MaybeRefOrGetter<string | undefined>;
   /** InputDateのアプリ既定の設定 */
   inputDate?: InputDateOptions;
-  /** useMemorizedValueのアプリ全体の設定 */
+  /** 値の記憶のアプリ全体の設定 */
   memorizedValue?: MemorizedValueOptions;
 };
 
