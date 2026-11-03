@@ -35,7 +35,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
-import type { BooleanModelType, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import type { BooleanModelType, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
@@ -48,7 +48,7 @@ export interface Props {
   /** バインド値の型。未指定の場合は'string' */
   modelType?: 'string' | 'number' | 'boolean';
   /** この選択肢の値とラベル */
-  item: ValueLabelPair<string>;
+  item: ValueLabelPair<string, LabelText>;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
   /** inputに付けるclass */

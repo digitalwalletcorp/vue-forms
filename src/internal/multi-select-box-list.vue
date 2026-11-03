@@ -94,9 +94,9 @@ import type { ClassValue, StyleValue } from 'vue';
 import { SvgNegativeSquaredCrossMark, SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
 import { resolveLabel } from '@/internal/form-helper';
 import MultiInputCheckBox from '@/multi-input-check-box.vue';
-import type { GroupValueLabelPair, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import type { GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
-type Item = ValueLabelPair<StringModelType | NumberModelType> | GroupValueLabelPair<StringModelType | NumberModelType>;
+type Item = ValueLabelPair<StringModelType | NumberModelType, LabelText> | GroupValueLabelPair<StringModelType | NumberModelType, LabelText>;
 
 interface Props {
   /** 開いた時点の選択値 */

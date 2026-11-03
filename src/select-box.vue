@@ -46,7 +46,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { resolveLabel } from '@/internal/form-helper';
-import type { BooleanModelType, GroupValueLabelPair, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import type { BooleanModelType, GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -56,7 +56,7 @@ export interface Props {
   /** バインド値の型。未指定の場合は'string' */
   modelType?: 'string' | 'number' | 'boolean';
   /** 選択肢 */
-  items?: (ValueLabelPair<StringModelType | NumberModelType | BooleanModelType> | GroupValueLabelPair<StringModelType | NumberModelType | BooleanModelType>)[];
+  items?: (ValueLabelPair<StringModelType | NumberModelType | BooleanModelType, LabelText> | GroupValueLabelPair<StringModelType | NumberModelType | BooleanModelType, LabelText>)[];
   /** 先頭に空白の選択肢を置かない */
   noBlank?: boolean;
   /** インデックス番号(ツールチップの添字) */

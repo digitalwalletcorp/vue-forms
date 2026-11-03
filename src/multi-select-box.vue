@@ -54,12 +54,12 @@ import { controlAttrs, resolveLabel, resolveLibraryText, rootAttrs, useLightDism
 import TextArea from '@/text-area.vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
 import MultiSelectBoxList from '@/internal/multi-select-box-list.vue';
-import type { GroupValueLabelPair, MultiSelectBoxLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import type { GroupValueLabelPair, LabelText, MultiSelectBoxLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
 
-type Item = ValueLabelPair<StringModelType | NumberModelType> | GroupValueLabelPair<StringModelType | NumberModelType>;
+type Item = ValueLabelPair<StringModelType | NumberModelType, LabelText> | GroupValueLabelPair<StringModelType | NumberModelType, LabelText>;
 
 export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
@@ -200,9 +200,9 @@ const emitChange = (value: (StringModelType | NumberModelType)[]): void => {
  * グループを展開し、選択できる項目だけを選択肢の並び順で返す
  *
  * @param {Item[]} items
- * @returns {ValueLabelPair<string | number | null>[]}
+ * @returns {ValueLabelPair<string | number | null, LabelText>[]}
  */
-const flattenItems = (items: Item[]): ValueLabelPair<StringModelType | NumberModelType>[] => {
+const flattenItems = (items: Item[]): ValueLabelPair<StringModelType | NumberModelType, LabelText>[] => {
   return items.flatMap(item => 'optGroup' in item ? item.children : [item]);
 };
 

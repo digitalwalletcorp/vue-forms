@@ -15,13 +15,13 @@ A drop-down list. It supports option groups, and shows validation errors from th
 import { reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SelectBox } from '@digitalwalletcorp/vue-forms';
-import type { ValueLabelPair } from '@digitalwalletcorp/vue-forms';
+import type { LabelText, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
 
 const { t } = useI18n();
 
 const form = reactive({ currency: '' });
 
-const currencies: ValueLabelPair<string>[] = [
+const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
     label: () => t('item.currency.jpy')

@@ -42,7 +42,7 @@ import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
-import type { NumberModelType, ValueLabelPair } from '@/types/form';
+import type { LabelText, NumberModelType, ValueLabelPair } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
@@ -55,7 +55,7 @@ export interface Props {
   /** インデックス番号(ツールチップの添字) */
   index?: number;
   /** 目盛り。valueの位置に目盛りを打ち、labelが空でなければその文字を添える */
-  tickmarks?: ValueLabelPair<number>[];
+  tickmarks?: ValueLabelPair<number, LabelText>[];
   /** 現在値をスライダーの右に表示する */
   visibleValue?: boolean;
   /** inputに付けるclass */

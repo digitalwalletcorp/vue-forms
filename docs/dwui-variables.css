@@ -1,0 +1,54 @@
+/* Every --dwui-* variable of @digitalwalletcorp/vue-forms with its default value, grouped by the component it applies to */
+:root {
+  /* Shared by InputCheckBox, InputDataList, InputDate, InputFile, InputNumber, InputPassword, InputRadio, InputRange, InputText, MultiInputCheckBox, SelectBox, SwitchButton, TextArea */
+  --dwui-border-color-form-error: light-dark(orangered, #ff7b5c);
+  /* Shared by InputCheckBox, InputDataList, InputDate, InputFile, InputNumber, InputPassword, InputRadio, InputRange, InputText, MultiInputCheckBox, SelectBox, SwitchButton, TextArea, ToggleInputPassword */
+  --dwui-outline-width-focus-ring: 2px;
+  --dwui-outline-color-focus-ring: Highlight;
+  --dwui-outline-offset-focus-ring: 2px;
+  /* Shared by InputDataList, InputDate, InputFile, InputNumber, InputPassword, InputText, SelectBox, TextArea */
+  --dwui-background-form-error: light-dark(#fed0e0, #5c2633);
+  --dwui-color-text-form-error: light-dark(#000000, #ffe3ea);
+  /* Shared by InputDate, MultiSelectBox */
+  --dwui-background-dropdown: light-dark(#ffffff, #2d2f34);
+  --dwui-border-color-dropdown: light-dark(#dddddd, #4a4d55);
+  --dwui-color-text-dropdown: light-dark(#000000, #e6e6e6);
+  /* Validation error tooltip (all form components) */
+  --dwui-background-form-tooltip-error: #cf1e5c;
+  --dwui-border-color-form-tooltip-error: var(--dwui-background-form-tooltip-error, #cf1e5c);
+  --dwui-color-text-form-tooltip-error: aliceblue;
+  --dwui-padding-form-tooltip-error: 0.5em 0.83em;
+  --dwui-radius-form-tooltip-error: 4px;
+  --dwui-max-width-form-tooltip-error: calc(100vw - 16px);
+  --dwui-max-height-form-tooltip-error: calc(100vh - 16px);
+  --dwui-box-shadow-form-tooltip-error: 0 2px 8px rgba(0, 0, 0, 0.25);
+  /* InputCheckBox */
+  --dwui-gap-input-check-box: 0.17em;
+  /* InputDate */
+  --dwui-background-date-picker: light-dark(#ffffff, #2d2f34);
+  --dwui-color-text-date-picker: light-dark(#000000, #e6e6e6);
+  --dwui-color-date-picker-accent: light-dark(rgb(70, 138, 226), rgb(110, 168, 255));
+  --dwui-background-date-picker-today: light-dark(skyblue, #1e5a7a);
+  --dwui-background-date-picker-selected: light-dark(thistle, #6a4c7a);
+  --dwui-color-text-date-picker-sunday: light-dark(red, #ff7b7b);
+  --dwui-color-text-date-picker-saturday: light-dark(blue, #7aa7ff);
+  --dwui-color-text-date-picker-holiday: light-dark(red, #ff7b7b);
+  --dwui-color-text-date-picker-regional-holiday: light-dark(green, #5fd38d);
+  /* InputRadio */
+  --dwui-gap-input-radio: 0.17em;
+  /* InputRange */
+  --dwui-gap-input-range: 0.33em;
+  /* MultiInputCheckBox */
+  --dwui-gap-multi-input-check-box: 0.17em;
+  /* SwitchButton */
+  --dwui-background-switch-button: light-dark(#eceeef, #4a4d55);
+  --dwui-background-switch-button-checked: #47a8d8;
+  --dwui-color-text-switch-button: light-dark(#aaaaaa, #a0a4ab);
+  --dwui-color-text-switch-button-checked: #ffffff;
+  --dwui-background-switch-button-handle: linear-gradient(0.25turn, #888484 0%, #b4abab 50%, #888484 100%);
+  /* TextArea */
+  --dwui-background-text-area-maximum-length: light-dark(#f2f3ca, #4d4a1f);
+  --dwui-color-text-text-area-maximum-length: light-dark(crimson, #ff9a9a);
+  /* ToggleInputPassword */
+  --dwui-gap-toggle-input-password: 0.17em;
+}

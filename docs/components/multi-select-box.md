@@ -23,13 +23,13 @@ A multiple selection box. It shows the labels of the selected items in a read-on
 import { reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MultiSelectBox } from '@digitalwalletcorp/vue-forms';
-import type { ValueLabelPair } from '@digitalwalletcorp/vue-forms';
+import type { LabelText, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
 
 const { t } = useI18n();
 
 const form = reactive({ statuses: [] as string[] });
 
-const statuses: ValueLabelPair<string>[] = [
+const statuses: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'open',
     label: () => t('item.status.open')

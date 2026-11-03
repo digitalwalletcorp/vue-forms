@@ -28,7 +28,7 @@ A radio button with a label. It is checked when the bound value matches its item
 
 | Prop         | Type                                  | Default    | Description |
 | ------------ | ------------------------------------- | ---------- | ----------- |
-| `item`       | `ValueLabelPair<string>`              |            | The value and the label (`LabelText`) of this radio. Required. |
+| `item`       | `ValueLabelPair<string, LabelText>`   |            | The value and the label (`LabelText`) of this radio. Required. |
 | `modelValue` | `string \| number \| boolean \| null` |            | The bound value. The radio is checked when `String(modelValue)` equals `item.value`. |
 | `modelType`  | `'string' \| 'number' \| 'boolean'`   | `'string'` | The type of the bound value. With `'number'`, the value is bound as a number, and `''` or `'null'` as `null`. With `'boolean'`, `'true'` and `'false'` are bound as `true` and `false`, and the other values as `null`. |
 | `inputClass` | `ClassValue`                          |            | Class for the radio. |

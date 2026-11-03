@@ -676,7 +676,7 @@ import {
   doValidate,
   useErrorObserver
 } from '@digitalwalletcorp/vue-forms';
-import type { GroupValueLabelPair, ValidationRule, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
+import type { GroupValueLabelPair, LabelText, ValidationRule, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
 
 const { t, locale } = useI18n({ useScope: 'global' });
 
@@ -721,12 +721,12 @@ const fruits = computed((): string[] => [
 ]);
 
 // 両端と中央だけに文字を添え、他は目盛りだけにする
-const volumeTickmarks: ValueLabelPair<number>[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(value => ({
+const volumeTickmarks: ValueLabelPair<number, LabelText>[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(value => ({
   value,
   label: value % 50 === 0 ? `${value}%` : ''
 }));
 
-const currencies: ValueLabelPair<string>[] = [
+const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
     label: () => t('item.currency.jpy')
@@ -737,7 +737,7 @@ const currencies: ValueLabelPair<string>[] = [
   }
 ];
 
-const priorities: ValueLabelPair<number>[] = [
+const priorities: ValueLabelPair<number, LabelText>[] = [
   {
     value: 1,
     label: () => t('item.priority.high')
@@ -752,7 +752,7 @@ const priorities: ValueLabelPair<number>[] = [
   }
 ];
 
-const languages: ValueLabelPair<string>[] = [
+const languages: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'ja',
     label: () => t('item.language.japanese')
@@ -787,7 +787,7 @@ const interests: ValueLabelPair<string, string>[] = [
   }
 ];
 
-const plans: ValueLabelPair<string>[] = [
+const plans: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'free',
     label: () => t('item.plan.free')
@@ -800,7 +800,7 @@ const plans: ValueLabelPair<string>[] = [
 
 // 明示指定を<html>のdata-themeへ反映する。autoは属性を外してブラウザの設定に任せる
 // optGroupは文字列しか受け取らないため、言語の切り替えで作り直す
-const cities = computed((): GroupValueLabelPair<string>[] => [
+const cities = computed((): GroupValueLabelPair<string, LabelText>[] => [
   {
     optGroup: t('item.area.asia'),
     children: [
@@ -830,7 +830,7 @@ const cities = computed((): GroupValueLabelPair<string>[] => [
 ]);
 
 // 地域(非グループ項目)の直後に、その地域の都市(グループ項目)を並べる。並び順が親子関係になる
-const areas = computed((): (ValueLabelPair<string> | GroupValueLabelPair<string>)[] => [
+const areas = computed((): (ValueLabelPair<string, LabelText> | GroupValueLabelPair<string, LabelText>)[] => [
   {
     value: 'asia',
     label: () => t('item.area.asia')

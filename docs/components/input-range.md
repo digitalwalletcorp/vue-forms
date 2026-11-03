@@ -32,7 +32,7 @@ A slider that binds a number. It can show tick marks and the current value, and 
 | Prop           | Type                       | Default | Description |
 | -------------- | -------------------------- | ------- | ----------- |
 | `modelValue`   | `number \| null`           |         | The bound value. |
-| `tickmarks`    | `ValueLabelPair<number>[]` |         | The tick marks. A mark is drawn at each `value`, with `label` as its text. Give an empty string to draw a mark without text. A label can be a function that returns the text, to follow the language. |
+| `tickmarks`    | `ValueLabelPair<number, LabelText>[]` |         | The tick marks. A mark is drawn at each `value`, with `label` as its text. Give an empty string to draw a mark without text. A label can be a function that returns the text, to follow the language. |
 | `visibleValue` | `boolean`                  | `true`  | Shows the current value on the right of the slider. |
 | `inputClass`   | `ClassValue`               |         | Class for the slider. |
 | `inputStyle`   | `StyleValue`               |         | Style for the slider. |

@@ -10,14 +10,14 @@ export type BooleanModelType = boolean | null;
 export type LabelText = string | (() => string);
 
 /** 選択肢1件の値とラベル */
-export type ValueLabelPair<V = any, L = LabelText> = {
+export type ValueLabelPair<V, L> = {
   value: V;
   label: L;
   disabled?: boolean;
   visible?: boolean; // ドロップダウンで表示するかどうか。省略時は表示する（true相当）とみなす
 };
 /** 選択肢のグループ。childrenの選択肢をoptGroupの見出しでまとめる */
-export type GroupValueLabelPair<V = any, L = LabelText> = {
+export type GroupValueLabelPair<V, L> = {
   optGroup: string;
   children: ValueLabelPair<V, L>[];
   disabled?: boolean;

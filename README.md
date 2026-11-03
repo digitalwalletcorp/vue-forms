@@ -298,7 +298,7 @@ The labels of options, such as `items` of `SelectBox` and `item` of `InputRadio`
 To ensure labels update dynamically when changing the locale of your application, pass an arrow function so it is evaluated on each render:
 
 ```ts
-const currencies: ValueLabelPair<string>[] = [
+const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
     label: () => t('item.currency.jpy') // Re-evaluated dynamically on locale change
@@ -383,7 +383,7 @@ Components automatically adapt to your application's color-scheme (supporting bo
 
 **🛠️ Customizing Styles (`--dwui-*` Variables)**
 
-Default styles use CSS variables (`--dwui-*`) and zero-specificity selectors (`:where()`), making them easy to override. The variables of each component are listed in its document.
+Default styles use CSS variables (`--dwui-*`) and zero-specificity selectors (`:where()`), making them easy to override. The variables of each component are listed in its document. [docs/dwui-variables.css](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/dwui-variables.css) lists all of them with their default values, grouped by the component they apply to. Copy the lines you want to change into your own `dwui-variables.css`.
 
 We recommend creating a `dwui-variables.css` file to map your application's design tokens to the library's `--dwui-*` variables, and importing it after the library stylesheet. If you use both `vue-forms` and `vue-core`, you can use a single `dwui-variables.css` file for both libraries, as they share common variables like those for focus rings.
 
