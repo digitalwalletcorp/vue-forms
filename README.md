@@ -238,6 +238,7 @@ type ValidationRule = ValidationMessage & {
 | ------------------ | ----------- |
 | `useErrorObserver` | Creates an error observer, provides it to the components below, and returns it. Call it in `setup`. |
 | `useInputError`    | Returns `hasError` and `message` of a `vid` (and `index`) as computed refs, from the provided observer. Call it in `setup` of your own input component. |
+| `useErrorMessages` | Returns `formatErrors`, which turns the errors of an observer into lines of `key: message`, translated like the tooltips. Call it in `setup`. |
 | `doValidate`       | Checks the rules, stores the errors in the error observer, and returns `true` when there is none. When item keys are given, only those rules are checked and only their previous errors are cleared. Passing an `index` allows validating a single row in a list, storing errors under an indexed key like `key[index]`. |
 | `clearErrors`      | Clears the errors of the given keys, or all errors when no key is given. |
 | `extractErrors`    | Returns the errors of the given keys, or all errors when no key is given. |
@@ -248,6 +249,22 @@ type ValidationRule = ValidationMessage & {
 A key also matches its indexed keys, such as `rows[0]`, and a regular expression is tested against the error keys.
 
 `doValidate` throws `VueFormsError` when the error observer is missing or an item key is not in the rules.
+
+To show the errors together, for example in a dialog, `formatErrors` of `useErrorMessages` returns one line per error.
+It takes the same keys as `extractErrors`.
+
+```ts
+import { useErrorMessages } from '@digitalwalletcorp/vue-forms';
+
+const { formatErrors } = useErrorMessages();
+
+const onClickSave = () => {
+  if (!doValidate(errorObserver, rules)) {
+    // ['name: Name is required', 'rows[0]: Row 1 is invalid']
+    showErrors(formatErrors(errorObserver));
+  }
+};
+```
 
 `useErrorObserver` provides the observer with `errorObserverKey`.
 Inject it with the key to read the errors in your own component or composable, or provide an observer you created elsewhere with the key.

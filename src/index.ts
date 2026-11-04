@@ -14,7 +14,7 @@ export type { Props as SelectBoxProps, Emits as SelectBoxEmits } from '@/select-
 export type { Props as SwitchButtonProps, Emits as SwitchButtonEmits, Slots as SwitchButtonSlots } from '@/switch-button.vue';
 export type { Props as TextAreaProps, Emits as TextAreaEmits } from '@/text-area.vue';
 export type { Props as ToggleInputPasswordProps, Emits as ToggleInputPasswordEmits, Slots as ToggleInputPasswordSlots } from '@/toggle-input-password.vue';
-export { errorObserverKey, hasInputError, useErrorObserver, useInputError, VueFormsError } from '@/helpers/error-observer';
+export { errorObserverKey, hasInputError, useErrorMessages, useErrorObserver, useInputError, VueFormsError } from '@/helpers/error-observer';
 export { vErrorTooltip } from '@/internal/error-tooltip';
 export { clearMemorizedValues } from '@/internal/memorized-value';
 export type { MemorizedValueOptions } from '@/internal/memorized-value';

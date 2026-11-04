@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { errorObserverKey, hasInputError, useErrorObserver, useInputError } from '@/helpers/error-observer';
+import { errorObserverKey, hasInputError, useErrorMessages, useErrorObserver, useInputError, VueFormsError } from '@/helpers/error-observer';
 import { doValidate } from '@/helpers/validation';
 import type { ValidationError } from '@/helpers/validation';
 import { createTestOptions } from '#/helpers/options';
@@ -84,6 +84,62 @@ describe('error-observer', () => {
 
     it('returns an empty string when there is no error', () => {
       expect(renderTooltip({}, 'name')).toBe('');
+    });
+  });
+
+  describe('useErrorMessages', () => {
+    /** setupでuseErrorMessages()を呼んだformatErrorsを返す */
+    const mountFormatErrors = (withTranslate: boolean = true) => {
+      let formatErrors: ReturnType<typeof useErrorMessages>['formatErrors'] | undefined;
+      mount(defineComponent({
+        setup() {
+          ({ formatErrors } = useErrorMessages());
+          return () => h('div');
+        }
+      }), { global: { plugins: withTranslate ? [createTestOptions()] : [] } });
+      return formatErrors!;
+    };
+
+    it('returns a line of the key and the translated message for each error', () => {
+      const errors: ValidationError = {
+        name: [
+          { code: 'code.W001', bind: ['item.name'] },
+          { message: 'Name must be set' }
+        ],
+        age: [{ code: 'code.W001', bind: ['item.first'] }]
+      };
+      expect(mountFormatErrors()(errors)).toEqual(['name: Name is required', 'name: Name must be set', 'age: First is required']);
+    });
+
+    it('resolves $index and the array of bind by the index of the key', () => {
+      const errors: ValidationError = {
+        'rows[2]': [{ code: 'code.W002', bind: ['$index'] }],
+        'rows[1]': [{ code: 'code.W001', bind: [['item.first', 'item.second']] }]
+      };
+      expect(mountFormatErrors()(errors)).toEqual(['rows[2]: Row 3 is invalid', 'rows[1]: Second is required']);
+    });
+
+    it('returns only the errors of the given keys', () => {
+      const errors: ValidationError = {
+        name: [{ code: 'code.W001', bind: ['item.name'] }],
+        'rows[0]': [{ code: 'code.W002', bind: ['$index'] }],
+        other: [{ message: 'Other' }]
+      };
+      expect(mountFormatErrors()(errors, 'rows')).toEqual(['rows[0]: Row 1 is invalid']);
+      expect(mountFormatErrors()(errors, [/^na/, 'other'])).toEqual(['name: Name is required', 'other: Other']);
+    });
+
+    it('returns an empty array when there is no error or no observer', () => {
+      expect(mountFormatErrors()({})).toEqual([]);
+      expect(mountFormatErrors()(undefined)).toEqual([]);
+    });
+
+    it('shows the code as it is when translate is not provided', () => {
+      expect(mountFormatErrors(false)({ name: [{ code: 'code.W001', bind: ['item.name'] }] })).toEqual(['name: code.W001']);
+    });
+
+    it('throws when called outside setup', () => {
+      expect(() => useErrorMessages()).toThrow(VueFormsError);
     });
   });
 

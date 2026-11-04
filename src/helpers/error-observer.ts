@@ -1,5 +1,6 @@
-import { computed, inject, provide, reactive, toValue } from 'vue';
+import { computed, getCurrentInstance, inject, provide, reactive, toValue } from 'vue';
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue';
+import { extractErrors } from '@/helpers/validation';
 import type { ErrorItem, ValidationError } from '@/helpers/validation';
 import type { VueFormsTranslate } from '@/helpers/vue-forms-options';
 import { resolveLabel, translateMessage, useVueFormsOptions } from '@/internal/form-helper';
@@ -81,8 +82,33 @@ function findErrorItems(errorObserver: ValidationError | undefined, key: string 
 }
 
 /**
- * エラーアイテムを文言にし、', 'で連結した文字列を返す
+ * エラーアイテムを文言にする
  * messageがあればそれを文言にし、無ければcodeをbindとともに翻訳する
+ *
+ * @param {VueFormsTranslate | undefined} translate アプリの翻訳
+ * @param {ErrorItem} errorItem
+ * @param {number} [index] bindの'$index'と配列を解決する行番号
+ * @returns {string}
+ */
+function buildMessage(translate: VueFormsTranslate | undefined, errorItem: ErrorItem, index?: number): string {
+  if (errorItem.message != null) {
+    return resolveLabel(errorItem.message);
+  }
+  const bindParams = (errorItem.bind ?? []).map(bind => {
+    const param = Array.isArray(bind) ? bind[index ?? 0] : bind;
+    if (typeof param === 'number') {
+      return String(param);
+    }
+    if (param === '$index') {
+      return String((index ?? 0) + 1);
+    }
+    return translateMessage(translate, param);
+  });
+  return translateMessage(translate, errorItem.code, bindParams);
+}
+
+/**
+ * 指定したキー項目のエラーアイテムを文言にし、', 'で連結した文字列を返す
  *
  * @param {VueFormsTranslate | undefined} translate アプリの翻訳
  * @param {ValidationError | undefined} errorObserver
@@ -91,23 +117,31 @@ function findErrorItems(errorObserver: ValidationError | undefined, key: string 
  * @returns {string}
  */
 function buildTooltip(translate: VueFormsTranslate | undefined, errorObserver: ValidationError | undefined, key: string | undefined, index?: number): string {
-  const messages: string[] = [];
-  for (const errorItem of findErrorItems(errorObserver, key, index)) {
-    if (errorItem.message != null) {
-      messages.push(resolveLabel(errorItem.message));
-      continue;
-    }
-    const bindParams = (errorItem.bind ?? []).map(bind => {
-      const param = Array.isArray(bind) ? bind[index ?? 0] : bind;
-      if (typeof param === 'number') {
-        return String(param);
-      }
-      if (param === '$index') {
-        return String((index ?? 0) + 1);
-      }
-      return translateMessage(translate, param);
-    });
-    messages.push(translateMessage(translate, errorItem.code, bindParams));
+  return findErrorItems(errorObserver, key, index).map(errorItem => buildMessage(translate, errorItem, index)).join(', ');
+}
+
+/**
+ * エラーオブザーバのエラーを「キー: 文言」の行の配列にする関数を返す
+ * 翻訳にprovideされたアプリ全体の設定を使うため、コンポーネントのsetupで呼ぶこと
+ *
+ * @returns {{ formatErrors: (errorObserver: ValidationError | undefined, keys?: string | RegExp | (string | RegExp)[]) => string[] }}
+ */
+export function useErrorMessages(): { formatErrors: (errorObserver: ValidationError | undefined, keys?: string | RegExp | (string | RegExp)[]) => string[] } {
+  if (!getCurrentInstance()) {
+    throw new VueFormsError('useErrorMessages() must be called inside setup().');
   }
-  return messages.join(', ');
+  const { translate } = useVueFormsOptions();
+  return {
+    formatErrors: (errorObserver, keys) => {
+      const lines: string[] = [];
+      for (const [errorKey, errorItems] of Object.entries(extractErrors(errorObserver, keys))) {
+        // 添字付きキー(rows[2]など)の添字で、bindの'$index'と配列を解決する
+        const index = /\[(\d+)\]$/.exec(errorKey)?.[1];
+        for (const errorItem of errorItems) {
+          lines.push(`${errorKey}: ${buildMessage(translate, errorItem, index == null ? undefined : Number(index))}`);
+        }
+      }
+      return lines;
+    }
+  };
 }
