@@ -52,7 +52,7 @@ app.provide(vueFormsOptionsKey, {
     fetchHolidays: async (year, month) => [
       { date: '2026-01-01', name: "New Year's Day" }
     ],
-    timezone: 'Asia/Tokyo'
+    timezone: () => userSession.timezone
   }
 });
 ```
@@ -72,7 +72,7 @@ app.provide(vueFormsOptionsKey, {
 | --------------- | -------- | ------- | ----------- |
 | `fetchHolidays` | `(year: number, month: number) => Promise<InputDateHoliday[]>` |         | Returns the holidays of the month. `month` is 1 to 12. A holiday is `{ date, name, regional? }`, where `date` is the ISO 8601 calendar date `yyyy-MM-dd`, and a regional one is shown in another color. When it fails, no holidays are shown. |
 | `labels`        | `InputDateLabels`                 |         | The messages and the names read out. See [Labels](#labels). |
-| `timezone`      | `string` |         | The IANA time zone that decides today, such as `Asia/Tokyo`. |
+| `timezone`      | `MaybeRefOrGetter<string>` |         | The IANA time zone that decides today, such as `Asia/Tokyo`. A ref, or a function that reads a reactive value, follows a change. |
 
 ##### Labels
 

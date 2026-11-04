@@ -357,6 +357,23 @@ describe('InputDate', () => {
       expect(title()).not.toBe(before);
     });
 
+    it('follows the time zone of the options given as a function of a reactive value', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-30T20:00:00Z'));
+      const session = reactive({ timezone: 'Asia/Tokyo' });
+      const wrapper = mountInputDate({
+        formatType: 'date',
+        calendar: true
+      }, { dateOptions: { timezone: () => session.timezone } });
+      const today = (picker: HTMLElement) => picker.querySelector('.dwui-date-picker-today')?.textContent?.trim();
+      // 東京では2026-10-01
+      expect(today(await openPicker(wrapper))).toBe('1');
+      await wrapper.find('.dwui-input-date-button').trigger('click');
+      session.timezone = 'Pacific/Honolulu';
+      // ホノルルでは2026-09-30
+      expect(today(await openPicker(wrapper))).toBe('30');
+    });
+
     it('shows the holidays given by the options', async () => {
       const fetchHolidays = vi.fn(async () => [
         {

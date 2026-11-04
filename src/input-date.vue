@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useAttrs } from 'vue';
+import { computed, nextTick, ref, toValue, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgCalendar, SvgClock } from '@digitalwalletcorp/vue-svg-icons';
 import { useInputError } from '@/helpers/error-observer';
@@ -266,7 +266,7 @@ const pickerLabels = computed(() => ({
 }));
 
 /** 「今日」の基準にするタイムゾーン。propsが優先で、無ければアプリ既定の設定 */
-const timezone = computed((): string | undefined => props.timezone ?? options.inputDate?.timezone);
+const timezone = computed((): string | undefined => props.timezone ?? toValue(options.inputDate?.timezone));
 
 /** 祝日の取得。propsが優先で、無ければアプリ既定の設定 */
 const fetchHolidays = computed(() => props.fetchHolidays ?? options.inputDate?.fetchHolidays);

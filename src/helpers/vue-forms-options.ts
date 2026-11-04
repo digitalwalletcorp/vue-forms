@@ -24,8 +24,8 @@ export type InputDateHoliday = {
 export type InputDateOptions = {
   /** 指定した年月の祝日を返す。monthは1〜12。未指定なら祝日を表示しない */
   fetchHolidays?: (year: number, month: number) => Promise<InputDateHoliday[]>;
-  /** 「今日」の基準にするIANAのタイムゾーン名。未指定ならブラウザのローカル時刻 */
-  timezone?: string;
+  /** 「今日」の基準にするIANAのタイムゾーン名。未指定ならブラウザのローカル時刻。refか、ストアなどリアクティブな値を返す関数で渡すと、利用者が選んだタイムゾーンの変化に追従する */
+  timezone?: MaybeRefOrGetter<string | undefined>;
 };
 
 /** アプリ全体の設定 */
