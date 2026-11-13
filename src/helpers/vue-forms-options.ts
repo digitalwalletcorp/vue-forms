@@ -1,4 +1,4 @@
-import type { InjectionKey, MaybeRefOrGetter } from 'vue';
+import type { AppContext, InjectionKey, MaybeRefOrGetter, Plugin } from 'vue';
 import type { MemorizedValueOptions } from '@/internal/memorized-value';
 
 /**
@@ -45,6 +45,33 @@ export type VueFormsOptions = {
  * provideは任意。画面の上位またはapp.provideで使う
  */
 export const vueFormsOptionsKey: InjectionKey<VueFormsOptions> = Symbol('dwui-vue-forms-options');
+
+let defaultAppContext: AppContext | undefined;
+
+/**
+ * bodyに描画する部品へ引き継ぐ、アプリのコンテキストの既定値を返す。
+ * VueFormsを登録していなければundefinedを返す
+ *
+ * @returns {AppContext | undefined}
+ */
+export const getDefaultAppContext = (): AppContext | undefined => {
+  return defaultAppContext;
+};
+
+/**
+ * アプリ全体の設定をprovideし、bodyに描画する部品へアプリのコンテキストを引き継ぐプラグイン。
+ * 複数のアプリに登録した場合は、最後に登録したアプリのコンテキストを引き継ぐ
+ */
+export const VueForms: Plugin<[VueFormsOptions?]> = {
+  install(app, options) {
+    app.provide(vueFormsOptionsKey, options ?? {});
+    // サーバではリクエストごとにアプリが作られるため、コンテキストを保持しない
+    if (typeof document !== 'undefined') {
+      // eslint-disable-next-line no-underscore-dangle -- プラグインからアプリのコンテキストを得る手段がapp._contextしかないため
+      defaultAppContext = app._context;
+    }
+  }
+};
 
 /**
  * ライブラリが表示する文言の英語の既定。translateに渡すキーと文言の対応

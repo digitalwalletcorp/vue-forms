@@ -79,17 +79,17 @@ export function toYmd(value: string | null | undefined, plainFormat: string, tod
  * @returns {Ymd}
  */
 export function today(timezone?: string): Ymd {
-  // en-CAはyyyy-MM-ddの形で書式化される
-  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
     year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date()).split('-').map(Number);
+    month: 'numeric',
+    day: 'numeric'
+  }).formatToParts(new Date());
+  const valueOf = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((part) => part.type === type)?.value);
   return {
-    year: year!,
-    month: month!,
-    day: day!
+    year: valueOf('year'),
+    month: valueOf('month'),
+    day: valueOf('day')
   };
 }
 

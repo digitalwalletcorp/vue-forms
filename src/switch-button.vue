@@ -19,8 +19,8 @@
         @change="onChange"
       >
       <span class="dwui-switch-button-label">
-        <span class="dwui-switch-button-label-off"><slot name="label-off">{{ props.labelOff }}</slot></span>
-        <span class="dwui-switch-button-label-on"><slot name="label-on">{{ props.labelOn }}</slot></span>
+        <span class="dwui-switch-button-label-off"><slot name="label-off">{{ props.labelOff == null ? undefined : resolveLabel(props.labelOff) }}</slot></span>
+        <span class="dwui-switch-button-label-on"><slot name="label-on">{{ props.labelOn == null ? undefined : resolveLabel(props.labelOn) }}</slot></span>
       </span>
       <span class="dwui-switch-button-handle" />
     </label>
@@ -31,8 +31,9 @@
 import { ref, useAttrs } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, rootAttrs } from '@/internal/form-helper';
+import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
 import { useMemorizedModel } from '@/internal/memorized-value';
+import type { LabelText } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
@@ -47,9 +48,9 @@ export interface Props {
   /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
   memoryKey?: string;
   /** ONのときのラベル。label-onスロットを渡した場合はスロットが優先される */
-  labelOn?: string;
+  labelOn?: LabelText;
   /** OFFのときのラベル。label-offスロットを渡した場合はスロットが優先される */
-  labelOff?: string;
+  labelOff?: LabelText;
 }
 const props = withDefaults(defineProps<Props>(), {
   modelValue: false

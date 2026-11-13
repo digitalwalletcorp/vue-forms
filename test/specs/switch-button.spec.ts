@@ -39,6 +39,20 @@ describe('SwitchButton', () => {
       expect(wrapper.find('label > .dwui-switch-button-handle').exists()).toBe(true);
     });
 
+    it('calls the functions of the labels on every render', async () => {
+      const locale = ref('en');
+      const wrapper = mountSwitchButton({
+        labelOn: () => locale.value === 'en' ? 'ON' : 'オン',
+        labelOff: () => locale.value === 'en' ? 'OFF' : 'オフ'
+      });
+      expect(wrapper.find('.dwui-switch-button-label-on').text()).toBe('ON');
+      expect(wrapper.find('.dwui-switch-button-label-off').text()).toBe('OFF');
+      locale.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('.dwui-switch-button-label-on').text()).toBe('オン');
+      expect(wrapper.find('.dwui-switch-button-label-off').text()).toBe('オフ');
+    });
+
     it('replaces the labels with the slots', () => {
       const wrapper = mountSwitchButton({ labelOn: 'ON' }, {
         slots: {

@@ -45,8 +45,8 @@ const isDark = ref(false);
 | Prop         | Type      | Default | Description |
 | ------------ | --------- | ------- | ----------- |
 | `modelValue` | `boolean` |         | The bound value. `true` means on. |
-| `labelOn`    | `string`  |         | The label shown while on. The `label-on` slot takes precedence. |
-| `labelOff`   | `string`  |         | The label shown while off. The `label-off` slot takes precedence. |
+| `labelOn`    | `LabelText` |         | The label shown while on. The `label-on` slot takes precedence. See [Labels](https://github.com/digitalwalletcorp/vue-forms/blob/main/README.md#️-labels) for details on `LabelText`. |
+| `labelOff`   | `LabelText` |         | The label shown while off. The `label-off` slot takes precedence. See [Labels](https://github.com/digitalwalletcorp/vue-forms/blob/main/README.md#️-labels) for details on `LabelText`. |
 | `vid`        | `string`  |         | The key of the validation rules. The errors of this key are shown on this switch. |
 | `index`      | `number`  |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
 | `memoryKey`  | `string`  |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |

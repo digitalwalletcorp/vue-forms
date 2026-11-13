@@ -41,13 +41,13 @@ A date and time input. It takes the digits along the template of the format, suc
 
 ##### Holidays and today
 
-The holidays shown in the calendar and the time zone that decides today are given as props, because they can differ from one input to another. For the inputs that share them, an application-wide default can be provided as `inputDate` of `vueFormsOptionsKey`, in a component above the inputs or with `app.provide`. A prop wins over the provided default, and without either, no holidays are shown and today is the local date of the browser.
+The holidays shown in the calendar and the time zone that decides today are given as props, because they can differ from one input to another. For the inputs that share them, an application-wide default can be given as `inputDate` of the `VueForms` plugin options. A prop wins over the provided default, and without either, no holidays are shown and today is the local date of the browser.
 
 ```ts
 // Application-wide default, for example in a plugin
-import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+import { VueForms } from '@digitalwalletcorp/vue-forms';
 
-app.provide(vueFormsOptionsKey, {
+app.use(VueForms, {
   inputDate: {
     fetchHolidays: async (year, month) => [
       { date: '2026-01-01', name: "New Year's Day" }

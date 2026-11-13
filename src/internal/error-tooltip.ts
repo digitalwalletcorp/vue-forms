@@ -1,5 +1,6 @@
 import { createVNode, render } from 'vue';
 import type { Directive, VNode } from 'vue';
+import { getDefaultAppContext } from '@/helpers/vue-forms-options';
 import ErrorTooltipPanel from '@/internal/error-tooltip-panel.vue';
 
 interface TooltipState {
@@ -58,6 +59,7 @@ const draw = (el: HTMLElement, state: TooltipState): void => {
       state.open = false;
     }
   });
+  vnode.appContext = getDefaultAppContext() ?? null;
   render(vnode, state.container);
   state.vnode = vnode;
 };

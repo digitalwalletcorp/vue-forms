@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { defineComponent, h, nextTick, withDirectives } from 'vue';
+import { createApp, defineComponent, h, nextTick, withDirectives } from 'vue';
+import type { App, VNode } from 'vue';
 import { mount, enableAutoUnmount } from '@vue/test-utils';
 import { vErrorTooltip } from '@/internal/error-tooltip';
+import { VueForms, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
 import { installPopoverApi } from '#/helpers/popover';
 
 const pointer = (type: string, pointerType: string): Event => Object.assign(new Event(type), { pointerType });
@@ -40,6 +42,17 @@ describe('vErrorTooltip', () => {
     expect(panel()!.getAttribute('role')).toBe('tooltip');
     expect(panel()!.textContent?.trim()).toBe('Name is required');
     expect(showPopover).not.toHaveBeenCalled();
+  });
+
+  it('hands the context of the app that registered VueForms to the panel in the body', () => {
+    const app = createApp({ render: () => null });
+    app.use(VueForms, { locale: 'ja' });
+    // eslint-disable-next-line no-underscore-dangle -- provide した値を確かめる手段が app._context しかないため
+    expect(app._context.provides[vueFormsOptionsKey as symbol]).toEqual({ locale: 'ja' });
+    mount(Host, { props: { message: 'Name is required' }, attachTo: document.body });
+    // render() が描画先の要素に残す vnode から、パネルが属するアプリを読む
+    const mounted = (host() as Element & { _vnode?: VNode })._vnode?.appContext?.app as App | undefined;
+    expect(mounted).toBe(app);
   });
 
   it('does not put anything in the body while the message is empty', () => {

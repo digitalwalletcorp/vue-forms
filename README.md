@@ -92,7 +92,7 @@ The other exported types are listed below.
 | ---- | ----------- |
 | `ValidationRule`, `ValidationMessage`, `ValidationBindParam` | A validation rule, its `code` and `bind` or `message` part, and an element of `bind`. See [Validation](#-validation). |
 | `ValidationError`, `ErrorItem` | The error observer, which maps a key to its errors, and an error stored in it by `doValidate`. |
-| `VueFormsOptions`, `VueFormsTranslate`, `VueFormsMessageKey` | The options provided with `vueFormsOptionsKey`, its `translate` function, and a key of `vueFormsMessages`. See [Translation](#-translation). |
+| `VueFormsOptions`, `VueFormsTranslate`, `VueFormsMessageKey` | The options of the `VueForms` plugin, its `translate` function, and a key of `vueFormsMessages`. See [Translation](#-translation). |
 | `InputDateOptions`, `InputDateHoliday` | The `inputDate` options of `VueFormsOptions`, and a holiday returned by its `fetchHolidays`. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md). |
 | `MemorizedValueOptions` | The `memorizedValue` options of `VueFormsOptions`, which separate the memory per user. See [Memorizing Values](#-memorizing-values). |
 | `LabelText` | A text, or a function that returns it so that the text follows the locale. See [Labels](#️-labels). |
@@ -332,7 +332,7 @@ const currencies: ValueLabelPair<string, LabelText>[] = [
 ##### 🌐 Translation
 
 The library does not depend on an i18n library.
-Provide `vueFormsOptionsKey` with `translate` to translate the error messages and the texts of the components, and with `locale` to localize the names of months and days of the week in `InputDate`.
+Register the `VueForms` plugin with `translate` to translate the error messages and the texts of the components, and with `locale` to localize the names of months and days of the week in `InputDate`.
 `translate` receives a key and the parameters to put into the message, and returns the key as it is when it has no message for the key.
 Without `translate`, the keys are shown as they are, and the texts of the components are English.
 
@@ -340,7 +340,7 @@ Without `translate`, the keys are shown as they are, and the texts of the compon
 // Vue: main.ts
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { vueFormsMessages, vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+import { VueForms, vueFormsMessages } from '@digitalwalletcorp/vue-forms';
 
 const i18n = createI18n({
   legacy: false,
@@ -354,14 +354,14 @@ const i18n = createI18n({
 });
 
 const app = createApp(App).use(i18n);
-app.provide(vueFormsOptionsKey, {
+app.use(VueForms, {
   translate: (key, params) => i18n.global.te(key) ? i18n.global.t(key, params ?? []) : key,
   locale: () => i18n.global.locale.value
 });
 app.mount('#app');
 ```
 
-In Nuxt, provide it in a plugin with `nuxtApp.vueApp.provide`, as in [Memorizing Values](#-memorizing-values).
+In Nuxt, register it in a plugin with `nuxtApp.vueApp.use`, as in [Memorizing Values](#-memorizing-values).
 
 The texts of the components are translated by the keys below, and `vueFormsMessages` holds them with the English texts.
 Spread it into your messages, as above, and translate the texts in the other locales.
@@ -396,7 +396,10 @@ Components automatically adapt to your application's color-scheme (supporting bo
 
 - **Follow OS Setting:** Add `:root { color-scheme: light dark; }` to your global CSS.
 - **Custom Theme Switching:** Change the CSS `color-scheme` property on `:root` or a parent container (e.g., `color-scheme: dark`). The components and native form controls will switch automatically.
-- **No Theme Switching:** If you don't specify `color-scheme`, the components will be displayed in light mode.
+- **No Theme Switching:** Add `:root { color-scheme: light; }` to your global CSS, and the components are displayed in light mode.
+
+> ⚠️ **Declare `color-scheme` even if you don't switch themes**
+> This library uses the CSS `light-dark()` function for theming. Some build tools, when optimizing for older browsers, require a `color-scheme` declaration to correctly process these styles. Without it, default styles (like backgrounds and borders) may be missing in the production build, even if they appear correctly on the development server. To prevent this, please declare `color-scheme` in your global CSS.
 
 **🛠️ Customizing Styles (`--dwui-*` Variables)**
 
@@ -469,15 +472,15 @@ onMounted(() => {
 - **Shared values:** When multiple inputs bind to the same data (e.g., a group of `MultiInputCheckBox` components created with `v-for`), give them the same `memory-key`. They will all be treated as a single memorized value.
 - **Type check:** A saved value is restored only when it matches the type of the input, such as `modelType` of `SelectBox`, or an array of strings or numbers for `MultiSelectBox`. A value of another type is forgotten.
 - **Forgetting values:** Call `clearMemorizedValues()` to forget every memorized value, or `clearMemorizedValues(namespace)` to forget the values of one user.
-- **Per-user memory:** On a shared device, provide `vueFormsOptionsKey` with `memorizedValue.namespace` that returns a value identifying who is using the application, such as the user ID. The values are then memorized and restored per user. While `namespace` returns `undefined`, or without the provide, the values are shared by every user.
+- **Per-user memory:** On a shared device, register `VueForms` with `memorizedValue.namespace` that returns a value identifying who is using the application, such as the user ID. The values are then memorized and restored per user. While `namespace` returns `undefined`, or without the option, the values are shared by every user.
 
 ```ts
 // Vue: main.ts
 import { createApp } from 'vue';
-import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+import { VueForms } from '@digitalwalletcorp/vue-forms';
 
 const app = createApp(App);
-app.provide(vueFormsOptionsKey, {
+app.use(VueForms, {
   memorizedValue: { namespace: () => userSession.userId }
 });
 app.mount('#app');
@@ -485,10 +488,10 @@ app.mount('#app');
 
 ```ts
 // Nuxt: plugins/vue-forms.ts
-import { vueFormsOptionsKey } from '@digitalwalletcorp/vue-forms';
+import { VueForms } from '@digitalwalletcorp/vue-forms';
 
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.provide(vueFormsOptionsKey, {
+  nuxtApp.vueApp.use(VueForms, {
     memorizedValue: { namespace: () => userSession.userId }
   });
 });

@@ -18,7 +18,7 @@ export { errorObserverKey, hasInputError, useErrorMessages, useErrorObserver, us
 export { vErrorTooltip } from '@/internal/error-tooltip';
 export { clearMemorizedValues } from '@/internal/memorized-value';
 export type { MemorizedValueOptions } from '@/internal/memorized-value';
-export { vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
+export { VueForms, vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
 export type { InputDateHoliday, InputDateOptions, VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
 export { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';
 export type { ErrorItem, ValidationBindParam, ValidationError, ValidationMessage, ValidationRule } from '@/helpers/validation';
