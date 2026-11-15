@@ -1,6 +1,6 @@
-import { inject, onBeforeUnmount } from 'vue';
+import { getCurrentInstance, inject, onBeforeUnmount, toValue, unref } from 'vue';
 import { vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-forms-options';
-import type { VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
+import type { VueFormsLocaleMessageKey, VueFormsMessageKey, VueFormsOptions } from '@/helpers/vue-forms-options';
 import type { AllowType, LabelText } from '@/types/form';
 
 /** 許容種別リスト */
@@ -77,16 +77,6 @@ export function filterInput(value: string, options: {
 }
 
 /**
- * ラベルを表示用の文字列にする。関数の場合は呼び出した結果を返す
- *
- * @param {LabelText} label
- * @returns {string}
- */
-export function resolveLabel(label: LabelText): string {
-  return typeof label === 'function' ? label() : label;
-}
-
-/**
  * provideされたアプリ全体の設定を返す。無ければ空
  * injectするため、コンポーネントのsetupで呼ぶこと
  *
@@ -96,32 +86,102 @@ export function useVueFormsOptions(): VueFormsOptions {
   return inject(vueFormsOptionsKey, {});
 }
 
-/**
- * 翻訳キーを文言にする。translateが無ければキーをそのまま返す
- *
- * @param {VueFormsTranslate | undefined} translate アプリの翻訳
- * @param {string} key 翻訳キー
- * @param {(string | number)[]} [params] 埋め込む値
- * @returns {string}
- */
-export function translateMessage(translate: VueFormsTranslate | undefined, key: string, params?: (string | number)[]): string {
-  return translate?.(key, params) ?? key;
+/** アプリの翻訳の関数 */
+interface Translator {
+  translate: (key: string, values: unknown[]) => string;
+  exists: (key: string) => boolean;
+}
+
+/** コンポーネントのコンテキストで文字を解決する関数 */
+export interface LabelResolver {
+  /** LabelTextを表示する文字列にする。未指定なら空文字 */
+  resolveLabel: (label: LabelText | undefined) => string;
+  /** 文字列が翻訳キーなら翻訳し、キーでなければそのまま返す。bindの文字列も、翻訳キーなら翻訳してから埋め込む */
+  translateText: (text: string, bind?: unknown[]) => string;
+  /** ライブラリの文言を返す。利用箇所の指定、アプリの翻訳、英語の既定の順に採る */
+  resolveLibraryText: (override: LabelText | undefined, key: VueFormsMessageKey) => string;
+  /** 利用箇所の指定、アプリの翻訳の順に採る。どちらも無ければundefined */
+  resolveLocaleText: (override: LabelText | undefined, key: VueFormsLocaleMessageKey) => string | undefined;
+  /** 月名・曜日名のロケール。設定のlocale、アプリの$i18nのロケール、ブラウザの言語の順に採る */
+  resolveLocale: () => string | undefined;
 }
 
 /**
- * ライブラリの文言を返す。利用箇所の指定、アプリの翻訳、英語の既定の順に採る
+ * アプリの翻訳の関数を取り出す。
+ * 設定のtranslateを優先し、無ければグローバルプロパティの$tと$teを使う。どちらも無ければundefinedを返す
  *
  * @param {VueFormsOptions} options アプリ全体の設定
- * @param {LabelText | undefined} override 利用箇所の指定
- * @param {VueFormsMessageKey} key 文言のキー
- * @returns {string}
+ * @param {Record<string, unknown> | undefined} properties アプリのグローバルプロパティ
+ * @returns {Translator | undefined}
  */
-export function resolveLibraryText(options: VueFormsOptions, override: LabelText | undefined, key: VueFormsMessageKey): string {
-  if (override != null) {
-    return resolveLabel(override);
+function createTranslator(options: VueFormsOptions, properties: Record<string, unknown> | undefined): Translator | undefined {
+  const { translate } = options;
+  if (translate) {
+    return {
+      translate: (key, values) => translate(key, values.map(value => typeof value === 'string' || typeof value === 'number' ? value : String(value))),
+      exists: key => translate(key) !== key
+    };
   }
-  const translated = options.translate?.(key);
-  return translated == null || translated === key ? vueFormsMessages[key] : translated;
+  const { $t, $te } = properties ?? {};
+  if (typeof $t !== 'function' || typeof $te !== 'function') {
+    return undefined;
+  }
+  return {
+    translate: (key, values) => String($t.call(properties, key, values)),
+    exists: key => Boolean($te.call(properties, key))
+  };
+}
+
+/**
+ * 呼び出したコンポーネントのコンテキストで文字を解決する関数を返す。
+ * injectするため、コンポーネントのsetupで呼ぶこと
+ *
+ * @returns {LabelResolver}
+ */
+export function useLabelResolver(): LabelResolver {
+  const options = useVueFormsOptions();
+  const properties: Record<string, unknown> | undefined = getCurrentInstance()?.appContext.config.globalProperties;
+  const translator = createTranslator(options, properties);
+
+  const translateText = (text: string, bind: unknown[] = []): string => {
+    if (!translator || !text || !translator.exists(text)) {
+      return text;
+    }
+    return translator.translate(text, bind.map(value => typeof value === 'string' ? translateText(value) : value));
+  };
+  const resolveLabel = (label: LabelText | undefined): string => {
+    if (label == null) {
+      return '';
+    }
+    if (typeof label === 'function') {
+      return label();
+    }
+    return typeof label === 'string' ? translateText(label) : translateText(label.code, label.bind);
+  };
+  const resolveLocaleText = (override: LabelText | undefined, key: VueFormsLocaleMessageKey): string | undefined => {
+    if (override != null) {
+      return resolveLabel(override);
+    }
+    return translator?.exists(key) ? translator.translate(key, []) : undefined;
+  };
+  return {
+    resolveLabel,
+    translateText,
+    resolveLibraryText: (override, key) => {
+      if (override != null) {
+        return resolveLabel(override);
+      }
+      return translator?.exists(key) ? translator.translate(key, []) : vueFormsMessages[key];
+    },
+    resolveLocaleText,
+    resolveLocale: () => {
+      const i18n = properties?.$i18n as { locale?: unknown; } | undefined;
+      // $i18n を vue-i18n の Composer に差し替えているアプリでは、locale が ref になる
+      const locale = unref(i18n?.locale);
+      const appLocale = typeof locale === 'string' ? locale : undefined;
+      return toValue(options.locale) ?? appLocale ?? (typeof navigator === 'undefined' ? undefined : navigator.language);
+    }
+  };
 }
 
 /**

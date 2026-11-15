@@ -10,10 +10,10 @@ A multiple selection box. It shows the labels of the selected items in a read-on
     :items="statuses"
     :cols="40"
     :labels="{
-      ok: () => t('button.ok'),
-      selectAll: () => t('button.select-all'),
-      clear: () => t('button.clear'),
-      close: () => t('button.close')
+      ok: 'button.ok',
+      selectAll: 'button.select-all',
+      clear: 'button.clear',
+      close: 'button.close'
     }"
     button-class="btn"
   />
@@ -21,22 +21,19 @@ A multiple selection box. It shows the labels of the selected items in a read-on
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { MultiSelectBox } from '@digitalwalletcorp/vue-forms';
 import type { LabelText, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
-
-const { t } = useI18n();
 
 const form = reactive({ statuses: [] as string[] });
 
 const statuses: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'open',
-    label: () => t('item.status.open')
+    label: 'item.status.open'
   },
   {
     value: 'closed',
-    label: () => t('item.status.closed')
+    label: 'item.status.closed'
   }
 ];
 </script>
@@ -50,7 +47,7 @@ const statuses: ValueLabelPair<string, LabelText>[] = [
 > * The list opens on a click, or on the Enter or Space key. A click near the bottom-right corner is treated as resizing the textarea and does not open the list.
 > * The selection is applied with OK. Close, a click outside the list, or `Esc` closes it without changing the value.
 > * The selected values are bound in the order of `items`, not in the order they were checked.
-> * The `label` of each item is shown as it is, or called when it is a function, both in the textarea and in the list. See [Labels](../../README.md#%EF%B8%8F-labels).
+> * The `label` of each item is translated when it is a translation key of your application, both in the textarea and in the list. See [Labels](../../README.md#%EF%B8%8F-labels).
 > * Errors of `vid` are shown on the textarea in the same way as [`TextArea`](./text-area.md).
 
 ##### Groups
@@ -69,7 +66,7 @@ Items can be grouped with `optGroup` and `children`, as in [`SelectBox`](./selec
 | `modelType`    | `'string' \| 'number'`         | `'string'` | The type of the elements of the array. With `'number'`, a value of `''` or `'null'` is bound as `null`. |
 | `items`        | `(ValueLabelPair \| GroupValueLabelPair)[]` |            | The items. See [Groups](#groups). |
 | `lineFeed`     | `boolean`                      |            | Shows one label per line in the textarea. Otherwise the labels are joined with commas. |
-| `labels`       | `MultiSelectBoxLabels`         |            | The texts of the buttons of the list, as `{ ok, selectAll, clear, close }` of `string` or `() => string`. An item not given comes from the translation of your application by `dwui.multi-select-box.ok`, `select-all`, `clear`, or `close`, or from English. See [Translation](../../README.md#-translation). |
+| `labels`       | `MultiSelectBoxLabels`         |            | The texts of the buttons of the list, as `{ ok, selectAll, clear, close }` of `LabelText`. An item not given comes from the translation of your application by `dwui.multi-select-box.ok`, `select-all`, `clear`, or `close`, or from English. See [Translation](../../README.md#-translation). |
 | `disabled`     | `boolean`                      |            | Disables the textarea. The list does not open. |
 | `inputClass`   | `ClassValue`                   |            | Class for the textarea. |
 | `inputStyle`   | `StyleValue`                   |            | Style for the textarea. |

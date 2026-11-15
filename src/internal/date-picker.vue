@@ -150,12 +150,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, toValue } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { SvgChevron, SvgChevronDouble, SvgDot, SvgTriangleButton } from '@digitalwalletcorp/vue-svg-icons';
 import type { InputDateHoliday } from '@/helpers/vue-forms-options';
-import { addMonths, calendarDays, formatYmd, today, toYmd } from '@/internal/date';
+import { addMonths, calendarDays, formatYearMonth, formatYmd, today, toYmd } from '@/internal/date';
 import type { Ymd } from '@/internal/date';
-import { useVueFormsOptions } from '@/internal/form-helper';
+import { useLabelResolver } from '@/internal/form-helper';
 
 type TimeUnit = 'hour' | 'minute' | 'second';
 
@@ -168,8 +168,8 @@ interface Props {
   timezone?: string;
   /** 指定した年月の祝日を返す。未指定なら祝日を表示しない */
   fetchHolidays?: (year: number, month: number) => Promise<InputDateHoliday[]>;
-  /** 読み上げ名 */
-  labels: Record<'selectMonth' | 'previousYear' | 'previousMonth' | 'thisMonth' | 'nextMonth' | 'nextYear', string>;
+  /** 読み上げ名と、見出しの文言。見出しの文言が未指定の項目は、ロケールの表記にする */
+  labels: Record<'selectMonth' | 'previousYear' | 'previousMonth' | 'thisMonth' | 'nextMonth' | 'nextYear', string> & Partial<Record<'yearMonthFormat' | TimeUnit, string>>;
 }
 const props = defineProps<Props>();
 
@@ -179,10 +179,10 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-const options = useVueFormsOptions();
+const { resolveLocale } = useLabelResolver();
 
-/** 月名・曜日名のロケール。アプリの設定が無ければブラウザの言語。サーバー側の描画ではnavigatorが無いので実行環境の既定 */
-const locale = computed((): string | undefined => toValue(options.locale) ?? (typeof navigator === 'undefined' ? undefined : navigator.language));
+/** 月名・曜日名のロケール。サーバー側の描画ではnavigatorが無いので実行環境の既定 */
+const locale = computed((): string | undefined => resolveLocale());
 
 const todayYmd = today(props.timezone);
 const showMonthPanel = ref(false);
@@ -198,6 +198,9 @@ const showTime = computed(() => /[Hms]/.test(props.dateFormat));
 const shownMonth = ref<Ymd>(toYmd(props.modelValue, plainFormat.value, todayYmd) ?? todayYmd);
 
 const title = computed(() => {
+  if (props.labels.yearMonthFormat) {
+    return formatYearMonth(shownMonth.value, props.labels.yearMonthFormat);
+  }
   return new Intl.DateTimeFormat(locale.value, {
     year: 'numeric',
     month: 'short',
@@ -264,7 +267,7 @@ const timeUnits = computed(() => {
     .filter(unit => plainFormat.value.includes(unit.token))
     .map(unit => ({
       ...unit,
-      label: names.of(unit.unit) ?? unit.unit
+      label: props.labels[unit.unit] ?? names.of(unit.unit) ?? unit.unit
     }));
 });
 

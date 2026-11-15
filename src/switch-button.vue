@@ -31,7 +31,7 @@
 import { ref, useAttrs } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver } from '@/internal/form-helper';
 import { useMemorizedModel } from '@/internal/memorized-value';
 import type { LabelText } from '@/types/form';
 
@@ -61,6 +61,9 @@ export interface Emits {
   (e: 'emit:change', value: boolean): void;
 }
 const emit = defineEmits<Emits>();
+
+const { resolveLabel } = useLabelResolver();
+
 useMemorizedModel<boolean>(props.memoryKey, {
   get: () => props.modelValue,
   set: value => emit('update:modelValue', value),

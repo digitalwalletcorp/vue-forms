@@ -34,7 +34,7 @@ import { computed, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, resolveLabel, rootAttrs } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver } from '@/internal/form-helper';
 import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { BooleanModelType, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
@@ -83,6 +83,7 @@ useMemorizedModel<StringModelType | NumberModelType | BooleanModelType>(props.me
 const attrs = useAttrs();
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
+const { resolveLabel } = useLabelResolver();
 
 const refInputRadio = ref<HTMLInputElement>();
 

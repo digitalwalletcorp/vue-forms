@@ -22,4 +22,4 @@ export { VueForms, vueFormsMessages, vueFormsOptionsKey } from '@/helpers/vue-fo
 export type { InputDateHoliday, InputDateOptions, VueFormsMessageKey, VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
 export { clearErrors, containsError, doValidate, extractErrors } from '@/helpers/validation';
 export type { ErrorItem, ValidationBindParam, ValidationError, ValidationMessage, ValidationRule } from '@/helpers/validation';
-export type { AllowType, BooleanModelType, GroupValueLabelPair, InputDateLabels, LabelText, MultiSelectBoxLabels, NumberModelType, StringModelType, ToggleInputPasswordLabels, ValueLabelPair } from '@/types/form';
+export type { AllowType, BooleanModelType, GroupValueLabelPair, InputDateLabels, LabelCode, LabelText, MultiSelectBoxLabels, NumberModelType, StringModelType, ToggleInputPasswordLabels, ValueLabelPair } from '@/types/form';

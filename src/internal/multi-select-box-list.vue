@@ -92,7 +92,7 @@
 import { computed, onBeforeMount, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgNegativeSquaredCrossMark, SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
-import { resolveLabel } from '@/internal/form-helper';
+import { useLabelResolver } from '@/internal/form-helper';
 import MultiInputCheckBox from '@/multi-input-check-box.vue';
 import type { GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
@@ -119,6 +119,8 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
+const { resolveLabel } = useLabelResolver();
+
 const selections = ref<(StringModelType | NumberModelType)[]>([]);
 
 const groupMixed = computed(() => {
@@ -143,7 +145,7 @@ const selectOptions = computed(() => {
       if ('optGroup' in item) {
         acc.push({
           disabled: item.disabled,
-          optGroup: item.optGroup,
+          optGroup: resolveLabel(item.optGroup),
           children: item.children.reduce((acc2, child) => {
             if (child.visible !== false) {
               acc2.push({

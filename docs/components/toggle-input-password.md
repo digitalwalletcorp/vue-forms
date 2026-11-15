@@ -33,7 +33,7 @@ A password input whose text can be shown and hidden, with an optional button tha
 | `allowRegexp`         | `string \| RegExp \| null` |         | Removes characters that make the value not match the regular expression while typing. |
 | `visibleCreateButton` | `boolean`                  | `false` | Shows the create button. |
 | `createPassword`      | `() => string`             |         | Creates a password when the create button is clicked. Defaults to a 12-character password including at least one digit, one lower-case letter, one upper-case letter, and one symbol. Give your own function to follow the password rules of your system. |
-| `labels`              | `ToggleInputPasswordLabels` |         | The texts, as `string` or `() => string`: `show` and `hide` for the name read out for the toggle button, and `create` for the create button. An item not given comes from the translation of your application by `dwui.toggle-input-password.show`, `hide`, or `create`, or from English. See [Translation](../../README.md#-translation). |
+| `labels`              | `ToggleInputPasswordLabels` |         | The texts, as `LabelText`: `show` and `hide` for the name read out for the toggle button, and `create` for the create button. An item not given comes from the translation of your application by `dwui.toggle-input-password.show`, `hide`, or `create`, or from English. See [Translation](../../README.md#-translation). |
 | `readonly`            | `boolean`                  |         | Makes the input read-only. |
 | `disabled`            | `boolean`                  |         | Disables the input. |
 | `autocomplete`        | `string`                   |         | The `autocomplete` attribute of the input. |

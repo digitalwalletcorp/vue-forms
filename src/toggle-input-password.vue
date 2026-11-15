@@ -72,7 +72,7 @@ import { SvgEye } from '@digitalwalletcorp/vue-svg-icons';
 import InputPassword from '@/input-password.vue';
 import InputText from '@/input-text.vue';
 import type { VueFormsMessageKey } from '@/helpers/vue-forms-options';
-import { controlAttrs, resolveLibraryText, rootAttrs, useVueFormsOptions } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver } from '@/internal/form-helper';
 import type { AllowType, StringModelType, ToggleInputPasswordLabels } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
@@ -127,7 +127,7 @@ defineSlots<Slots>();
 
 const attrs = useAttrs();
 
-const options = useVueFormsOptions();
+const { resolveLibraryText } = useLabelResolver();
 
 const refInputPassword = ref<InstanceType<typeof InputPassword>>();
 const refInputText = ref<InstanceType<typeof InputText>>();
@@ -205,7 +205,7 @@ const currentInput = (): HTMLInputElement | undefined => {
  * @param {VueFormsMessageKey} key 翻訳キー
  * @returns {string}
  */
-const text = (name: keyof ToggleInputPasswordLabels, key: VueFormsMessageKey): string => resolveLibraryText(options, props.labels?.[name], key);
+const text = (name: keyof ToggleInputPasswordLabels, key: VueFormsMessageKey): string => resolveLibraryText(props.labels?.[name], key);
 
 defineExpose({
   /**

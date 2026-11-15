@@ -84,7 +84,7 @@ import AnchoredPopover from '@/internal/anchored-popover.vue';
 import { isValidDateValue } from '@/internal/date';
 import DatePicker from '@/internal/date-picker.vue';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
 import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { InputDateLabels } from '@/types/form';
 
@@ -142,6 +142,7 @@ const attrs = useAttrs();
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 const options = useVueFormsOptions();
+const { resolveLibraryText, resolveLocaleText } = useLabelResolver();
 
 const TEMPLATE_DATE = Array.from('____-__-__');
 const TEMPLATE_TIME = Array.from('__:__:__');
@@ -262,7 +263,11 @@ const pickerLabels = computed(() => ({
   previousMonth: text('previousMonth', 'dwui.input-date.previous-month'),
   thisMonth: text('thisMonth', 'dwui.input-date.this-month'),
   nextMonth: text('nextMonth', 'dwui.input-date.next-month'),
-  nextYear: text('nextYear', 'dwui.input-date.next-year')
+  nextYear: text('nextYear', 'dwui.input-date.next-year'),
+  yearMonthFormat: resolveLocaleText(props.labels?.yearMonthFormat, 'dwui.input-date.year-month-format'),
+  hour: resolveLocaleText(props.labels?.hour, 'dwui.input-date.hour'),
+  minute: resolveLocaleText(props.labels?.minute, 'dwui.input-date.minute'),
+  second: resolveLocaleText(props.labels?.second, 'dwui.input-date.second')
 }));
 
 /** 「今日」の基準にするタイムゾーン。propsが優先で、無ければアプリ既定の設定 */
@@ -748,7 +753,7 @@ const handleBlur = (target: HTMLInputElement): void => {
  * @param {VueFormsMessageKey} key 翻訳キー
  * @returns {string}
  */
-const text = (name: keyof InputDateLabels, key: VueFormsMessageKey): string => resolveLibraryText(options, props.labels?.[name], key);
+const text = (name: keyof InputDateLabels, key: VueFormsMessageKey): string => resolveLibraryText(props.labels?.[name], key);
 
 defineExpose({
   /**

@@ -21,7 +21,7 @@ A date and time input. It takes the digits along the template of the format, suc
 > * The value is bound as the digits without the separators, such as `20260930` for `2026-09-30`. While typing, the positions not typed yet are bound as `_`, such as `2026____`. An input with only the template is bound as an empty string.
 > * When the value is not a valid date or time, the `dwui-error` class is added to the root and a message is shown in a tooltip. The message comes from `labels`, the translation of your application, or English, in this order. See [Translation](../../README.md#-translation). When the error observer has an error for `vid`, it is shown in the same way. See [Validation](../../README.md#-validation) for how to provide the error observer.
 > * The template is fixed in the order of year, month, and day, separated by `-` and `:` as in [Format Types](#format-types), regardless of the locale. The locale changes only the labels in the picker.
-> * The names of months and days of the week, and the labels of hours, minutes, and seconds, follow `locale` of `vueFormsOptionsKey`, or the language of the browser without it.
+> * The names of months and days of the week, the year and month in the header, and the labels of hours, minutes, and seconds follow the locale of vue-i18n of your application. Without vue-i18n, they follow `locale` of the `VueForms` options, or the language of the browser. To fix the format of the header or the labels of the time, see [Labels](#labels).
 
 ##### Format Types
 
@@ -76,10 +76,10 @@ app.use(VueForms, {
 
 ##### Labels
 
-The messages for an invalid value and the names read out for the buttons of the picker are given by the `labels` prop, as `string` or `() => string`.
-An item not given comes from the translation of your application by the key below, or from English. See [Translation](../../README.md#-translation).
+The messages for an invalid value, the names read out for the buttons of the picker, and the texts of the picker are given by the `labels` prop, as [`LabelText`](../../README.md#%EF%B8%8F-labels).
+An item not given comes from the translation of your application by the key below, or from the default. See [Translation](../../README.md#-translation).
 
-| Item            | Key                                | English |
+| Item            | Key                                | Default |
 | --------------- | ---------------------------------- | ------- |
 | `invalidDate`   | `dwui.input-date.invalid-date`     | `Invalid date` |
 | `invalidTime`   | `dwui.input-date.invalid-time`     | `Invalid time` |
@@ -92,6 +92,10 @@ An item not given comes from the translation of your application by the key belo
 | `thisMonth`     | `dwui.input-date.this-month`       | `This month` |
 | `nextMonth`     | `dwui.input-date.next-month`       | `Next month` |
 | `nextYear`      | `dwui.input-date.next-year`        | `Next year` |
+| `yearMonthFormat` | `dwui.input-date.year-month-format` | The notation of the locale. The format of the year and month in the header, such as `yyyy/MM`. |
+| `hour`          | `dwui.input-date.hour`             | The name in the locale. |
+| `minute`        | `dwui.input-date.minute`           | The name in the locale. |
+| `second`        | `dwui.input-date.second`           | The name in the locale. |
 
 ##### 🔧 Props
 

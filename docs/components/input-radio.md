@@ -21,7 +21,7 @@ A radio button with a label. It is checked when the bound value matches its item
 > 💡 **Usage Notes**
 > * The root element is a `<div>` wrapping a `<label>`, which contains the `<input type="radio">` and a `<span>` with the label.
 > * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `disabled`, `aria-label`, and `@focus`, are applied to the radio inside. Give the same `name` to the radios of a group. Use `inputClass` / `inputStyle` for the radio and `labelClass` / `labelStyle` for the label text.
-> * The `label` of the item is shown as it is, or called when it is a function. See [Labels](../../README.md#%EF%B8%8F-labels).
+> * The `label` of the item is translated when it is a translation key of your application. See [Labels](../../README.md#%EF%B8%8F-labels).
 > * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. The error is shown with an outline around the radio button. The label text is not colored by default. To color it in your application, use `.dwui-input-radio.dwui-error > label > span`. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props

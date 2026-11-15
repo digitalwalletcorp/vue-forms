@@ -74,8 +74,9 @@ describe('error-observer', () => {
       expect(renderTooltip({ name: [{ message: () => 'Name is required!' }] }, 'name')).toBe('Name is required!');
     });
 
-    it('does not translate message', () => {
-      expect(renderTooltip({ name: [{ message: 'code.W001' }] }, 'name')).toBe('code.W001');
+    it('translates message when it is a translation key, or a code with bind', () => {
+      expect(renderTooltip({ name: [{ message: 'item.name' }] }, 'name')).toBe('Name');
+      expect(renderTooltip({ name: [{ message: { code: 'code.W001', bind: ['item.name'] } }] }, 'name')).toBe('Name is required');
     });
 
     it('shows the code as it is when translate is not provided', () => {

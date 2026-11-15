@@ -6,8 +6,20 @@ export type StringModelType = string;
 export type NumberModelType = number | null;
 export type BooleanModelType = boolean | null;
 
-/** 選択肢などのラベル。言語の切り替えに追従させる場合は文字列を返す関数で渡す */
-export type LabelText = string | (() => string);
+/** 翻訳キーと、文言に埋め込む値で指定する文字 */
+export interface LabelCode {
+  /** 翻訳キー。アプリの翻訳に無ければ、そのまま表示する */
+  code: string;
+  /** 文言に埋め込む値。文字列の値は、アプリの翻訳にあれば翻訳してから埋め込む */
+  bind?: unknown[];
+}
+
+/**
+ * 表示する文字。
+ * 文字列とLabelCodeのcodeは、アプリの翻訳にあるキーなら翻訳し、無ければそのまま表示する。
+ * 関数は描画のたびに呼び、返した文字列をそのまま表示する
+ */
+export type LabelText = string | LabelCode | (() => string);
 
 /** 選択肢1件の値とラベル */
 export type ValueLabelPair<V, L> = {
@@ -24,7 +36,7 @@ export type GroupValueLabelPair<V, L> = {
   visible?: boolean; // ドロップダウンで表示するかどうか。省略時は表示する（true相当）とみなす
 };
 
-/** InputDateの文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定になる */
+/** InputDateの文言。未指定の項目はアプリの翻訳、それも無ければ既定の文言になる */
 export type InputDateLabels = {
   /** 日付として不正なときのメッセージ */
   invalidDate?: LabelText;
@@ -48,6 +60,14 @@ export type InputDateLabels = {
   nextMonth?: LabelText;
   /** 翌年へ移動するボタンの読み上げ名 */
   nextYear?: LabelText;
+  /** カレンダーの見出しの年月の書式。yyyyは年、MMは2桁の月に置き換える。既定はロケールの表記 */
+  yearMonthFormat?: LabelText;
+  /** 時刻の選択の「時」の見出し。既定はロケールの表記 */
+  hour?: LabelText;
+  /** 時刻の選択の「分」の見出し。既定はロケールの表記 */
+  minute?: LabelText;
+  /** 時刻の選択の「秒」の見出し。既定はロケールの表記 */
+  second?: LabelText;
 };
 
 /** ToggleInputPasswordの文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定になる */

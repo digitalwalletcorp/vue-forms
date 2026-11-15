@@ -104,6 +104,17 @@ export function formatYmd(ymd: Ymd): string {
 }
 
 /**
+ * 年月を書式に従った文字列にする。書式のyyyyを4桁の年に、MMを2桁の月に置き換える
+ *
+ * @param {Pick<Ymd, 'year' | 'month'>} ymd
+ * @param {string} format yyyy/MM のような書式
+ * @returns {string}
+ */
+export function formatYearMonth(ymd: Pick<Ymd, 'year' | 'month'>, format: string): string {
+  return format.replace('yyyy', String(ymd.year).padStart(4, '0')).replace('MM', String(ymd.month).padStart(2, '0'));
+}
+
+/**
  * 月を移動した年月日を返す。移動先の月に同じ日が無い場合は月末にする
  *
  * @param {Ymd} ymd

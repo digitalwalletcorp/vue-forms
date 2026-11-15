@@ -207,7 +207,7 @@ describe('MultiSelectBox', () => {
       expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('false');
       const list = await openList(wrapper);
       expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('true');
-      await clickButton(list, 'Close');
+      await clickButton(list, 'CLOSE');
       expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('false');
     });
 
@@ -215,7 +215,7 @@ describe('MultiSelectBox', () => {
       const wrapper = mountMultiSelectBox({ modelValue: ['apple'], items: fruits });
       const list = await openList(wrapper);
       await checkItem(list, 'Banana');
-      await clickButton(list, 'Close');
+      await clickButton(list, 'CLOSE');
       expect(wrapper.emitted('update:modelValue')).toBeUndefined();
       expect(wrapper.emitted('emit:listClosed')).toHaveLength(1);
     });
@@ -244,13 +244,13 @@ describe('MultiSelectBox', () => {
     it('selects all and clears', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items: fruits });
       const list = await openList(wrapper);
-      await clickButton(list, 'Select all');
+      await clickButton(list, 'SELECT ALL');
       await clickButton(list, 'OK');
       expect(wrapper.emitted('update:modelValue')).toEqual([[['apple', 'banana']]]);
 
       await wrapper.setProps({ modelValue: ['apple', 'banana'] });
       const reopened = await openList(wrapper);
-      await clickButton(reopened, 'Clear');
+      await clickButton(reopened, 'CLEAR');
       await clickButton(reopened, 'OK');
       expect(wrapper.emitted('update:modelValue')![1]).toEqual([[]]);
     });
@@ -264,7 +264,7 @@ describe('MultiSelectBox', () => {
       });
       const list = await openList(wrapper);
       const buttons = Array.from(list.querySelectorAll('button'));
-      expect(buttons.map(b => b.textContent?.trim())).toEqual(['決定', 'Select all', 'Clear', 'Close']);
+      expect(buttons.map(b => b.textContent?.trim())).toEqual(['決定', 'SELECT ALL', 'CLEAR', 'CLOSE']);
       expect(buttons.every(b => b.classList.contains('btn'))).toBe(true);
     });
 
@@ -277,7 +277,7 @@ describe('MultiSelectBox', () => {
       }, { appOptions: { translate } });
       const list = await openList(wrapper);
       const buttons = Array.from(list.querySelectorAll('button'));
-      expect(buttons.map(b => b.textContent?.trim())).toEqual(['適用', 'Select all', 'Clear', '閉じる']);
+      expect(buttons.map(b => b.textContent?.trim())).toEqual(['適用', 'SELECT ALL', 'CLEAR', '閉じる']);
     });
   });
 
@@ -321,7 +321,7 @@ describe('MultiSelectBox', () => {
         ]
       });
       const list = await openList(wrapper);
-      await clickButton(list, 'Select all');
+      await clickButton(list, 'SELECT ALL');
       await clickButton(list, 'OK');
       expect(wrapper.emitted('update:modelValue')).toEqual([[['strawberry']]]);
     });
@@ -329,7 +329,7 @@ describe('MultiSelectBox', () => {
     it('selects only the items of the groups with Select all when both kinds are mixed', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items });
       const list = await openList(wrapper);
-      await clickButton(list, 'Select all');
+      await clickButton(list, 'SELECT ALL');
       await clickButton(list, 'OK');
       expect(wrapper.emitted('update:modelValue')).toEqual([[['apple', 'banana']]]);
     });

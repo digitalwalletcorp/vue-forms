@@ -30,9 +30,9 @@ export type InputDateOptions = {
 
 /** アプリ全体の設定 */
 export type VueFormsOptions = {
-  /** 翻訳。ライブラリの文言(dwui.で始まるキー)と、バリデーションルールのcode・bindを翻訳する。未指定なら翻訳しない */
+  /** 表示する文字の翻訳。未指定なら、アプリのグローバルプロパティの$tと$teで翻訳する */
   translate?: VueFormsTranslate;
-  /** 月名・曜日名のロケール。未指定ならブラウザの言語 */
+  /** 月名・曜日名のロケール。未指定なら、アプリのグローバルプロパティの$i18nのロケール、それも無ければブラウザの言語 */
   locale?: MaybeRefOrGetter<string | undefined>;
   /** InputDateのアプリ既定の設定 */
   inputDate?: InputDateOptions;
@@ -74,7 +74,7 @@ export const VueForms: Plugin<[VueFormsOptions?]> = {
 };
 
 /**
- * ライブラリが表示する文言の英語の既定。translateに渡すキーと文言の対応
+ * ライブラリが表示する文言の英語の既定。翻訳キーと文言の対応
  * アプリの翻訳ファイルに展開すると、翻訳の元にできる
  */
 export const vueFormsMessages = {
@@ -93,10 +93,13 @@ export const vueFormsMessages = {
   'dwui.toggle-input-password.hide': 'Hide password',
   'dwui.toggle-input-password.create': 'CREATE',
   'dwui.multi-select-box.ok': 'OK',
-  'dwui.multi-select-box.select-all': 'Select all',
-  'dwui.multi-select-box.clear': 'Clear',
-  'dwui.multi-select-box.close': 'Close'
+  'dwui.multi-select-box.select-all': 'SELECT ALL',
+  'dwui.multi-select-box.clear': 'CLEAR',
+  'dwui.multi-select-box.close': 'CLOSE'
 } as const;
 
 /** ライブラリの文言のキー */
 export type VueFormsMessageKey = keyof typeof vueFormsMessages;
+
+/** アプリの翻訳が無いとき、ロケールの表記を使う文言のキー */
+export type VueFormsLocaleMessageKey = 'dwui.input-date.year-month-format' | 'dwui.input-date.hour' | 'dwui.input-date.minute' | 'dwui.input-date.second';

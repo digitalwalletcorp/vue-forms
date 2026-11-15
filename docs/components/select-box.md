@@ -13,22 +13,19 @@ A drop-down list. It supports option groups, and shows validation errors from th
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { SelectBox } from '@digitalwalletcorp/vue-forms';
 import type { LabelText, ValueLabelPair } from '@digitalwalletcorp/vue-forms';
-
-const { t } = useI18n();
 
 const form = reactive({ currency: '' });
 
 const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
-    label: () => t('item.currency.jpy')
+    label: 'item.currency.jpy'
   },
   {
     value: 'USD',
-    label: () => t('item.currency.usd')
+    label: 'item.currency.usd'
   }
 ];
 </script>
@@ -38,7 +35,7 @@ const currencies: ValueLabelPair<string, LabelText>[] = [
 
 > 💡 **Usage Notes**
 > * The root element is the `<select>` itself. Attributes such as `class`, `style`, `id`, `name`, and `disabled` are passed directly through to it.
-> * The `label` of each option is shown as it is, or called when it is a function. See [Labels](../../README.md#%EF%B8%8F-labels).
+> * The `label` of each option is translated when it is a translation key of your application. See [Labels](../../README.md#%EF%B8%8F-labels).
 > * A blank option is placed first unless `noBlank` is set.
 > * When the error observer has an error for `vid`, the `dwui-error` class is added and the messages are shown in a tooltip on the right. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
@@ -81,7 +78,7 @@ Option (`ValueLabelPair`):
 | Property   | Type                                  | Default | Description |
 | ---------- | ------------------------------------- | ------- | ----------- |
 | `value`    | `string \| number \| boolean \| null` |         | The value of the option. |
-| `label`    | `LabelText`                           |         | The label of the option: a string, or a function that returns a string. |
+| `label`    | `LabelText`                           |         | The label of the option. See [Labels](../../README.md#%EF%B8%8F-labels). |
 | `disabled` | `boolean`                             |         | Makes the option unselectable. |
 | `visible`  | `boolean`                             |         | Hides the option when `false`. |
 
@@ -89,7 +86,7 @@ Group (`GroupValueLabelPair`):
 
 | Property   | Type               | Default | Description |
 | ---------- | ------------------ | ------- | ----------- |
-| `optGroup` | `string`           |         | The label of the group. |
+| `optGroup` | `string`           |         | The label of the group. It is translated when it is a translation key of your application. |
 | `children` | `ValueLabelPair[]` |         | The options of the group. |
 | `disabled` | `boolean`          |         | Makes every option of the group unselectable. |
 | `visible`  | `boolean`          |         | Hides the group when `false`. |

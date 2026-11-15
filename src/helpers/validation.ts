@@ -16,7 +16,7 @@ export interface ValidationMessageCode {
   message?: never;
 }
 
-/** エラーの文言を、文言そのものか文言を返す関数で指定する */
+/** エラーの文言を、翻訳キー・文言・文言を返す関数のいずれかで指定する */
 export interface ValidationMessageText {
   message: LabelText;
   code?: never;

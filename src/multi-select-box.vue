@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { controlAttrs, resolveLabel, resolveLibraryText, rootAttrs, useLightDismiss, useVueFormsOptions } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver, useLightDismiss } from '@/internal/form-helper';
 import TextArea from '@/text-area.vue';
 import AnchoredPopover from '@/internal/anchored-popover.vue';
 import { isMemorizedArray, useMemorizedModel } from '@/internal/memorized-value';
@@ -109,7 +109,7 @@ useMemorizedModel<(StringModelType | NumberModelType)[]>(props.memoryKey, {
 
 const attrs = useAttrs();
 
-const options = useVueFormsOptions();
+const { resolveLabel, resolveLibraryText } = useLabelResolver();
 
 const refTextArea = ref<InstanceType<typeof TextArea>>();
 const refPopover = ref<InstanceType<typeof AnchoredPopover>>();
@@ -138,10 +138,10 @@ const anchor = computed((): HTMLElement | undefined => refTextArea.value?.getIns
 
 /** 選択リストに渡すボタンの文言。labels propの指定、アプリの翻訳、英語の既定の順に採る */
 const listLabels = computed(() => ({
-  ok: resolveLibraryText(options, props.labels?.ok, 'dwui.multi-select-box.ok'),
-  selectAll: resolveLibraryText(options, props.labels?.selectAll, 'dwui.multi-select-box.select-all'),
-  clear: resolveLibraryText(options, props.labels?.clear, 'dwui.multi-select-box.clear'),
-  close: resolveLibraryText(options, props.labels?.close, 'dwui.multi-select-box.close')
+  ok: resolveLibraryText(props.labels?.ok, 'dwui.multi-select-box.ok'),
+  selectAll: resolveLibraryText(props.labels?.selectAll, 'dwui.multi-select-box.select-all'),
+  clear: resolveLibraryText(props.labels?.clear, 'dwui.multi-select-box.clear'),
+  close: resolveLibraryText(props.labels?.close, 'dwui.multi-select-box.close')
 }));
 
 const onClickTextArea = (e: MouseEvent) => {

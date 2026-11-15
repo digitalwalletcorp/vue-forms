@@ -45,7 +45,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { resolveLabel } from '@/internal/form-helper';
+import { useLabelResolver } from '@/internal/form-helper';
 import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
 import type { BooleanModelType, GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
@@ -83,6 +83,7 @@ useMemorizedModel<StringModelType | NumberModelType | BooleanModelType>(props.me
 });
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
+const { resolveLabel } = useLabelResolver();
 
 const refSelect = ref<HTMLSelectElement>();
 
@@ -97,7 +98,7 @@ const selectOptions = computed(() => {
         if ('optGroup' in item) {
           acc.push({
             disabled: item.disabled,
-            optGroup: item.optGroup,
+            optGroup: resolveLabel(item.optGroup),
             children: item.children.reduce((acc2, child) => {
               if (child.visible !== false) {
                 acc2.push({

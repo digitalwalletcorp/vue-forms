@@ -6,7 +6,7 @@ Form components for Vue 3.
 
 #### ✨ Features
 
-* **Validation built in**: Define rules, run `doValidate`, and inputs show their errors with a tooltip. Error messages are translated by the function you provide, such as `t` of `vue-i18n`, or given as plain texts.
+* **Validation built in**: Define rules, run `doValidate`, and inputs show their errors with a tooltip. Error messages are translated with vue-i18n of your app, or given as plain texts.
 * **Memorized inputs**: Give an input `memory-key`, and it keeps its value, such as a search condition, and restores it the next time the page is shown.
 * **Tree-shaking**: Only import what you use. Importing a single component won't bundle the rest of the library.
 * **Easy overrides**: Default styles use zero specificity (`:where()`), so your own CSS always wins.
@@ -95,7 +95,7 @@ The other exported types are listed below.
 | `VueFormsOptions`, `VueFormsTranslate`, `VueFormsMessageKey` | The options of the `VueForms` plugin, its `translate` function, and a key of `vueFormsMessages`. See [Translation](#-translation). |
 | `InputDateOptions`, `InputDateHoliday` | The `inputDate` options of `VueFormsOptions`, and a holiday returned by its `fetchHolidays`. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md). |
 | `MemorizedValueOptions` | The `memorizedValue` options of `VueFormsOptions`, which separate the memory per user. See [Memorizing Values](#-memorizing-values). |
-| `LabelText` | A text, or a function that returns it so that the text follows the locale. See [Labels](#️-labels). |
+| `LabelText`, `LabelCode` | A text shown by the components. It can be a string (translated if it is a key), a `{ code, bind }` object (`LabelCode`), or a function. See [Labels](#️-labels). |
 | `ValueLabelPair`, `GroupValueLabelPair` | An option, and a group of options, of `SelectBox`, `MultiSelectBox`, `InputRadio` and `InputRange`. |
 | `InputDateLabels`, `ToggleInputPasswordLabels`, `MultiSelectBoxLabels` | The `labels` prop of `InputDate`, `ToggleInputPassword` and `MultiSelectBox`. |
 | `AllowType` | The `allowType` prop of `InputText`, `TextArea`, `InputPassword` and `ToggleInputPassword`. |
@@ -222,9 +222,9 @@ type ValidationRule = ValidationMessage & {
 | -------------- | ------------------------ | ------- | ----------- |
 | `rule`         | `boolean` \| `boolean[]` |         | Trigger condition for the error. By default, evaluating to `true` triggers an error (reversed when `condition: 'valid'`). Pass a `boolean[]` to evaluate array/row-based items. |
 | `key`          | `string` \| `string[]`   |         | (Optional) A value stored as `key` of the error item. In row-based checks, an array gives the value of each row. |
-| `code`         | `string`                 |         | The translation key of the error message, translated with `bind` by `translate` (see [Translation](#-translation)). Without `translate`, the key is shown as it is. Specify either `code` or `message`. |
-| `bind`         | `ValidationBindParam[]`  |         | (Optional) Parameters passed to `translate` with `code`. A string is translated by `translate` when it is a key, and shown as it is otherwise. A number is shown as it is. In row-based checks, `'$index'` is replaced with the 1-based row index, and an array gives the parameter of each row. Not used with `message`. |
-| `message`      | `string \| (() => string)` |         | The error message itself, shown as it is. A function returns the message, so the message can be translated by the caller. Specify either `code` or `message`. |
+| `code`         | `string`                 |         | The translation key of the error message, translated with `bind` (see [Translation](#-translation)). When it is not a translation key of your app, it is shown as it is. Specify either `code` or `message`. |
+| `bind`         | `ValidationBindParam[]`  |         | (Optional) Parameters put into the message of `code`. A string is translated when it is a translation key, and shown as it is otherwise. A number is shown as it is. In row-based checks, `'$index'` is replaced with the 1-based row index, and an array gives the parameter of each row. Not used with `message`. |
+| `message`      | `LabelText`              |         | The error message as a [`LabelText`](#️-labels). Specify either `code` or `message`. |
 | `condition`    | `'valid'` \| `'invalid'` |         | (Optional) Inverts rule evaluation logic. When set to `'valid'`, evaluating to `false` triggers an error. |
 | `ruleId`       | `string`                 |         | (Optional) The ID of the rule, referred to by `prerequisite` of other rules. |
 | `prerequisite` | `string` \| `string[]`   |         | (Optional) The rules that this rule depends on. If one of them already has an error, this rule evaluation is skipped. Specify `ruleId` for a rule of the same key, or `key.ruleId` for a rule of another key. In row-based checks, the rule of the same row is referred to. With `key.ruleId`, the rule of a key without rows (e.g., a header item) is also referred to. |
@@ -310,15 +310,14 @@ const { hasError, message } = useInputError(() => props.vid);
 
 ##### 🏷️ Labels
 
-The labels of options, such as `items` of `SelectBox` and `item` of `InputRadio`, are `LabelText`: a string, or a function that returns a string. The components do not translate them.
-
-To ensure labels update dynamically when changing the locale of your application, pass an arrow function so it is evaluated on each render:
+The texts you pass to the components, such as the labels of `items` of `SelectBox`, `item` of `InputRadio` and `labels` of `InputDate`, are `LabelText`.
+When your app uses vue-i18n, you can pass a translation key as a string, and it will be automatically translated. See [Translation](#-translation) for details.
 
 ```ts
 const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
-    label: () => t('item.currency.jpy') // Re-evaluated dynamically on locale change
+    label: 'item.currency.jpy' // Translated, and follows a change of the language
   },
   {
     value: 'USD',
@@ -327,20 +326,28 @@ const currencies: ValueLabelPair<string, LabelText>[] = [
 ];
 ```
 
-> 💡 **Note:** Passing a plain string directly to `label` will prevent the text from updating when the application locale changes at runtime.
+> 💡 **Note:** A string that only happens to be the same as a translation key is also translated. Pass a function to show such a string as it is.
+
+| Form | Shown as |
+| ---- | -------- |
+| `string` | The translation when the string is a translation key of your app. Otherwise the string as it is. |
+| `{ code: string; bind?: unknown[] }` (`LabelCode`) | The translation of `code` with the values of `bind` put into the message. A string in `bind` is also translated when it is a translation key. When `code` is not a translation key, `code` is shown as it is. |
+| `() => string` | The string that the function returns, as it is. The function is called each time the text is rendered. |
+
+The group name `optGroup` of `GroupValueLabelPair` is a string, and it is translated in the same way.
 
 ##### 🌐 Translation
 
-The library does not depend on an i18n library.
-Register the `VueForms` plugin with `translate` to translate the error messages and the texts of the components, and with `locale` to localize the names of months and days of the week in `InputDate`.
-`translate` receives a key and the parameters to put into the message, and returns the key as it is when it has no message for the key.
-Without `translate`, the keys are shown as they are, and the texts of the components are English.
+This library works with [vue-i18n](https://vue-i18n.intlify.dev/) (in Composition API mode) for automatic translation, without depending on it.
+
+When your app uses vue-i18n, the labels, the error messages and the texts of the components are translated with it, and the names of months and days of the week in `InputDate` follow its locale.
+The translation works with the Composition API mode (`legacy: false`) and the global injection, which is on by default.
 
 ```ts
 // Vue: main.ts
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { VueForms, vueFormsMessages } from '@digitalwalletcorp/vue-forms';
+import { vueFormsMessages } from '@digitalwalletcorp/vue-forms';
 
 const i18n = createI18n({
   legacy: false,
@@ -353,12 +360,18 @@ const i18n = createI18n({
   }
 });
 
-const app = createApp(App).use(i18n);
+createApp(App).use(i18n).mount('#app');
+```
+
+To translate with another i18n library, register the `VueForms` plugin with `translate`, and with `locale` for the names of months and days of the week.
+`translate` receives a key and the parameters to put into the message, and returns the key as it is when it has no message for the key.
+Without vue-i18n and `translate`, the texts are shown as they are, and the texts of the components are English.
+
+```ts
 app.use(VueForms, {
-  translate: (key, params) => i18n.global.te(key) ? i18n.global.t(key, params ?? []) : key,
-  locale: () => i18n.global.locale.value
+  translate: (key, params) => myI18n.has(key) ? myI18n.translate(key, params) : key,
+  locale: () => myI18n.locale
 });
-app.mount('#app');
 ```
 
 In Nuxt, register it in a plugin with `nuxtApp.vueApp.use`, as in [Memorizing Values](#-memorizing-values).
@@ -384,9 +397,11 @@ Each component also takes a `labels` prop to change its texts in one place. See 
 | `dwui.toggle-input-password.hide`     | `Hide password` |
 | `dwui.toggle-input-password.create`   | `CREATE` |
 | `dwui.multi-select-box.ok`            | `OK` |
-| `dwui.multi-select-box.select-all`    | `Select all` |
-| `dwui.multi-select-box.clear`         | `Clear` |
-| `dwui.multi-select-box.close`         | `Close` |
+| `dwui.multi-select-box.select-all`    | `SELECT ALL` |
+| `dwui.multi-select-box.clear`         | `CLEAR` |
+| `dwui.multi-select-box.close`         | `CLOSE` |
+
+`InputDate` also has keys for the format of the year and month in its header and for the labels of the time. See [`InputDate`](https://github.com/digitalwalletcorp/vue-forms/blob/main/docs/components/input-date.md#labels).
 
 ##### ⚙️ Adapting to your application
 
