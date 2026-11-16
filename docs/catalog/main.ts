@@ -13,8 +13,5 @@ const i18n = createI18n({
 });
 
 const app = createApp(Catalog).use(i18n);
-app.use(VueForms, {
-  translate: (key, params) => i18n.global.te(key) ? i18n.global.t(key, params ?? []) : key,
-  locale: () => i18n.global.locale.value
-});
+app.use(VueForms);
 app.mount('#app');

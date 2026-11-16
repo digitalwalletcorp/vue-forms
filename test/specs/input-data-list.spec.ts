@@ -38,6 +38,13 @@ describe('InputDataList', () => {
       expect(datalist.findAll('option').map(option => option.attributes('value'))).toEqual(['Apple', 'Banana']);
     });
 
+    it('uses the text of the items given as LabelCode or a function as the suggestions', () => {
+      const wrapper = mountInputDataList({
+        items: ['Apple', { code: 'Banana' }, () => 'Cherry']
+      });
+      expect(wrapper.findAll('option').map(option => option.attributes('value'))).toEqual(['Apple', 'Banana', 'Cherry']);
+    });
+
     it('renders an empty datalist without items', () => {
       const wrapper = mountInputDataList();
       expect(wrapper.find('datalist').exists()).toBe(true);

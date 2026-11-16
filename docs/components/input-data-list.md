@@ -28,7 +28,7 @@ A single-line text input with suggestions. It shows the items as suggestions whi
 | Prop           | Type             | Default | Description |
 | -------------- | ---------------- | ------- | ----------- |
 | `modelValue`   | `string \| null` |         | The bound value. |
-| `items`        | `string[]`       | `[]`    | The suggestions. |
+| `items`        | `LabelText[]`    | `[]`    | The suggestions, shown in the same way as [Labels](../../README.md#%EF%B8%8F-labels). A picked suggestion is entered as the text shown, so a translation key is entered as its translation. |
 | `inputClass`   | `ClassValue`     |         | Class for the input. |
 | `inputStyle`   | `StyleValue`     |         | Style for the input. |
 | `vid`          | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |

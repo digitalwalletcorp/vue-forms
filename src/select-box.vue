@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUpdated, ref, watch } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
 import { useLabelResolver } from '@/internal/form-helper';
@@ -177,6 +177,11 @@ const handleChange = (target: HTMLSelectElement): void => {
 };
 
 onMounted(() => {
+  selectCurrent();
+});
+
+// disabledなどの属性だけが変わって再描画されたときも、Vueがvalueを設定し直してnullの選択が外れるため、描画のたびに合わせ直す
+onUpdated(() => {
   selectCurrent();
 });
 

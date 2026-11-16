@@ -30,7 +30,8 @@ export type ValueLabelPair<V, L> = {
 };
 /** 選択肢のグループ。childrenの選択肢をoptGroupの見出しでまとめる */
 export type GroupValueLabelPair<V, L> = {
-  optGroup: string;
+  /** グループの見出し。選択肢のlabelと同じ型で受ける */
+  optGroup: L;
   children: ValueLabelPair<V, L>[];
   disabled?: boolean;
   visible?: boolean; // ドロップダウンで表示するかどうか。省略時は表示する（true相当）とみなす

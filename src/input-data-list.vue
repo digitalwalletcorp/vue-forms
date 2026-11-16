@@ -24,22 +24,22 @@
     >
     <datalist :id="dataListId">
       <option
-        v-for="item in props.items"
-        :key="item"
-        :value="item"
+        v-for="(option, idx) in dataListOptions"
+        :key="idx"
+        :value="option"
       />
     </datalist>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, useAttrs, useId } from 'vue';
+import { computed, ref, useAttrs, useId } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { useInputError } from '@/helpers/error-observer';
 import { vErrorTooltip } from '@/internal/error-tooltip';
-import { controlAttrs, rootAttrs } from '@/internal/form-helper';
+import { controlAttrs, rootAttrs, useLabelResolver } from '@/internal/form-helper';
 import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
-import type { StringModelType } from '@/types/form';
+import type { LabelText, StringModelType } from '@/types/form';
 
 // ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
 defineOptions({ inheritAttrs: false });
@@ -53,8 +53,8 @@ export interface Props {
   index?: number;
   /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
   memoryKey?: string;
-  /** 入力の候補 */
-  items?: string[];
+  /** 入力の候補。datalistは候補の文字をそのまま入力値にするため、翻訳した文字が候補・入力値になる */
+  items?: LabelText[];
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -81,7 +81,14 @@ const attrs = useAttrs();
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
+const { resolveLabel } = useLabelResolver();
+
 const refInputDataList = ref<HTMLInputElement>();
+
+/** datalistに出す候補。翻訳した後の文字が重なることがあるため、keyには添字を使う */
+const dataListOptions = computed((): string[] => {
+  return props.items.map(item => resolveLabel(item));
+});
 
 // list属性はidでdatalistを参照する決まりのため、ここだけidを使う。SSRでも同じ値になるようuseIdで作る
 const dataListId = useId();

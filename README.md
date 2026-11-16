@@ -334,7 +334,7 @@ const currencies: ValueLabelPair<string, LabelText>[] = [
 | `{ code: string; bind?: unknown[] }` (`LabelCode`) | The translation of `code` with the values of `bind` put into the message. A string in `bind` is also translated when it is a translation key. When `code` is not a translation key, `code` is shown as it is. |
 | `() => string` | The string that the function returns, as it is. The function is called each time the text is rendered. |
 
-The group name `optGroup` of `GroupValueLabelPair` is a string, and it is translated in the same way.
+The group name `optGroup` of `GroupValueLabelPair` has the same type as the labels of the options, and it is shown in the same way.
 
 ##### 🌐 Translation
 

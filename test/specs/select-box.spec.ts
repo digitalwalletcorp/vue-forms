@@ -198,6 +198,18 @@ describe('SelectBox', () => {
       expect((wrapper.element as HTMLSelectElement).selectedIndex).toBe(1);
     });
 
+    it('keeps the null selection when only an attribute changes', async () => {
+      const wrapper = mountSelectBox({
+        items: itemsWithNull,
+        modelValue: null,
+        noBlank: true
+      });
+      await wrapper.setProps({ disabled: true } as SelectBoxProps);
+      await nextTick();
+      expect((wrapper.element as HTMLSelectElement).disabled).toBe(true);
+      expect((wrapper.element as HTMLSelectElement).selectedIndex).toBe(1);
+    });
+
     it('keeps the null selection when modelValue changes to null', async () => {
       const wrapper = mountSelectBox({
         items: itemsWithNull,

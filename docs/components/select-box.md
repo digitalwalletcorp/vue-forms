@@ -86,7 +86,7 @@ Group (`GroupValueLabelPair`):
 
 | Property   | Type               | Default | Description |
 | ---------- | ------------------ | ------- | ----------- |
-| `optGroup` | `string`           |         | The label of the group. It is translated when it is a translation key of your application. |
+| `optGroup` | `LabelText`        |         | The label of the group. See [Labels](../../README.md#%EF%B8%8F-labels). |
 | `children` | `ValueLabelPair[]` |         | The options of the group. |
 | `disabled` | `boolean`          |         | Makes every option of the group unselectable. |
 | `visible`  | `boolean`          |         | Hides the group when `false`. |

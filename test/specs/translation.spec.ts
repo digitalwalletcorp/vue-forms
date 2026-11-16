@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick } from 'vue';
 import type { Plugin } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
+import InputDataList from '@/input-data-list.vue';
 import InputDate from '@/input-date.vue';
 import InputRadio from '@/input-radio.vue';
 import InputRange from '@/input-range.vue';
@@ -89,6 +90,42 @@ describe('translation with vue-i18n of the application', () => {
       await nextTick();
       expect(wrapper.findAll('option').map(option => option.text())).toEqual(['Apple', 'Banana', 'Other']);
       expect(wrapper.find('optgroup').attributes('label')).toBe('Fruit');
+    });
+
+    it('translates the group names given as LabelCode or a function', () => {
+      const wrapper = mount(SelectBox, {
+        props: {
+          modelValue: '',
+          noBlank: true,
+          items: [
+            {
+              optGroup: { code: 'item.fruit' },
+              children: [{ value: 'apple', label: 'item.apple' }]
+            },
+            {
+              optGroup: () => 'item.fruit',
+              children: [{ value: 'banana', label: 'item.banana' }]
+            }
+          ]
+        },
+        global: { plugins: [createTestI18n()] }
+      });
+      expect(wrapper.findAll('optgroup').map(group => group.attributes('label'))).toEqual(['果物', 'item.fruit']);
+    });
+
+    it('translates the items of InputDataList into the suggestions, and follows the locale', async () => {
+      const i18n = createTestI18n();
+      const wrapper = mount(InputDataList, {
+        props: {
+          items: ['item.apple', { code: 'item.banana' }, 'Cherry']
+        },
+        global: { plugins: [i18n] }
+      });
+      const suggestions = () => wrapper.findAll('option').map(option => option.attributes('value'));
+      expect(suggestions()).toEqual(['りんご', 'バナナ', 'Cherry']);
+      i18n.global.locale.value = 'en';
+      await nextTick();
+      expect(suggestions()).toEqual(['Apple', 'Banana', 'Cherry']);
     });
 
     it('translates the labels of the selected items of MultiSelectBox', () => {

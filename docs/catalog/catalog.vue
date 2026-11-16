@@ -19,7 +19,7 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
       </div>
       <div class="lede">
         <SvgRoundPushpin />
-        <span>Switching the language changes the labels, the options, and the error messages, which are given as functions that return translated text.</span>
+        <span>Switching the language changes the labels, the options, and the error messages, which are given as translation keys.</span>
       </div>
     </header>
 
@@ -607,8 +607,8 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
             <SwitchButton
               v-model="form.notification"
               vid="notification"
-              :label-on="t('item.on')"
-              :label-off="t('item.off')"
+              label-on="item.on"
+              label-off="item.off"
             />
           </div>
           <div class="value">
@@ -653,7 +653,7 @@ vue-formsの全部品を種別ごとに並べ、操作して表示・動作を�
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SvgRoundPushpin } from '@digitalwalletcorp/vue-svg-icons';
 import {
@@ -713,12 +713,7 @@ const form = reactive({
   attachments: null as FileList | null
 });
 
-// 候補は文字列しか受け取らないため、言語の切り替えで作り直す
-const fruits = computed((): string[] => [
-  t('item.fruit.apple'),
-  t('item.fruit.banana'),
-  t('item.fruit.cherry')
-]);
+const fruits: LabelText[] = ['item.fruit.apple', 'item.fruit.banana', 'item.fruit.cherry'];
 
 // 両端と中央だけに文字を添え、他は目盛りだけにする
 const volumeTickmarks: ValueLabelPair<number, LabelText>[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(value => ({
@@ -729,45 +724,45 @@ const volumeTickmarks: ValueLabelPair<number, LabelText>[] = [0, 10, 20, 30, 40,
 const currencies: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'JPY',
-    label: () => t('item.currency.jpy')
+    label: 'item.currency.jpy'
   },
   {
     value: 'USD',
-    label: () => t('item.currency.usd')
+    label: 'item.currency.usd'
   }
 ];
 
 const priorities: ValueLabelPair<number, LabelText>[] = [
   {
     value: 1,
-    label: () => t('item.priority.high')
+    label: 'item.priority.high'
   },
   {
     value: 2,
-    label: () => t('item.priority.middle')
+    label: 'item.priority.middle'
   },
   {
     value: 3,
-    label: () => t('item.priority.low')
+    label: 'item.priority.low'
   }
 ];
 
 const languages: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'ja',
-    label: () => t('item.language.japanese')
+    label: 'item.language.japanese'
   },
   {
     value: 'en',
-    label: () => t('item.language.english')
+    label: 'item.language.english'
   },
   {
     value: 'fr',
-    label: () => t('item.language.french')
+    label: 'item.language.french'
   },
   {
     value: 'de',
-    label: () => t('item.language.german')
+    label: 'item.language.german'
   }
 ];
 
@@ -790,82 +785,81 @@ const interests: ValueLabelPair<string, string>[] = [
 const plans: ValueLabelPair<string, LabelText>[] = [
   {
     value: 'free',
-    label: () => t('item.plan.free')
+    label: 'item.plan.free'
   },
   {
     value: 'standard',
-    label: () => t('item.plan.standard')
+    label: 'item.plan.standard'
   }
 ];
 
 // 明示指定を<html>のdata-themeへ反映する。autoは属性を外してブラウザの設定に任せる
-// optGroupは文字列しか受け取らないため、言語の切り替えで作り直す
-const cities = computed((): GroupValueLabelPair<string, LabelText>[] => [
+const cities: GroupValueLabelPair<string, LabelText>[] = [
   {
-    optGroup: t('item.area.asia'),
+    optGroup: 'item.area.asia',
     children: [
       {
         value: 'tokyo',
-        label: () => t('item.city.tokyo')
+        label: 'item.city.tokyo'
       },
       {
         value: 'osaka',
-        label: () => t('item.city.osaka')
+        label: 'item.city.osaka'
       }
     ]
   },
   {
-    optGroup: t('item.area.europe'),
+    optGroup: 'item.area.europe',
     children: [
       {
         value: 'london',
-        label: () => t('item.city.london')
+        label: 'item.city.london'
       },
       {
         value: 'paris',
-        label: () => t('item.city.paris')
+        label: 'item.city.paris'
       }
     ]
   }
-]);
+];
 
 // 地域(非グループ項目)の直後に、その地域の都市(グループ項目)を並べる。並び順が親子関係になる
-const areas = computed((): (ValueLabelPair<string, LabelText> | GroupValueLabelPair<string, LabelText>)[] => [
+const areas: (ValueLabelPair<string, LabelText> | GroupValueLabelPair<string, LabelText>)[] = [
   {
     value: 'asia',
-    label: () => t('item.area.asia')
+    label: 'item.area.asia'
   },
   {
-    optGroup: t('item.group.asianCities'),
+    optGroup: 'item.group.asianCities',
     children: [
       {
         value: 'tokyo',
-        label: () => t('item.city.tokyo')
+        label: 'item.city.tokyo'
       },
       {
         value: 'osaka',
-        label: () => t('item.city.osaka')
+        label: 'item.city.osaka'
       }
     ]
   },
   {
     value: 'europe',
-    label: () => t('item.area.europe')
+    label: 'item.area.europe'
   },
   {
-    optGroup: t('item.group.europeanCities'),
+    optGroup: 'item.group.europeanCities',
     children: [
       {
         value: 'london',
-        label: () => t('item.city.london')
+        label: 'item.city.london'
       },
       {
         value: 'paris',
-        label: () => t('item.city.paris')
+        label: 'item.city.paris'
       }
     ]
   }
-]);
+];
 
 const onChangeTheme = () => {
   if (theme.value === 'auto') {
