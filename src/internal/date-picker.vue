@@ -341,6 +341,8 @@ onMounted(() => {
 <style>
 :where(.dwui-date-picker) {
   padding: 0.33em;
+  /* 置かれた場所の折り返しの指定を継承して、月や日付の文字が途中で折り返されないようにする */
+  word-break: normal;
   background: var(--dwui-background-date-picker, light-dark(#ffffff, #2d2f34));
   color: var(--dwui-color-text-date-picker, light-dark(#000000, #e6e6e6));
 }
