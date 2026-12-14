@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputText from '@/input-text.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import { createTestOptions } from '#/helpers/options';
 
 type InputTextProps = InstanceType<typeof InputText>['$props'];
 
@@ -14,7 +14,7 @@ const mountInputText = (props: InputTextProps = {}, options: { attrs?: Record<st
     attrs: options.attrs,
     attachTo: options.attachTo,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -159,6 +159,19 @@ describe('InputText', () => {
       expect((wrapper.element as HTMLInputElement).value).toBe('1,234,567');
     });
 
+    it('shows commas again when the parent changes the value', async () => {
+      const wrapper = mountInputText({ modelType: 'comma-digit', modelValue: 1234 });
+      await wrapper.setProps({ modelValue: 7654321 });
+      expect((wrapper.element as HTMLInputElement).value).toBe('7,654,321');
+      await wrapper.setProps({ modelValue: null });
+      expect((wrapper.element as HTMLInputElement).value).toBe('');
+    });
+
+    it('keeps decimals and large numbers readable', () => {
+      expect((mountInputText({ modelType: 'comma-digit', modelValue: 1234.5678 }).element as HTMLInputElement).value).toBe('1,234.5678');
+      expect((mountInputText({ modelType: 'comma-digit', modelValue: -1e21 }).element as HTMLInputElement).value).toBe('-1,000,000,000,000,000,000,000');
+    });
+
     it('removes commas on focus and adds them back on blur', async () => {
       const wrapper = mountInputText({ modelType: 'comma-digit', modelValue: 1234 });
       const input = wrapper.element as HTMLInputElement;
@@ -167,8 +180,18 @@ describe('InputText', () => {
 
       await wrapper.find('input').setValue('56789');
       await wrapper.trigger('blur');
-      expect(input.value).toBe('56,789');
       expect(wrapper.emitted('emit:blur')).toEqual([[56789]]);
+      // v-model で親が値を書き戻した状態
+      await wrapper.setProps({ modelValue: 56789 });
+      expect(input.value).toBe('56,789');
+    });
+
+    it('shows the bound value again on blur when the parent does not accept the input', async () => {
+      const wrapper = mountInputText({ modelType: 'comma-digit', modelValue: 1234 });
+      await wrapper.trigger('focus');
+      await wrapper.find('input').setValue('56789');
+      await wrapper.trigger('blur');
+      expect((wrapper.element as HTMLInputElement).value).toBe('1,234');
     });
   });
 

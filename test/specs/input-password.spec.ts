@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputPassword from '@/input-password.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import { createTestOptions } from '#/helpers/options';
 
 type InputPasswordProps = InstanceType<typeof InputPassword>['$props'];
 
@@ -13,7 +13,7 @@ const mountInputPassword = (props: InputPasswordProps = {}, options: { attrs?: R
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });

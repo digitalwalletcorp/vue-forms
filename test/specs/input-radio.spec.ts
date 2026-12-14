@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import InputRadio from '@/input-radio.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import { createTestOptions } from '#/helpers/options';
 
 type InputRadioProps = InstanceType<typeof InputRadio>['$props'];
 
@@ -13,7 +13,7 @@ const mountInputRadio = (props: InputRadioProps, options: { attrs?: Record<strin
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -58,14 +58,17 @@ describe('InputRadio', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts id, name and disabled on the radio', () => {
-      const wrapper = mountInputRadio({
-        item: apple,
-        id: 'fruit-apple',
-        name: 'fruit',
-        disabled: true
+    it('puts attributes other than class and style on the radio', () => {
+      const wrapper = mountInputRadio({ item: apple }, {
+        attrs: {
+          id: 'fruit-apple',
+          name: 'fruit',
+          disabled: true,
+          'aria-label': 'Apple'
+        }
       });
       expect(wrapper.attributes('id')).toBeUndefined();
+      expect(wrapper.find('input').attributes('aria-label')).toBe('Apple');
       expect(wrapper.find('input').attributes('id')).toBe('fruit-apple');
       expect(wrapper.find('input').attributes('name')).toBe('fruit');
       expect(wrapper.find('input').attributes('disabled')).toBeDefined();
@@ -169,7 +172,7 @@ describe('InputRadio', () => {
           }));
         }
       });
-      const wrapper = mount(Group, { global: { plugins: [createTestI18n()] } });
+      const wrapper = mount(Group, { global: { plugins: [createTestOptions()] } });
       const inputs = wrapper.findAll('input');
       expect(inputs.map(input => input.element.checked)).toEqual([true, false]);
 

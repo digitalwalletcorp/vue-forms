@@ -1,22 +1,24 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import MultiSelectBox from '@/multi-select-box.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import type { VueFormsOptions } from '@/helpers/vue-forms-options';
+import { createTestOptions } from '#/helpers/options';
+import { installPopoverApi } from '#/helpers/popover';
 
 type MultiSelectBoxProps = InstanceType<typeof MultiSelectBox>['$props'];
 
 const mounted: ReturnType<typeof mount>[] = [];
 
-const mountMultiSelectBox = (props: MultiSelectBoxProps, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError } = {}) => {
+const mountMultiSelectBox = (props: MultiSelectBoxProps, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError, appOptions?: VueFormsOptions } = {}) => {
   const wrapper = mount(MultiSelectBox, {
     props,
     attrs: options.attrs,
     attachTo: document.body,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions(options.appOptions)],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -34,15 +36,6 @@ const fruits = [
     label: 'Banana'
   }
 ];
-
-/**
- * ドロップダウンの表示・非表示が描画に反映されるまで待つ
- * floating-vueはタイマーで表示を切り替えるため、Promiseの解決だけでは反映されない
- */
-const settle = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0));
-  await flushPromises();
-};
 
 const textArea = (wrapper: ReturnType<typeof mountMultiSelectBox>): HTMLTextAreaElement => wrapper.find('textarea').element;
 
@@ -66,7 +59,7 @@ const placeTextArea = (wrapper: ReturnType<typeof mountMultiSelectBox>) => {
 
 /**
  * テキストエリアの中央をクリックして選択リストを開き、リストの要素を返す
- * floating-vueがドロップダウンを描画するタイミングは一定でないため、要素が現れるまで待つ
+ * リストは描画を待ってから開くため、描画の完了まで待つ
  */
 const openList = async (wrapper: ReturnType<typeof mountMultiSelectBox>): Promise<HTMLElement> => {
   placeTextArea(wrapper);
@@ -74,27 +67,27 @@ const openList = async (wrapper: ReturnType<typeof mountMultiSelectBox>): Promis
     clientX: 100,
     clientY: 20
   });
-  let list: HTMLElement | null = null;
-  for (let i = 0; i < 20 && !list; i++) {
-    await settle();
-    list = document.body.querySelector<HTMLElement>('.dwui-multi-select-box-list');
-  }
-  return list!;
+  await flushPromises();
+  return document.body.querySelector<HTMLElement>('.dwui-multi-select-box-list')!;
 };
 
 const clickButton = async (list: HTMLElement, label: string) => {
   const button = Array.from(list.querySelectorAll('button')).find(b => b.textContent?.trim() === label)!;
   button.click();
-  await settle();
+  await flushPromises();
 };
 
 const checkItem = async (list: HTMLElement, label: string) => {
   const target = Array.from(list.querySelectorAll('label')).find(l => l.textContent?.trim() === label)!;
   target.querySelector('input')!.click();
-  await settle();
+  await flushPromises();
 };
 
 describe('MultiSelectBox', () => {
+  beforeEach(() => {
+    installPopoverApi();
+  });
+
   afterEach(() => {
     mounted.splice(0).forEach(wrapper => wrapper.unmount());
   });
@@ -105,21 +98,29 @@ describe('MultiSelectBox', () => {
       expect(wrapper.element.tagName).toBe('DIV');
       expect(wrapper.classes()).toEqual(['dwui-multi-select-box']);
       expect(textArea(wrapper).readOnly).toBe(true);
-      expect(wrapper.find('textarea').attributes('cols')).toBe('20');
       expect(wrapper.find('textarea').attributes('rows')).toBe('1');
     });
 
-    it('passes attributes through to the container, and textarea props to the textarea', () => {
+    it('puts class and style on the container, and the other attributes and inputClass on the textarea', () => {
       const wrapper = mountMultiSelectBox({
         modelValue: [],
         items: fruits,
-        id: 'fruits',
-        name: 'fruits',
-        cols: 40,
-        rows: 3,
         inputClass: 'wide'
-      }, { attrs: { class: 'ml4' } });
+      }, {
+        attrs: {
+          class: 'ml4',
+          style: 'margin: 1px;',
+          id: 'fruits',
+          name: 'fruits',
+          cols: 40,
+          rows: 3,
+          'aria-label': 'Fruits'
+        }
+      });
       expect(wrapper.classes()).toEqual(['dwui-multi-select-box', 'ml4']);
+      expect(wrapper.attributes('style')).toBe('margin: 1px;');
+      expect(wrapper.attributes('id')).toBeUndefined();
+      expect(textArea(wrapper).getAttribute('aria-label')).toBe('Fruits');
       expect(textArea(wrapper).id).toBe('fruits');
       expect(textArea(wrapper).name).toBe('fruits');
       expect(wrapper.find('textarea').attributes('cols')).toBe('40');
@@ -185,14 +186,14 @@ describe('MultiSelectBox', () => {
         clientX: 195,
         clientY: 35
       });
-      await settle();
+      await flushPromises();
       expect(document.body.querySelector('.dwui-multi-select-box-list')).toBeNull();
     });
 
     it('opens the list with the Enter key', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items: fruits });
       await wrapper.find('textarea').trigger('keydown', { key: 'Enter' });
-      await settle();
+      await flushPromises();
       expect(document.body.querySelector('.dwui-multi-select-box-list')).not.toBeNull();
     });
 
@@ -201,15 +202,20 @@ describe('MultiSelectBox', () => {
       expect(await openList(wrapper)).toBeNull();
     });
 
+    it('tells whether the list is open with aria-expanded on the textarea', async () => {
+      const wrapper = mountMultiSelectBox({ modelValue: [], items: fruits });
+      expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('false');
+      const list = await openList(wrapper);
+      expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('true');
+      await clickButton(list, 'CLOSE');
+      expect(wrapper.find('textarea').attributes('aria-expanded')).toBe('false');
+    });
+
     it('discards the selection with Close and emits emit:listClosed', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: ['apple'], items: fruits });
       const list = await openList(wrapper);
       await checkItem(list, 'Banana');
-      await clickButton(list, 'Close');
-      // floating-vueがapply-hideを出すタイミングは一定でないため、出るまで待つ
-      for (let i = 0; i < 20 && !wrapper.emitted('emit:listClosed'); i++) {
-        await settle();
-      }
+      await clickButton(list, 'CLOSE');
       expect(wrapper.emitted('update:modelValue')).toBeUndefined();
       expect(wrapper.emitted('emit:listClosed')).toHaveLength(1);
     });
@@ -238,28 +244,40 @@ describe('MultiSelectBox', () => {
     it('selects all and clears', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items: fruits });
       const list = await openList(wrapper);
-      await clickButton(list, 'Select all');
+      await clickButton(list, 'SELECT ALL');
       await clickButton(list, 'OK');
       expect(wrapper.emitted('update:modelValue')).toEqual([[['apple', 'banana']]]);
 
       await wrapper.setProps({ modelValue: ['apple', 'banana'] });
       const reopened = await openList(wrapper);
-      await clickButton(reopened, 'Clear');
+      await clickButton(reopened, 'CLEAR');
       await clickButton(reopened, 'OK');
       expect(wrapper.emitted('update:modelValue')![1]).toEqual([[]]);
     });
 
-    it('uses buttonLabels and buttonClass for the buttons', async () => {
+    it('uses labels and buttonClass for the buttons', async () => {
       const wrapper = mountMultiSelectBox({
         modelValue: [],
         items: fruits,
-        buttonLabels: { ok: '決定' },
+        labels: { ok: '決定' },
         buttonClass: 'btn'
       });
       const list = await openList(wrapper);
       const buttons = Array.from(list.querySelectorAll('button'));
-      expect(buttons.map(b => b.textContent?.trim())).toEqual(['決定', 'Select all', 'Clear', 'Close']);
+      expect(buttons.map(b => b.textContent?.trim())).toEqual(['決定', 'SELECT ALL', 'CLEAR', 'CLOSE']);
       expect(buttons.every(b => b.classList.contains('btn'))).toBe(true);
+    });
+
+    it('uses the translation of the dwui keys for the buttons, and the labels prop over it', async () => {
+      const translate = (key: string): string => ({ 'dwui.multi-select-box.ok': '決定', 'dwui.multi-select-box.close': '閉じる' })[key] ?? key;
+      const wrapper = mountMultiSelectBox({
+        modelValue: [],
+        items: fruits,
+        labels: { ok: () => '適用' }
+      }, { appOptions: { translate } });
+      const list = await openList(wrapper);
+      const buttons = Array.from(list.querySelectorAll('button'));
+      expect(buttons.map(b => b.textContent?.trim())).toEqual(['適用', 'SELECT ALL', 'CLEAR', '閉じる']);
     });
   });
 
@@ -291,10 +309,27 @@ describe('MultiSelectBox', () => {
       expect(wrapper.emitted('update:modelValue')).toEqual([[['banana']]]);
     });
 
+    it('skips hidden and disabled items with Select all', async () => {
+      const wrapper = mountMultiSelectBox({
+        modelValue: [],
+        items: [
+          { value: 'apple', label: 'Apple' },
+          { value: 'banana', label: 'Banana', disabled: true },
+          { value: 'cherry', label: 'Cherry', visible: false },
+          { optGroup: 'Citrus', disabled: true, children: [{ value: 'lemon', label: 'Lemon' }] },
+          { optGroup: 'Berries', children: [{ value: 'strawberry', label: 'Strawberry' }, { value: 'blueberry', label: 'Blueberry', disabled: true }] }
+        ]
+      });
+      const list = await openList(wrapper);
+      await clickButton(list, 'SELECT ALL');
+      await clickButton(list, 'OK');
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['strawberry']]]);
+    });
+
     it('selects only the items of the groups with Select all when both kinds are mixed', async () => {
       const wrapper = mountMultiSelectBox({ modelValue: [], items });
       const list = await openList(wrapper);
-      await clickButton(list, 'Select all');
+      await clickButton(list, 'SELECT ALL');
       await clickButton(list, 'OK');
       expect(wrapper.emitted('update:modelValue')).toEqual([[['apple', 'banana']]]);
     });

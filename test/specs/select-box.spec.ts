@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { mount } from '@vue/test-utils';
 import SelectBox from '@/select-box.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import { createTestOptions } from '#/helpers/options';
 
 type SelectBoxProps = InstanceType<typeof SelectBox>['$props'];
 
@@ -13,7 +13,7 @@ const mountSelectBox = (props: SelectBoxProps = {}, options: { attrs?: Record<st
     props,
     attrs: options.attrs,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -99,6 +99,7 @@ describe('SelectBox', () => {
       const wrapper = mountSelectBox({
         items: [{
           optGroup: 'Fruits',
+          disabled: true,
           children: [
             fruits[0]!,
             {
@@ -110,6 +111,7 @@ describe('SelectBox', () => {
         noBlank: true
       });
       expect(wrapper.find('optgroup').attributes('label')).toBe('Fruits');
+      expect(wrapper.find('optgroup').attributes('disabled')).toBeDefined();
       expect(wrapper.findAll('optgroup > option').map(option => option.text())).toEqual(['Apple']);
     });
 
@@ -193,6 +195,18 @@ describe('SelectBox', () => {
         modelValue: null,
         noBlank: true
       });
+      expect((wrapper.element as HTMLSelectElement).selectedIndex).toBe(1);
+    });
+
+    it('keeps the null selection when only an attribute changes', async () => {
+      const wrapper = mountSelectBox({
+        items: itemsWithNull,
+        modelValue: null,
+        noBlank: true
+      });
+      await wrapper.setProps({ disabled: true } as SelectBoxProps);
+      await nextTick();
+      expect((wrapper.element as HTMLSelectElement).disabled).toBe(true);
       expect((wrapper.element as HTMLSelectElement).selectedIndex).toBe(1);
     });
 

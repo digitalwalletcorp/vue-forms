@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputNumber"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="number"
     :value="props.modelValue"
     :min="props.min"
@@ -19,18 +19,21 @@
 
 <script setup lang="ts">
 import { onBeforeMount, ref } from 'vue';
-import { vTooltip } from 'floating-vue';
-import { useInputError } from '@/error-observer';
-import { VueFormsError } from '@/errors';
+import { useInputError } from '@/helpers/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
+import { VueFormsError } from '@/helpers/error-observer';
 import type { NumberModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
   modelValue?: number | null;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** 最小値。blur時にこの値を下回る入力はこの値に補正する */
   min?: number;
   /** 最大値。blur時にこの値を上回る入力はこの値に補正する */
@@ -40,12 +43,17 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: NumberModelType): void;
   (e: 'emit:blur', value: NumberModelType): void;
   (e: 'emit:enter', value: NumberModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<NumberModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, 'number')
+});
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
@@ -90,7 +98,25 @@ const onKeyDown = (e: KeyboardEvent) => {
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
+  handleBlur(e.target as HTMLInputElement);
+};
+
+/**
+ * valueAsNumberをバインド値に変換する。空欄や数値でない入力はNaNになるためnullにする
+ *
+ * @param {number} value valueAsNumber
+ * @returns {number | null}
+ */
+const toModelValue = (value: number): NumberModelType => {
+  return Number.isNaN(value) ? null : value;
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
   let emitValue = target.valueAsNumber;
   if (!Number.isNaN(emitValue)) {
     if (props.min != null) {
@@ -108,16 +134,6 @@ const onBlur = (e: Event) => {
   const retVal = toModelValue(emitValue);
   emit('update:modelValue', retVal);
   emit('emit:blur', retVal);
-};
-
-/**
- * valueAsNumberをバインド値に変換する。空欄や数値でない入力はNaNになるためnullにする
- *
- * @param {number} value valueAsNumber
- * @returns {number | null}
- */
-const toModelValue = (value: number): NumberModelType => {
-  return Number.isNaN(value) ? null : value;
 };
 
 onBeforeMount(() => {
@@ -143,9 +159,7 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    if (refInputNumber.value) {
-      onBlur({ target: refInputNumber.value } as unknown as FocusEvent);
-    }
+    handleBlur(refInputNumber.value!);
   },
   /**
    * 現在の設定値を返す
@@ -166,7 +180,7 @@ defineExpose({
 }
 
 :where(.dwui-input-number:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>

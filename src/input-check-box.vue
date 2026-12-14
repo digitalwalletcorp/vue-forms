@@ -3,20 +3,19 @@
 -->
 <template>
   <div
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     class="dwui-input-check-box"
     :class="{ 'dwui-error': hasError }"
+    v-bind="rootAttrs(attrs)"
   >
     <label>
       <input
-        :id="props.id"
         ref="refInputCheckBox"
         type="checkbox"
         :checked="props.modelValue === props.trueValue"
-        :name="props.name"
-        :disabled="props.disabled"
         :class="props.inputClass"
         :style="props.inputStyle"
+        v-bind="controlAttrs(attrs)"
         @change="onChange"
       >
       <!-- スロットに複数の要素が入っても1つにまとめ、ラベルとして扱えるようにする -->
@@ -31,12 +30,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
-import { vTooltip } from 'floating-vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
+import { controlAttrs, rootAttrs } from '@/internal/form-helper';
+import { useMemorizedModel } from '@/internal/memorized-value';
 
-interface Props {
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
+
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。trueValueと一致するときにチェック状態になる */
@@ -47,12 +51,8 @@ interface Props {
   falseValue?: string | number | boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
-  /** inputのid。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputの非活性。ルートがlabelのため、属性の引き継ぎではinputに届かない */
-  disabled?: boolean;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -67,24 +67,30 @@ const props = withDefaults(defineProps<Props>(), {
   falseValue: false
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: string | number | boolean): void;
   (e: 'emit:change', value: string | number | boolean): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<string | number | boolean>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => value === props.trueValue || value === props.falseValue
+});
 
-interface Slots {
+export interface Slots {
   default?(): unknown;
 }
 defineSlots<Slots>();
+
+const attrs = useAttrs();
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
 
 const refInputCheckBox = ref<HTMLInputElement>();
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emitChange(toModelValue(target.checked));
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -105,6 +111,15 @@ const emitChange = (value: string | number | boolean): void => {
  */
 const toModelValue = (checked: boolean): string | number | boolean => {
   return checked ? props.trueValue : props.falseValue;
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  emitChange(toModelValue(target.checked));
 };
 
 defineExpose({
@@ -132,7 +147,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    emitChange(toModelValue(refInputCheckBox.value!.checked));
+    handleChange(refInputCheckBox.value!);
   },
   /**
    * 現在の設定値を返す
@@ -157,11 +172,17 @@ defineExpose({
 
 /* チェックボックスとラベルの間隔。gapはflex専用のためmarginで空ける */
 :where(.dwui-input-check-box > label > span) {
-  margin-left: var(--dwui-gap-input-check-box, 2px);
+  margin-left: var(--dwui-gap-input-check-box, 0.17em);
+}
+
+/* チェックボックスはブラウザが描くため、枠や背景の代わりにoutlineでエラーを示す。border-radiusはネイティブ描画では無視されるため付けない。フォーカスリングもoutlineなので、フォーカス中はリングが優先される */
+:where(.dwui-input-check-box.dwui-error > label > input) {
+  outline: 1px solid var(--dwui-border-color-form-error, light-dark(orangered, #ff7b5c));
+  outline-offset: 1px;
 }
 
 :where(.dwui-input-check-box > label > input:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>

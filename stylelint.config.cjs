@@ -2,6 +2,9 @@ module.exports = {
   'extends': [
     'stylelint-config-recommended-vue'
   ],
+  'plugins': [
+    '@stylistic/stylelint-plugin'
+  ],
   'ignoreFiles': [
     'node_modules/**/*',
     'test/**/*'
@@ -141,7 +144,7 @@ module.exports = {
     // Stylistic issues
     // Color
     // color-hex-case: Specify lowercase or uppercase for hex colors (Autofixable).
-    'color-hex-case': 'lower',
+    '@stylistic/color-hex-case': 'lower',
     // color-hex-length: Specify short or long notation for hex colors (Autofixable).
     'color-hex-length': 'long',
     // Font family
@@ -164,7 +167,7 @@ module.exports = {
     // number-no-trailing-zeros: Disallow trailing zeros in numbers (Autofixable).
     // String
     // string-quotes: Specify single or double quotes around strings (Autofixable).
-    'string-quotes': 'single',
+    '@stylistic/string-quotes': 'single',
     // Length
     // length-zero-no-unit: Disallow units for zero lengths (Autofixable).
     // Unit
@@ -250,7 +253,7 @@ module.exports = {
     // comment-whitespace-inside: Require or disallow whitespace on the inside of comment markers (Autofixable).
     // General / Sheet
     // indentation: Specify indentation (Autofixable).
-    'indentation': 2
+    '@stylistic/indentation': 2
     // linebreaks: Specify unix or windows linebreaks (Autofixable).
     // max-empty-lines: Limit the number of adjacent empty lines (Autofixable).
     // max-line-length: Limit the length of a line.

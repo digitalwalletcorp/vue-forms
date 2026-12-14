@@ -16,7 +16,7 @@
       v-for="(option, idx) in selectOptions"
       :key="idx"
     >
-      <template v-if="isGroup(option)">
+      <template v-if="'optGroup' in option">
         <div
           class="dwui-multi-select-box-group"
           :style="{ 'padding-left': groupMixed ? '1em' : '0' }"
@@ -56,7 +56,7 @@
         :style="props.buttonStyle"
         @click="onClickOk"
       >
-        {{ labels.ok }}
+        {{ props.labels.ok }}
       </button>
       <button
         type="button"
@@ -64,7 +64,7 @@
         :style="props.buttonStyle"
         @click="onClickSelectAll"
       >
-        {{ labels.selectAll }}
+        {{ props.labels.selectAll }}
       </button>
       <button
         type="button"
@@ -73,7 +73,7 @@
         @click="onClickClear"
       >
         <SvgWastebasket />
-        {{ labels.clear }}
+        {{ props.labels.clear }}
       </button>
       <button
         type="button"
@@ -82,7 +82,7 @@
         @click="onClickClose"
       >
         <SvgNegativeSquaredCrossMark />
-        {{ labels.close }}
+        {{ props.labels.close }}
       </button>
     </div>
   </div>
@@ -92,21 +92,20 @@
 import { computed, onBeforeMount, ref } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgNegativeSquaredCrossMark, SvgWastebasket } from '@digitalwalletcorp/vue-svg-icons';
-import { resolveLabel } from '@/internal/form-helper';
+import { useLabelResolver } from '@/internal/form-helper';
 import MultiInputCheckBox from '@/multi-input-check-box.vue';
-import type { GroupValueLabelPair, MultiSelectBoxButtonLabels, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import type { GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
-type Item = ValueLabelPair<StringModelType | NumberModelType> | GroupValueLabelPair<StringModelType | NumberModelType>;
+type Item = ValueLabelPair<StringModelType | NumberModelType, LabelText> | GroupValueLabelPair<StringModelType | NumberModelType, LabelText>;
 
 interface Props {
   /** 開いた時点の選択値 */
   modelValue: (StringModelType | NumberModelType)[];
   /** 選択肢 */
   items: Item[];
-  /** 先頭に空白の選択肢を置かない */
-  noBlank?: boolean;
   /** ボタンの文言 */
-  buttonLabels?: MultiSelectBoxButtonLabels;
+  /** ボタンの文言 */
+  labels: Record<'ok' | 'selectAll' | 'clear' | 'close', string>;
   /** ボタンに付けるclass */
   buttonClass?: ClassValue;
   /** ボタンに付けるstyle */
@@ -120,20 +119,15 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-const selections = ref<(StringModelType | NumberModelType)[]>([]);
+const { resolveLabel } = useLabelResolver();
 
-const labels = computed(() => ({
-  ok: props.buttonLabels?.ok ?? 'OK',
-  selectAll: props.buttonLabels?.selectAll ?? 'Select all',
-  clear: props.buttonLabels?.clear ?? 'Clear',
-  close: props.buttonLabels?.close ?? 'Close'
-}));
+const selections = ref<(StringModelType | NumberModelType)[]>([]);
 
 const groupMixed = computed(() => {
   let withGroup = false;
   let withoutGroup = false;
   for (const option of selectOptions.value) {
-    if (isGroup(option)) {
+    if ('optGroup' in option) {
       withGroup = true;
     } else {
       withoutGroup = true;
@@ -146,16 +140,12 @@ const groupMixed = computed(() => {
 });
 
 const selectOptions = computed(() => {
-  const options = [] as (ValueLabelPair<string, string> | GroupValueLabelPair<string, string>)[];
-  if (!props.noBlank) {
-    options.push({ value: '', label: '' });
-  }
   return props.items.reduce((acc, item) => {
     if (item.visible !== false) {
-      if (isGroup(item)) {
+      if ('optGroup' in item) {
         acc.push({
           disabled: item.disabled,
-          optGroup: item.optGroup,
+          optGroup: resolveLabel(item.optGroup),
           children: item.children.reduce((acc2, child) => {
             if (child.visible !== false) {
               acc2.push({
@@ -176,7 +166,7 @@ const selectOptions = computed(() => {
       }
     }
     return acc;
-  }, options);
+  }, [] as (ValueLabelPair<string, string> | GroupValueLabelPair<string, string>)[]);
 });
 
 /**
@@ -210,12 +200,15 @@ const onClickOk = () => {
   emit('emit:close');
 };
 
+// 表示していない項目と無効な項目は全選択の対象にしない
 const onClickSelectAll = () => {
-  selections.value = props.items.reduce((acc, item) => {
-    if (isGroup(item)) {
-      acc.push(...item.children.map(child => String(child.value)));
-    } else if (!groupMixed.value) {
-      acc.push(String(item.value));
+  selections.value = selectOptions.value.reduce((acc, item) => {
+    if ('optGroup' in item) {
+      if (!item.disabled) {
+        acc.push(...item.children.filter(child => !child.disabled).map(child => child.value));
+      }
+    } else if (!groupMixed.value && !item.disabled) {
+      acc.push(item.value);
     }
     return acc;
   }, [] as string[]);
@@ -229,9 +222,6 @@ const onClickClose = () => {
   emit('emit:close');
 };
 
-// optGroupを持つGroupValueLabelPairか判定するタイプガード
-const isGroup = <V, L>(item: ValueLabelPair<V, L> | GroupValueLabelPair<V, L>): item is GroupValueLabelPair<V, L> => 'optGroup' in item;
-
 /**
  * 非グループ項目の「下」に並ぶグループ項目の値をすべて返す
  * 次の非グループ項目が現れるまでが、その非グループ項目の配下になる
@@ -243,7 +233,7 @@ const findChildValues = (option: ValueLabelPair<string, string>): string[] => {
   const childValues: string[] = [];
   let found = false;
   for (const item of props.items) {
-    if (!isGroup(item)) {
+    if (!('optGroup' in item)) {
       if (String(item.value) === option.value) {
         found = true;
         continue;
@@ -267,7 +257,7 @@ const findChildValues = (option: ValueLabelPair<string, string>): string[] => {
 const findParentValue = (option: ValueLabelPair<string, string>): string | null => {
   let parentValue: string | null = null;
   for (const item of props.items) {
-    if (!isGroup(item)) {
+    if (!('optGroup' in item)) {
       parentValue = String(item.value);
     } else if (item.children.some(child => String(child.value) === option.value)) {
       return parentValue;
@@ -287,7 +277,7 @@ onBeforeMount(() => {
   max-width: 80vw;
   max-height: 80vh;
   overflow: auto;
-  padding: 8px;
+  padding: 0.67em;
 }
 
 :where(.dwui-multi-select-box-group) {
@@ -300,8 +290,8 @@ onBeforeMount(() => {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: start;
-  column-gap: 4px;
-  margin-top: 16px;
+  column-gap: 0.33em;
+  margin-top: 1.33em;
 }
 
 :where(.dwui-multi-select-box-buttons > button) {

@@ -79,17 +79,17 @@ export function toYmd(value: string | null | undefined, plainFormat: string, tod
  * @returns {Ymd}
  */
 export function today(timezone?: string): Ymd {
-  // en-CAはyyyy-MM-ddの形で書式化される
-  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
     year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date()).split('-').map(Number);
+    month: 'numeric',
+    day: 'numeric'
+  }).formatToParts(new Date());
+  const valueOf = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((part) => part.type === type)?.value);
   return {
-    year: year!,
-    month: month!,
-    day: day!
+    year: valueOf('year'),
+    month: valueOf('month'),
+    day: valueOf('day')
   };
 }
 
@@ -101,6 +101,17 @@ export function today(timezone?: string): Ymd {
  */
 export function formatYmd(ymd: Ymd): string {
   return `${String(ymd.year).padStart(4, '0')}${String(ymd.month).padStart(2, '0')}${String(ymd.day).padStart(2, '0')}`;
+}
+
+/**
+ * 年月を書式に従った文字列にする。書式のyyyyを4桁の年に、MMを2桁の月に置き換える
+ *
+ * @param {Pick<Ymd, 'year' | 'month'>} ymd
+ * @param {string} format yyyy/MM のような書式
+ * @returns {string}
+ */
+export function formatYearMonth(ymd: Pick<Ymd, 'year' | 'month'>, format: string): string {
+  return format.replace('yyyy', String(ymd.year).padStart(4, '0')).replace('MM', String(ymd.month).padStart(2, '0'));
 }
 
 /**

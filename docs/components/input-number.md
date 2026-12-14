@@ -19,21 +19,22 @@ A number input. The value is always bound as a number, settled when the input lo
 
 > 💡 **Usage Notes**
 > * The root element is the `<input type="number">` itself. Attributes such as `class`, `style`, `id`, `name`, `placeholder`, `step`, `autocomplete`, `readonly`, and `disabled` are passed directly through to it.
-> * The value is bound as a number, and an empty input as `null`. `update:modelValue` is emitted only on blur, together with `emit:blur`, because converting each keystroke to a number would break partial input. Changes cannot be detected character by character.
+> * The value is bound as a number, and an empty input as `null`. `update:modelValue` is emitted only on blur, together with `emit:blur`.
 > * To bind the value as a string, use [`InputText`](./input-text.md) with `allow-type="number"` or `allow-type="decimal"`.
-> * `e` and `E` cannot be typed, because exponent notation is not supported.
+> * `e` and `E` cannot be typed.
 > * When the error observer has an error for `vid`, the `dwui-error` class is added and the messages are shown in a tooltip on the right. See [Validation](../../README.md#-validation) for how to provide the error observer.
 
 ##### 🔧 Props
 
-| Prop         | Type             | Description |
-| ------------ | ---------------- | ----------- |
-| `modelValue` | `number \| null` | The bound value. |
-| `min`        | `number`         | The minimum value. A smaller value is corrected to this value on blur. Also set to the `min` attribute. |
-| `max`        | `number`         | The maximum value. A larger value is corrected to this value on blur. Also set to the `max` attribute. |
-| `scale`      | `number`         | The maximum number of digits after the decimal point. Extra digits are cut off while typing. With `0`, the decimal point cannot be typed. A negative value throws `VueFormsError`. |
-| `vid`        | `string`         | The key of the validation rules. The errors of this key are shown on this input. |
-| `index`      | `number`         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop         | Type             | Default | Description |
+| ------------ | ---------------- | ------- | ----------- |
+| `modelValue` | `number \| null` |         | The bound value. |
+| `min`        | `number`         |         | The minimum value. A smaller value is corrected to this value on blur. Also set to the `min` attribute. |
+| `max`        | `number`         |         | The maximum value. A larger value is corrected to this value on blur. Also set to the `max` attribute. |
+| `scale`      | `number`         |         | The maximum number of digits after the decimal point. Extra digits are cut off while typing. With `0`, the decimal point cannot be typed. A negative value throws `VueFormsError`. |
+| `vid`        | `string`         |         | The key of the validation rules. The errors of this key are shown on this input. |
+| `index`      | `number`         |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`  | `string`         |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 
@@ -49,18 +50,16 @@ A number input. The value is always bound as a number, settled when the input lo
 | ----------------- | ------------------ | ----------- |
 | `getInstance`     | `HTMLInputElement` | Returns the input element. |
 | `setFocus`        | `void`             | Focuses the input. |
-| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus. |
+| `fireBlur`        | `void`             | Runs the blur handling as if the input lost focus, and emits the same events. |
 | `getCurrentValue` | `number \| null`   | Returns the number of the input, or `null` when it is empty. |
 
 ##### 🎨 Styling
 
-| CSS variable                      | Description |
-| --------------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the input has an error. Defaults to `#fed0e0` in light and `#5c2633` in dark. |
-| `--dwui-border-color-form-error`  | Border color while the input has an error. Defaults to `orangered` in light and `#ff7b5c` in dark. |
-| `--dwui-color-text-form-error`    | Text color while the input has an error. Defaults to `#000000` in light and `#ffe3ea` in dark. |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`     | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
+| `--dwui-color-text-form-error`     | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |

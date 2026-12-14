@@ -1,33 +1,31 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createI18n } from 'vue-i18n';
 import InputDate from '@/input-date.vue';
-import { errorObserverKey } from '@/error-observer';
-import { VueFormsError } from '@/errors';
-import { inputDateOptionsKey } from '@/input-date-options';
-import type { InputDateOptions } from '@/input-date-options';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import { VueFormsError } from '@/helpers/error-observer';
+import type { InputDateOptions } from '@/helpers/vue-forms-options';
+import type { ValidationError } from '@/helpers/validation';
+import type { VueFormsOptions } from '@/helpers/vue-forms-options';
+import { createTestOptions } from '#/helpers/options';
+import { installPopoverApi } from '#/helpers/popover';
 
 type InputDateProps = InstanceType<typeof InputDate>['$props'];
 
 const mounted: ReturnType<typeof mount>[] = [];
 
-const mountInputDate = (props: InputDateProps, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError, dateOptions?: InputDateOptions } = {}) => {
+const mountInputDate = (props: InputDateProps, options: { attrs?: Record<string, unknown>, errorObserver?: ValidationError, dateOptions?: InputDateOptions, appOptions?: VueFormsOptions } = {}) => {
   const provide: Record<symbol, unknown> = {};
   if (options.errorObserver) {
     provide[errorObserverKey as symbol] = options.errorObserver;
-  }
-  if (options.dateOptions) {
-    provide[inputDateOptionsKey as symbol] = options.dateOptions;
   }
   const wrapper = mount(InputDate, {
     props,
     attrs: options.attrs,
     attachTo: document.body,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions({ inputDate: options.dateOptions, ...options.appOptions })],
       provide
     }
   });
@@ -37,19 +35,10 @@ const mountInputDate = (props: InputDateProps, options: { attrs?: Record<string,
 
 const input = (wrapper: ReturnType<typeof mountInputDate>): HTMLInputElement => wrapper.find('input').element;
 
-/**
- * ドロップダウンの表示・非表示が描画に反映されるまで待つ
- * floating-vueはタイマーで表示を切り替えるため、Promiseの解決だけでは反映されない
- */
-const settle = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0));
-  await flushPromises();
-};
-
-/** ボタンを押して日付・時刻の選択を開き、その要素を返す */
+/** ボタンを押して日付・時刻の選択を開き、その要素を返す。選択は描画を待ってから開くため、描画の完了まで待つ */
 const openPicker = async (wrapper: ReturnType<typeof mountInputDate>): Promise<HTMLElement> => {
   await wrapper.find('.dwui-input-date-button').trigger('click');
-  await settle();
+  await flushPromises();
   return document.body.querySelector('.dwui-date-picker')!;
 };
 
@@ -59,6 +48,10 @@ const dayButton = (picker: HTMLElement, day: number, inRange = true): HTMLButton
 };
 
 describe('InputDate', () => {
+  beforeEach(() => {
+    installPopoverApi();
+  });
+
   afterEach(() => {
     mounted.splice(0).forEach(wrapper => wrapper.unmount());
     vi.useRealTimers();
@@ -73,16 +66,30 @@ describe('InputDate', () => {
       expect(input(wrapper).size).toBe(12);
     });
 
-    it('puts the input props and parts props on the input', () => {
+    it('puts class and style on the root, and the other attributes and the input props on the input', async () => {
+      const blurred: string[] = [];
       const wrapper = mountInputDate({
         formatType: 'date',
-        id: 'birthday',
-        name: 'birthday',
-        placeholder: 'Birthday',
         readonly: true,
         inputClass: 'wide'
-      }, { attrs: { class: 'ml4' } });
+      }, {
+        attrs: {
+          class: 'ml4',
+          style: 'margin: 1px;',
+          id: 'birthday',
+          name: 'birthday',
+          placeholder: 'Birthday',
+          'aria-label': 'Birthday',
+          onBlur: () => blurred.push('blur')
+        }
+      });
       expect(wrapper.classes()).toEqual(['dwui-input-date', 'ml4']);
+      expect(wrapper.attributes('style')).toBe('margin: 1px;');
+      expect(wrapper.attributes('id')).toBeUndefined();
+      expect(input(wrapper).getAttribute('aria-label')).toBe('Birthday');
+      await wrapper.find('input').trigger('blur');
+      expect(blurred).toEqual(['blur']);
+      expect(wrapper.emitted('emit:blur')).toHaveLength(1);
       expect(input(wrapper).id).toBe('birthday');
       expect(input(wrapper).name).toBe('birthday');
       expect(input(wrapper).placeholder).toBe('Birthday');
@@ -172,6 +179,29 @@ describe('InputDate', () => {
     });
   });
 
+  describe('labels', () => {
+    it('uses the labels prop for the message, the button, and the picker', async () => {
+      const wrapper = mountInputDate({
+        formatType: 'date',
+        modelValue: '20260231',
+        calendar: true,
+        labels: { invalidDate: '日付が不正です', openCalendar: () => 'カレンダー', nextMonth: '翌月' }
+      });
+      expect(wrapper.find('.dwui-input-date-button').attributes('aria-label')).toBe('カレンダー');
+      const picker = await openPicker(wrapper);
+      expect(picker.querySelector('[aria-label="翌月"]')).not.toBeNull();
+      expect(picker.querySelector('[aria-label="Previous month"]')).not.toBeNull();
+    });
+
+    it('uses the translation of the dwui keys, and English without it', () => {
+      const translate = (key: string): string => key === 'dwui.input-date.open-time-picker' ? '時刻' : key;
+      const translated = mountInputDate({ formatType: 'time', calendar: true }, { appOptions: { translate } });
+      expect(translated.find('.dwui-input-date-button').attributes('aria-label')).toBe('時刻');
+      const english = mountInputDate({ formatType: 'time', calendar: true }, { appOptions: { translate: undefined } });
+      expect(english.find('.dwui-input-date-button').attributes('aria-label')).toBe('Open time picker');
+    });
+  });
+
   describe('invalid value', () => {
     it('adds the error class and shows the default message for an invalid date', () => {
       const wrapper = mountInputDate({
@@ -227,9 +257,9 @@ describe('InputDate', () => {
   });
 
   describe('picker button', () => {
-    it('wraps the button in the dropdown with its own class, so that the button is not pushed up by the line box', () => {
+    it('places the button next to the input, with the picker panel after it', () => {
       const wrapper = mountInputDate({ formatType: 'date', calendar: true });
-      expect(wrapper.find('.dwui-input-date > .dwui-input-date-dropdown > .dwui-input-date-button').exists()).toBe(true);
+      expect(wrapper.find('.dwui-input-date > input + .dwui-input-date-button + .dwui-dropdown').exists()).toBe(true);
     });
 
     it.each(['date', 'datetime', 'dateHourMinute', 'timestamp', 'monthDay', 'time', 'hourMinute'] as const)('is shown for %s with calendar', (formatType) => {
@@ -242,6 +272,16 @@ describe('InputDate', () => {
 
     it('is not shown without calendar', () => {
       expect(mountInputDate({ formatType: 'date' }).find('.dwui-input-date-button').exists()).toBe(false);
+    });
+
+    it('tells whether the picker is open with aria-expanded', async () => {
+      const wrapper = mountInputDate({ formatType: 'date', calendar: true });
+      const button = wrapper.find('.dwui-input-date-button');
+      expect(button.attributes('aria-expanded')).toBe('false');
+      await openPicker(wrapper);
+      expect(button.attributes('aria-expanded')).toBe('true');
+      await button.trigger('click');
+      expect(button.attributes('aria-expanded')).toBe('false');
     });
 
     it('is a disabled button while disabled, and does not open while readonly', async () => {
@@ -265,7 +305,7 @@ describe('InputDate', () => {
       expect(picker.querySelector('.dwui-date-picker-selected')?.textContent?.trim()).toBe('10');
 
       dayButton(picker, 15).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['20260915']]);
       expect(wrapper.emitted('emit:selectDay')).toEqual([['20260915']]);
       // v-modelと同じく、親が値を更新したあとの表示を確かめる
@@ -284,7 +324,7 @@ describe('InputDate', () => {
       });
       const picker = await openPicker(wrapper);
       dayButton(picker, 20).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['20260920120000']]);
     });
 
@@ -296,7 +336,7 @@ describe('InputDate', () => {
       });
       const picker = await openPicker(wrapper);
       dayButton(picker, 3).click();
-      await settle();
+      await flushPromises();
       expect(wrapper.emitted('update:modelValue')).toEqual([['0903']]);
     });
 
@@ -313,8 +353,25 @@ describe('InputDate', () => {
       const title = () => picker.querySelector('.dwui-date-picker-title > span')!.textContent;
       const before = title();
       (picker.querySelector('[aria-label="Next month"]') as HTMLButtonElement).click();
-      await settle();
+      await flushPromises();
       expect(title()).not.toBe(before);
+    });
+
+    it('follows the time zone of the options given as a function of a reactive value', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-30T20:00:00Z'));
+      const session = reactive({ timezone: 'Asia/Tokyo' });
+      const wrapper = mountInputDate({
+        formatType: 'date',
+        calendar: true
+      }, { dateOptions: { timezone: () => session.timezone } });
+      const today = (picker: HTMLElement) => picker.querySelector('.dwui-date-picker-today')?.textContent?.trim();
+      // 東京では2026-10-01
+      expect(today(await openPicker(wrapper))).toBe('1');
+      await wrapper.find('.dwui-input-date-button').trigger('click');
+      session.timezone = 'Pacific/Honolulu';
+      // ホノルルでは2026-09-30
+      expect(today(await openPicker(wrapper))).toBe('30');
     });
 
     it('shows the holidays given by the options', async () => {
@@ -335,7 +392,7 @@ describe('InputDate', () => {
         modelValue: '20260910'
       }, { dateOptions: { fetchHolidays } });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       expect(fetchHolidays).toHaveBeenCalledWith(2026, 9);
       expect(dayButton(picker, 21).classList).toContain('dwui-date-picker-holiday');
       expect(dayButton(picker, 21).title).toBe('Respect for the Aged Day');
@@ -349,7 +406,7 @@ describe('InputDate', () => {
         modelValue: '20260910'
       }, { dateOptions: { fetchHolidays: async () => Promise.reject(new Error('failed')) } });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       expect(picker.querySelector('.dwui-date-picker-holiday')).toBeNull();
       expect(dayButton(picker, 21)).toBeDefined();
     });
@@ -374,7 +431,7 @@ describe('InputDate', () => {
         }
       });
       const picker = await openPicker(wrapper);
-      await settle();
+      await flushPromises();
       // ホノルルでは2026-09-30
       expect(picker.querySelector('.dwui-date-picker-today')?.textContent?.trim()).toBe('30');
       expect(propsFetch).toHaveBeenCalledWith(2026, 9);

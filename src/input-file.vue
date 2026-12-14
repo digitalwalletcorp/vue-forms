@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputFile"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="file"
     :accept="Array.isArray(props.accept) ? props.accept.join(',') : props.accept"
     class="dwui-input-file"
@@ -15,10 +15,10 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { vTooltip } from 'floating-vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値。nullにすると選択を解除する */
@@ -30,7 +30,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: FileList | null): void;
   (e: 'emit:change', value: FileList | null): void;
 }
@@ -41,10 +41,7 @@ const { hasError, message: errorMessage } = useInputError(() => props.vid, () =>
 const refInputFile = ref<HTMLInputElement>();
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const files = toModelValue(target.files);
-  emit('update:modelValue', files);
-  emit('emit:change', files);
+  handleChange(e.target as HTMLInputElement);
 };
 
 /**
@@ -64,6 +61,17 @@ const clearInput = () => {
   if (refInputFile.value) {
     refInputFile.value.value = '';
   }
+};
+
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleChange = (target: HTMLInputElement): void => {
+  const files = toModelValue(target.files);
+  emit('update:modelValue', files);
+  emit('emit:change', files);
 };
 
 watch(() => props.modelValue, (newValue: FileList | null | undefined, oldValue: FileList | null | undefined): void => {
@@ -90,9 +98,7 @@ defineExpose({
    * INPUTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (refInputFile.value) {
-      onChange({ target: refInputFile.value } as unknown as Event);
-    }
+    handleChange(refInputFile.value!);
   },
   /**
    * ファイルの選択表示を解除する。バインド値は変更しない
@@ -117,7 +123,7 @@ defineExpose({
 }
 
 :where(.dwui-input-file:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>

@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       'eslint.config.mjs',
+      '.github',
       '**/stylelint.config.cjs',
       '**/lib',
       '**/dest',
@@ -212,7 +213,7 @@ export default [
       // block-spacing disallow or enforce spaces inside of blocks after opening block and before closing block
       '@stylistic/block-spacing': ['error', 'always'],
       // brace-style enforce consistent brace style for blocks
-      '@stylistic/brace-style': 'off',
+      '@stylistic/brace-style': ['error', '1tbs', { 'allowSingleLine': false }],
       // camelcase enforce camelcase naming convention
       camelcase: 'off',
       // capitalized-comments enforce or disallow capitalization of the first letter of a comment
@@ -396,6 +397,15 @@ export default [
       // @typescript-eslint/array-type	Requires using either T[] or Array<T> for arrays
       // @typescript-eslint/await-thenable	Disallows awaiting a value that is not a Thenable
       // @typescript-eslint/ban-ts-ignore	Bans “// @ts-ignore” comments from being used
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': 'allow-with-description', // 説明付きならOK。Volarだけでエラーになるような場合は ts-ignore を使わないとtscでエラーになる
+          'ts-ignore': 'allow-with-description', // 説明付きならOK
+          'ts-nocheck': true,
+          'ts-check': false
+        }
+      ],
       // @typescript-eslint/ban-types	Bans specific types from being used
       // @typescript-eslint/brace-style	Enforce consistent brace style for blocks
       // @typescript-eslint/camelcase	Enforce camelCase naming convention
@@ -491,6 +501,8 @@ export default [
       // vue
       // 'vue/multiline-html-element-content-newline': 'off', // inline要素の改行を強制すると予期しないところに空白文字が入ってしまう
       'vue/multi-word-component-names': 'off',
+      'vue/html-button-has-type': 'error', // type を省略した <button> は form 内で submit になるため、必ず明示する
+      'vue/no-extra-parens': ['error', 'all', { 'nestedBinaryExpressions': false }], // <template> 内の式は @stylistic/no-extra-parens の対象外のため
       'vue/no-v-for-template-key': 'off',
       'vue/max-attributes-per-line': 'off',
       'vue/no-reserved-props': 'off',

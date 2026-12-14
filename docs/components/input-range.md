@@ -1,0 +1,68 @@
+#### InputRange
+
+A slider that binds a number. It can show tick marks and the current value, and shows validation errors from the error observer.
+
+```vue
+<template>
+  <InputRange
+    v-model="form.volume"
+    vid="volume"
+    :min="0"
+    :max="100"
+    :step="10"
+    :tickmarks="[
+      { value: 0, label: '0%' },
+      { value: 50, label: '50%' },
+      { value: 100, label: '100%' }
+    ]"
+  />
+</template>
+```
+
+[Try it in the demo](https://digitalwalletcorp.github.io/vue-forms/demo/#input-range)
+
+> 💡 **Usage Notes**
+> * The root element is a `<div>` containing the `<input type="range">`, a `<datalist>` for the tick marks, and an `<output>` with the current value.
+> * `class` and `style` are applied to the root `<div>`. Other attributes and listeners, such as `id`, `name`, `min`, `max`, `step`, `disabled`, `aria-label`, and `@focus`, are applied to the slider inside. Use `inputClass` / `inputStyle` for the slider.
+> * The slider has no `readonly` state.
+> * When the error observer has an error for `vid`, the `dwui-error` class is added to the root and the messages are shown in a tooltip on the right. The error is shown with an outline around the slider. The current value is not colored by default. To color it in your application, use `.dwui-input-range.dwui-error > output`. See [Validation](../../README.md#-validation) for how to provide the error observer.
+
+##### 🔧 Props
+
+| Prop           | Type                       | Default | Description |
+| -------------- | -------------------------- | ------- | ----------- |
+| `modelValue`   | `number \| null`           |         | The bound value. |
+| `tickmarks`    | `ValueLabelPair<number, LabelText>[]` |         | The tick marks. A mark is drawn at each `value`, with `label` as its text. Give an empty string to draw a mark without text. A label that is a translation key of your application is translated. |
+| `visibleValue` | `boolean`                  | `true`  | Shows the current value on the right of the slider. |
+| `inputClass`   | `ClassValue`               |         | Class for the slider. |
+| `inputStyle`   | `StyleValue`               |         | Style for the slider. |
+| `vid`          | `string`                   |         | The key of the validation rules. The errors of this key are shown on this slider. |
+| `index`        | `number`                   |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+
+##### 📣 Events
+
+| Event               | Payload          | Description |
+| ------------------- | ---------------- | ----------- |
+| `update:modelValue` | `number \| null` | Emitted while the slider is dragged, with the number of the slider. |
+| `emit:change`       | `number \| null` | Emitted when the slider is released, with the number of the slider. |
+
+##### 🛠️ Exposed Methods
+
+| Method            | Returns            | Description |
+| ----------------- | ------------------ | ----------- |
+| `getInstance`     | `HTMLInputElement` | Returns the slider element. |
+| `setFocus`        | `void`             | Focuses the slider. |
+| `fireChange`      | `void`             | Runs the change handling with the current state of the slider, as if the user changed it, and emits the same events. |
+| `getCurrentValue` | `number \| null`   | Returns the number of the slider. |
+
+##### 🎨 Styling
+
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-gap-input-range`           | `0.33em`                                | Space between the slider and the current value. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Color of the outline around the slider while it has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |
+
+> 💡 The current value is an `<output>` element with the `dwui-input-range-value` class. Style it in your application.

@@ -1,5 +1,20 @@
 import { describe, it, expect } from 'vitest';
+import { defineComponent, h } from 'vue';
+import { mount } from '@vue/test-utils';
 import * as FormHelper from '@/internal/form-helper';
+import { vueFormsOptionsKey } from '@/helpers/vue-forms-options';
+import type { VueFormsOptions, VueFormsTranslate } from '@/helpers/vue-forms-options';
+
+const translate: VueFormsTranslate = (key, params = []) => {
+  const messages: Record<string, string> = {
+    'message.required': '{0} is required',
+    'item.name': 'Name',
+    'dwui.multi-select-box.ok': '決定',
+    'dwui.input-date.hour': 'H'
+  };
+  const message = messages[key];
+  return message == null ? key : message.replace('{0}', String(params[0] ?? ''));
+};
 
 describe('form-helper', () => {
   describe('checkAllowType', () => {
@@ -182,13 +197,78 @@ describe('form-helper', () => {
     });
   });
 
-  describe('resolveLabel', () => {
-    it('returns a string as it is', () => {
-      expect(FormHelper.resolveLabel('Apple')).toBe('Apple');
+  describe('useLabelResolver', () => {
+    const resolverWith = (options: VueFormsOptions | undefined): FormHelper.LabelResolver => {
+      let resolver: FormHelper.LabelResolver | undefined;
+      mount(defineComponent({
+        setup() {
+          resolver = FormHelper.useLabelResolver();
+          return () => h('span');
+        }
+      }), {
+        global: { provide: options ? { [vueFormsOptionsKey as symbol]: options } : {} }
+      });
+      return resolver!;
+    };
+
+    describe('resolveLabel', () => {
+      it('translates a string that is a translation key, and returns other strings as they are', () => {
+        const { resolveLabel } = resolverWith({ translate });
+        expect(resolveLabel('item.name')).toBe('Name');
+        expect(resolveLabel('Apple')).toBe('Apple');
+        expect(resolveLabel('')).toBe('');
+        expect(resolveLabel(undefined)).toBe('');
+      });
+
+      it('translates a code with its bind, and translates a bind value that is a translation key', () => {
+        const { resolveLabel } = resolverWith({ translate });
+        expect(resolveLabel({ code: 'message.required', bind: ['item.name'] })).toBe('Name is required');
+        expect(resolveLabel({ code: 'message.required', bind: [3] })).toBe('3 is required');
+        expect(resolveLabel({ code: 'Not a key', bind: ['item.name'] })).toBe('Not a key');
+      });
+
+      it('calls a function and returns its result as it is', () => {
+        const { resolveLabel } = resolverWith({ translate });
+        expect(resolveLabel(() => 'item.name')).toBe('item.name');
+      });
+
+      it('returns the text as it is without a translation', () => {
+        const { resolveLabel } = resolverWith(undefined);
+        expect(resolveLabel('item.name')).toBe('item.name');
+        expect(resolveLabel({ code: 'message.required', bind: ['item.name'] })).toBe('message.required');
+      });
     });
 
-    it('calls a function and returns its result', () => {
-      expect(FormHelper.resolveLabel(() => 'Fresh apple')).toBe('Fresh apple');
+    describe('resolveLibraryText', () => {
+      it('prefers the override, then the translation, then the English default', () => {
+        const { resolveLibraryText } = resolverWith({ translate });
+        expect(resolveLibraryText('OK!', 'dwui.multi-select-box.ok')).toBe('OK!');
+        expect(resolveLibraryText('item.name', 'dwui.multi-select-box.ok')).toBe('Name');
+        expect(resolveLibraryText(() => 'Apply', 'dwui.multi-select-box.ok')).toBe('Apply');
+        expect(resolveLibraryText(undefined, 'dwui.multi-select-box.ok')).toBe('決定');
+        expect(resolveLibraryText(undefined, 'dwui.multi-select-box.close')).toBe('CLOSE');
+        expect(resolverWith(undefined).resolveLibraryText(undefined, 'dwui.multi-select-box.close')).toBe('CLOSE');
+      });
+    });
+
+    describe('resolveLocaleText', () => {
+      it('prefers the override, then the translation, and returns undefined without them', () => {
+        const { resolveLocaleText } = resolverWith({ translate });
+        expect(resolveLocaleText('h', 'dwui.input-date.hour')).toBe('h');
+        expect(resolveLocaleText(undefined, 'dwui.input-date.hour')).toBe('H');
+        expect(resolveLocaleText(undefined, 'dwui.input-date.minute')).toBeUndefined();
+      });
+    });
+
+    describe('resolveLocale', () => {
+      it('uses the locale of the options', () => {
+        expect(resolverWith({ locale: 'fr' }).resolveLocale()).toBe('fr');
+        expect(resolverWith({ locale: () => 'de' }).resolveLocale()).toBe('de');
+      });
+
+      it('uses the language of the browser without the options', () => {
+        expect(resolverWith(undefined).resolveLocale()).toBe(navigator.language);
+      });
     });
   });
 });

@@ -25,15 +25,16 @@ A multi-line text input. It filters what the user types, highlights the input wh
 
 ##### 🔧 Props
 
-| Prop             | Type                       | Description |
-| ---------------- | -------------------------- | ----------- |
-| `modelValue`     | `string \| null`           | The bound value. |
-| `maxlength`      | `number`                   | The maximum length. Also set to the `maxlength` attribute. The textarea is highlighted when the length reaches it. |
-| `alertMaxlength` | `number`                   | The textarea is highlighted when the length exceeds it. Use it to warn before the maximum length. |
-| `allowType`      | `AllowType`                | Removes characters that do not match the type while typing. See [Allow Types](./input-text.md#allow-types). |
-| `allowRegexp`    | `string \| RegExp \| null` | Removes characters that make the value not match the regular expression while typing. |
-| `vid`            | `string`                   | The key of the validation rules. The errors of this key are shown on this textarea. |
-| `index`          | `number`                   | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| Prop             | Type                       | Default | Description |
+| ---------------- | -------------------------- | ------- | ----------- |
+| `modelValue`     | `string \| null`           |         | The bound value. |
+| `maxlength`      | `number`                   |         | The maximum length. Also set to the `maxlength` attribute. The textarea is highlighted when the length reaches it. |
+| `alertMaxlength` | `number`                   |         | The textarea is highlighted when the length exceeds it. Use it to warn before the maximum length. |
+| `allowType`      | `AllowType`                |         | Removes characters that do not match the type while typing. See [Allow Types](./input-text.md#allow-types). |
+| `allowRegexp`    | `string \| RegExp \| null` |         | Removes characters that make the value not match the regular expression while typing. |
+| `vid`            | `string`                   |         | The key of the validation rules. The errors of this key are shown on this textarea. |
+| `index`          | `number`                   |         | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`      | `string`                   |         | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
 
 ##### 📣 Events
 
@@ -48,21 +49,20 @@ A multi-line text input. It filters what the user types, highlights the input wh
 | ----------------- | --------------------- | ----------- |
 | `getInstance`     | `HTMLTextAreaElement` | Returns the textarea element. |
 | `setFocus`        | `void`                | Focuses the textarea. |
-| `fireBlur`        | `void`                | Emits `emit:blur` with the text of the textarea. |
+| `fireBlur`        | `void`                | Runs the blur handling as if the textarea lost focus, and emits the same events. |
 | `getCurrentValue` | `string`              | Returns the text of the textarea. |
 
 ##### 🎨 Styling
 
-| CSS variable                                 | Description |
-| -------------------------------------------- | ----------- |
-| `--dwui-background-form-error`               | Background while the textarea has an error. Defaults to `#fed0e0` in light and `#5c2633` in dark. |
-| `--dwui-border-color-form-error`             | Border color while the textarea has an error. Defaults to `orangered` in light and `#ff7b5c` in dark. |
-| `--dwui-color-text-form-error`               | Text color while the textarea has an error. Defaults to `#000000` in light and `#ffe3ea` in dark. |
-| `--dwui-background-text-area-maximum-length` | Background while the textarea is at the maximum length. Defaults to `#f2f3ca` in light and `#4d4a1f` in dark. |
-| `--dwui-color-text-text-area-maximum-length` | Text color while the textarea is at the maximum length. Defaults to `crimson` in light and `#ff9a9a` in dark. |
-| `--dwui-width-focus-ring`                    | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring`            | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`                   | Offset of the focus ring. Defaults to `2px`. |
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`               | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the textarea has an error. |
+| `--dwui-border-color-form-error`             | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the textarea has an error. |
+| `--dwui-color-text-form-error`               | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the textarea has an error. |
+| `--dwui-background-text-area-maximum-length` | `#f2f3ca` (light)<br>`#4d4a1f` (dark)   | Background while the textarea is at the maximum length. |
+| `--dwui-color-text-text-area-maximum-length` | `crimson` (light)<br>`#ff9a9a` (dark)   | Text color while the textarea is at the maximum length. |
+| `--dwui-outline-width-focus-ring`            | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`            | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring`           | `2px`                                   | Offset of the focus ring. |
 
-> 💡 Set each background and its text color as a pair, so that the text stays readable in every theme.
-> When the textarea has an error and is at the maximum length at the same time, the maximum-length style is shown.
+> 💡 When the textarea has an error and is at the maximum length at the same time, the maximum-length style is shown.

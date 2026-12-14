@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import SwitchButton from '@/switch-button.vue';
-import { errorObserverKey } from '@/error-observer';
-import type { ValidationError } from '@/validation';
-import { createTestI18n } from '#/helpers/i18n';
+import { errorObserverKey } from '@/helpers/error-observer';
+import type { ValidationError } from '@/helpers/validation';
+import { createTestOptions } from '#/helpers/options';
 
 type SwitchButtonProps = InstanceType<typeof SwitchButton>['$props'];
 
@@ -14,7 +14,7 @@ const mountSwitchButton = (props: SwitchButtonProps = {}, options: { attrs?: Rec
     attrs: options.attrs,
     slots: options.slots,
     global: {
-      plugins: [createTestI18n()],
+      plugins: [createTestOptions()],
       provide: options.errorObserver ? { [errorObserverKey as symbol]: options.errorObserver } : {}
     }
   });
@@ -33,9 +33,24 @@ describe('SwitchButton', () => {
       expect(wrapper.find(':scope > label').exists()).toBe(true);
       expect(wrapper.classes()).toEqual(['dwui-switch-button']);
       expect(wrapper.find('label > input').attributes('type')).toBe('checkbox');
+      expect(wrapper.find('label > input').attributes('role')).toBe('switch');
       expect(wrapper.find('.dwui-switch-button-label-on').text()).toBe('ON');
       expect(wrapper.find('.dwui-switch-button-label-off').text()).toBe('OFF');
       expect(wrapper.find('label > .dwui-switch-button-handle').exists()).toBe(true);
+    });
+
+    it('calls the functions of the labels on every render', async () => {
+      const locale = ref('en');
+      const wrapper = mountSwitchButton({
+        labelOn: () => locale.value === 'en' ? 'ON' : 'オン',
+        labelOff: () => locale.value === 'en' ? 'OFF' : 'オフ'
+      });
+      expect(wrapper.find('.dwui-switch-button-label-on').text()).toBe('ON');
+      expect(wrapper.find('.dwui-switch-button-label-off').text()).toBe('OFF');
+      locale.value = 'ja';
+      await nextTick();
+      expect(wrapper.find('.dwui-switch-button-label-on').text()).toBe('オン');
+      expect(wrapper.find('.dwui-switch-button-label-off').text()).toBe('オフ');
     });
 
     it('replaces the labels with the slots', () => {
@@ -61,13 +76,17 @@ describe('SwitchButton', () => {
       expect(wrapper.attributes('style')).toBe('margin: 1px;');
     });
 
-    it('puts id, name and disabled on the checkbox', () => {
-      const wrapper = mountSwitchButton({
-        id: 'dark-mode',
-        name: 'dark-mode',
-        disabled: true
+    it('puts attributes other than class and style on the checkbox', () => {
+      const wrapper = mountSwitchButton({}, {
+        attrs: {
+          id: 'dark-mode',
+          name: 'dark-mode',
+          disabled: true,
+          'aria-label': 'Dark mode'
+        }
       });
       expect(wrapper.attributes('id')).toBeUndefined();
+      expect(wrapper.find('input').attributes('aria-label')).toBe('Dark mode');
       expect(wrapper.find('input').attributes('id')).toBe('dark-mode');
       expect(wrapper.find('input').attributes('name')).toBe('dark-mode');
       expect(wrapper.find('input').attributes('disabled')).toBeDefined();
@@ -84,26 +103,12 @@ describe('SwitchButton', () => {
   });
 
   describe('background', () => {
-    it('does not set the background variables when bgOn and bgOff are not given', () => {
-      const wrapper = mountSwitchButton();
-      expect(wrapper.attributes('style')).toBeUndefined();
-    });
-
-    it('sets bgOn and bgOff to the background variables', () => {
-      const wrapper = mountSwitchButton({
-        bgOn: 'darkslategray',
-        bgOff: 'azure'
-      });
+    it('takes the background variables from the style of the caller on the root', () => {
+      const wrapper = mountSwitchButton({}, { attrs: { style: '--dwui-background-switch-button: azure; --dwui-background-switch-button-checked: darkslategray;' } });
       const style = (wrapper.element as HTMLElement).style;
       expect(style.getPropertyValue('--dwui-background-switch-button')).toBe('azure');
       expect(style.getPropertyValue('--dwui-background-switch-button-checked')).toBe('darkslategray');
-    });
-
-    it('keeps the style given by the caller together with the background variables', () => {
-      const wrapper = mountSwitchButton({ bgOn: 'darkslategray' }, { attrs: { style: 'margin: 1px;' } });
-      const style = (wrapper.element as HTMLElement).style;
-      expect(style.getPropertyValue('--dwui-background-switch-button-checked')).toBe('darkslategray');
-      expect(style.margin).toBe('1px');
+      expect(wrapper.find('input').attributes('style')).toBeUndefined();
     });
   });
 
@@ -133,7 +138,7 @@ describe('SwitchButton', () => {
           });
         }
       });
-      const wrapper = mount(Parent, { global: { plugins: [createTestI18n()] } });
+      const wrapper = mount(Parent, { global: { plugins: [createTestOptions()] } });
       const input = wrapper.find('input');
       await input.setValue(true);
       expect(input.element.checked).toBe(true);

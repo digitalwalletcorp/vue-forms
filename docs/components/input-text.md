@@ -22,14 +22,15 @@ A single-line text input. It filters what the user types, converts the value to 
 
 ##### 🔧 Props
 
-| Prop          | Type                                   | Description |
-| ------------- | -------------------------------------- | ----------- |
-| `modelValue`  | `string \| number \| null`             | The bound value. |
-| `modelType`   | `'string' \| 'number' \| 'comma-digit'` | The type of the bound value. Defaults to `'string'`. See [Model Types](#model-types). |
-| `vid`         | `string`                               | The key of the validation rules. The errors of this key are shown on this input. |
-| `index`       | `number`                               | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
-| `allowType`   | `AllowType`                            | Removes characters that do not match the type while typing. See [Allow Types](#allow-types). |
-| `allowRegexp` | `string \| RegExp \| null`             | Removes characters that make the value not match the regular expression while typing. |
+| Prop          | Type                                    | Default    | Description |
+| ------------- | --------------------------------------- | ---------- | ----------- |
+| `modelValue`  | `string \| number \| null`              |            | The bound value. |
+| `modelType`   | `'string' \| 'number' \| 'comma-digit'` | `'string'` | The type of the bound value. See [Model Types](#model-types). |
+| `vid`         | `string`                                |            | The key of the validation rules. The errors of this key are shown on this input. |
+| `index`       | `number`                                |            | The index for rules defined as arrays. Errors are looked up by `` `${vid}[${index}]` `` as well as `vid`. |
+| `memoryKey`   | `string`                                |            | Saves the value to `localStorage`, and restores it the next time the input is shown. See [Memorizing Values](../../README.md#-memorizing-values). |
+| `allowType`   | `AllowType`                             |            | Removes characters that do not match the type while typing. See [Allow Types](#allow-types). |
+| `allowRegexp` | `string \| RegExp \| null`              |            | Removes characters that make the value not match the regular expression while typing. |
 
 ##### 📣 Events
 
@@ -45,7 +46,7 @@ A single-line text input. It filters what the user types, converts the value to 
 | ----------------- | -------------------------- | ----------- |
 | `getInstance`     | `HTMLInputElement`         | Returns the input element. |
 | `setFocus`        | `void`                     | Focuses the input. |
-| `fireBlur`        | `void`                     | Runs the blur handling as if the input lost focus. |
+| `fireBlur`        | `void`                     | Runs the blur handling as if the input lost focus, and emits the same events. |
 | `getCurrentValue` | `string \| number \| null` | Returns the current value of the input, converted by `modelType`. |
 
 ##### Model Types
@@ -68,13 +69,11 @@ A single-line text input. It filters what the user types, converts the value to 
 
 ##### 🎨 Styling
 
-| CSS variable                      | Description |
-| --------------------------------- | ----------- |
-| `--dwui-background-form-error`    | Background while the input has an error. Defaults to `#fed0e0` in light and `#5c2633` in dark. |
-| `--dwui-border-color-form-error`  | Border color while the input has an error. Defaults to `orangered` in light and `#ff7b5c` in dark. |
-| `--dwui-color-text-form-error`    | Text color while the input has an error. Defaults to `#000000` in light and `#ffe3ea` in dark. |
-| `--dwui-width-focus-ring`         | Width of the focus ring. Defaults to `2px`. |
-| `--dwui-outline-color-focus-ring` | Color of the focus ring. Defaults to `Highlight`. |
-| `--dwui-offset-focus-ring`        | Offset of the focus ring. Defaults to `2px`. |
-
-> 💡 Set the background and the text color as a pair, so that the text stays readable on the error background in every theme.
+| CSS variable        | Default     | Description |
+| ------------------- | ----------- | ----------- |
+| `--dwui-background-form-error`     | `#fed0e0` (light)<br>`#5c2633` (dark)   | Background while the input has an error. |
+| `--dwui-border-color-form-error`   | `orangered` (light)<br>`#ff7b5c` (dark) | Border color while the input has an error. |
+| `--dwui-color-text-form-error`     | `#000000` (light)<br>`#ffe3ea` (dark)   | Text color while the input has an error. |
+| `--dwui-outline-width-focus-ring`  | `2px`                                   | Width of the focus ring. |
+| `--dwui-outline-color-focus-ring`  | `Highlight`                             | Color of the focus ring. |
+| `--dwui-outline-offset-focus-ring` | `2px`                                   | Offset of the focus ring. |

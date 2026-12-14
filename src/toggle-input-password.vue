@@ -3,7 +3,10 @@
 パスワードを隠す入力(InputPassword)と見える入力(InputText)を切り替える。パスワードの生成ボタンを持つ
 -->
 <template>
-  <div class="dwui-toggle-input-password">
+  <div
+    class="dwui-toggle-input-password"
+    v-bind="rootAttrs(attrs)"
+  >
     <InputPassword
       v-if="!showPassword"
       ref="refInputPassword"
@@ -12,15 +15,12 @@
       :index="props.index"
       :allow-type="props.allowType"
       :allow-regexp="props.allowRegexp"
-      :id="props.id"
-      :name="props.name"
-      :placeholder="props.placeholder"
-      :maxlength="props.maxlength"
       :readonly="props.readonly"
       :disabled="props.disabled"
-      autocomplete="new-password"
+      :autocomplete="props.autocomplete"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @update:model-value="onUpdateModelValue"
       @emit:blur="emit('emit:blur', $event)"
       @emit:enter="emit('emit:enter', $event)"
@@ -33,15 +33,12 @@
       :index="props.index"
       :allow-type="props.allowType"
       :allow-regexp="props.allowRegexp"
-      :id="props.id"
-      :name="props.name"
-      :placeholder="props.placeholder"
-      :maxlength="props.maxlength"
       :readonly="props.readonly"
       :disabled="props.disabled"
       autocomplete="off"
       :class="props.inputClass"
       :style="props.inputStyle"
+      v-bind="controlAttrs(attrs)"
       @update:model-value="onUpdateModelValue"
       @emit:blur="emit('emit:blur', String($event ?? ''))"
       @emit:enter="emit('emit:enter', String($event ?? ''))"
@@ -49,7 +46,7 @@
     <button
       type="button"
       class="dwui-toggle-input-password-toggle"
-      :aria-label="showPassword ? 'Hide password' : 'Show password'"
+      :aria-label="showPassword ? text('hide', 'dwui.toggle-input-password.hide') : text('show', 'dwui.toggle-input-password.show')"
       @click="onClickToggle"
     >
       <SvgEye :slashed="showPassword" />
@@ -63,20 +60,25 @@
       :disabled="props.disabled || props.readonly"
       @click="onClickCreatePassword"
     >
-      <slot name="create">CREATE</slot>
+      <slot name="create">{{ text('create', 'dwui.toggle-input-password.create') }}</slot>
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useAttrs } from 'vue';
 import type { ClassValue, StyleValue } from 'vue';
 import { SvgEye } from '@digitalwalletcorp/vue-svg-icons';
 import InputPassword from '@/input-password.vue';
 import InputText from '@/input-text.vue';
-import type { AllowType, StringModelType } from '@/types/form';
+import type { VueFormsMessageKey } from '@/helpers/vue-forms-options';
+import { controlAttrs, rootAttrs, useLabelResolver } from '@/internal/form-helper';
+import type { AllowType, StringModelType, ToggleInputPasswordLabels } from '@/types/form';
 
-interface Props {
+// ルートは入れ物のため、class・style以外の属性は内側の入力要素に渡す
+defineOptions({ inheritAttrs: false });
+
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -91,18 +93,14 @@ interface Props {
   visibleCreateButton?: boolean;
   /** パスワードを生成する関数。未指定なら、数字・英小文字・英大文字・記号をそれぞれ1文字以上含む12文字を生成する */
   createPassword?: () => string;
-  /** inputのid。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  id?: string;
-  /** inputのname。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  name?: string;
-  /** inputのplaceholder。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  placeholder?: string;
-  /** inputのmaxlength。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
-  maxlength?: number;
-  /** inputの読取専用。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
+  /** 文言。未指定の項目はアプリの翻訳、それも無ければ英語の既定 */
+  labels?: ToggleInputPasswordLabels;
+  /** inputの読取専用。trueのときはパスワードの生成ボタンを非活性にする */
   readonly?: boolean;
-  /** inputの非活性。ルートが入れ物のため、属性の引き継ぎではinputに届かない */
+  /** inputの非活性。trueのときはパスワードの生成ボタンも非活性にする */
   disabled?: boolean;
+  /** パスワードを隠している間の input の autocomplete。未指定なら属性を付けない。表示している間は off */
+  autocomplete?: string;
   /** inputに付けるclass */
   inputClass?: ClassValue;
   /** inputに付けるstyle */
@@ -112,11 +110,9 @@ interface Props {
   /** パスワードの生成ボタンに付けるstyle */
   buttonStyle?: StyleValue;
 }
-const props = withDefaults(defineProps<Props>(), {
-  visibleCreateButton: true
-});
+const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType): void;
   (e: 'emit:blur', value: StringModelType): void;
   (e: 'emit:enter', value: StringModelType): void;
@@ -124,10 +120,14 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-interface Slots {
+export interface Slots {
   create?(): unknown;
 }
 defineSlots<Slots>();
+
+const attrs = useAttrs();
+
+const { resolveLibraryText } = useLabelResolver();
 
 const refInputPassword = ref<InstanceType<typeof InputPassword>>();
 const refInputText = ref<InstanceType<typeof InputText>>();
@@ -198,6 +198,15 @@ const currentInput = (): HTMLInputElement | undefined => {
   return (refInputPassword.value ?? refInputText.value)?.getInstance();
 };
 
+/**
+ * 文言を返す。labels propの指定、アプリの翻訳、英語の既定の順に採る
+ *
+ * @param {keyof ToggleInputPasswordLabels} name labelsの項目
+ * @param {VueFormsMessageKey} key 翻訳キー
+ * @returns {string}
+ */
+const text = (name: keyof ToggleInputPasswordLabels, key: VueFormsMessageKey): string => resolveLibraryText(props.labels?.[name], key);
+
 defineExpose({
   /**
    * 表示中のINPUTエレメントを返す
@@ -232,7 +241,7 @@ defineExpose({
 :where(.dwui-toggle-input-password) {
   display: inline-flex;
   align-items: center;
-  gap: var(--dwui-gap-toggle-input-password, 2px);
+  gap: var(--dwui-gap-toggle-input-password, 0.17em);
 }
 
 /* 表示の切り替えはアイコンだけを見せる。ボタンの枠や背景は付けない */
@@ -246,7 +255,7 @@ defineExpose({
 }
 
 :where(.dwui-toggle-input-password-toggle:focus-visible, .dwui-toggle-input-password-create:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>

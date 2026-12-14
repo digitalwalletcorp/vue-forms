@@ -4,7 +4,7 @@
 <template>
   <select
     ref="refSelect"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     :value="props.modelValue"
     class="dwui-select-box"
     :class="{ 'dwui-error': hasError }"
@@ -14,8 +14,11 @@
       v-for="(option, idx) in selectOptions"
       :key="idx"
     >
-      <template v-if="isGroup(option)">
-        <optgroup :label="option.optGroup">
+      <template v-if="'optGroup' in option">
+        <optgroup
+          :label="option.optGroup"
+          :disabled="option.disabled"
+        >
           <option
             v-for="(child, idx2) in option.children"
             :key="idx2"
@@ -39,13 +42,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import { vTooltip } from 'floating-vue';
-import { useInputError } from '@/error-observer';
-import { resolveLabel } from '@/internal/form-helper';
-import type { BooleanModelType, GroupValueLabelPair, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
+import { computed, onMounted, onUpdated, ref, watch } from 'vue';
+import { useInputError } from '@/helpers/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
+import { useLabelResolver } from '@/internal/form-helper';
+import { isMemorizedScalar, useMemorizedModel } from '@/internal/memorized-value';
+import type { BooleanModelType, GroupValueLabelPair, LabelText, NumberModelType, StringModelType, ValueLabelPair } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -53,11 +57,13 @@ interface Props {
   /** バインド値の型。未指定の場合は'string' */
   modelType?: 'string' | 'number' | 'boolean';
   /** 選択肢 */
-  items?: (ValueLabelPair<StringModelType | NumberModelType | BooleanModelType> | GroupValueLabelPair<StringModelType | NumberModelType | BooleanModelType>)[];
+  items?: (ValueLabelPair<StringModelType | NumberModelType | BooleanModelType, LabelText> | GroupValueLabelPair<StringModelType | NumberModelType | BooleanModelType, LabelText>)[];
   /** 先頭に空白の選択肢を置かない */
   noBlank?: boolean;
   /** インデックス番号(ツールチップの添字) */
   index?: number;
+  /** 入力値を記憶するキー。指定すると値をlocalStorageに保存し、次に表示したときに復元する */
+  memoryKey?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
   // modelValueの型にbooleanを含むため、未指定のときにfalseへ変換されないよう既定値を明示する
@@ -65,13 +71,19 @@ const props = withDefaults(defineProps<Props>(), {
   modelType: 'string'
 });
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType | NumberModelType | BooleanModelType): void;
   (e: 'emit:change', value: StringModelType | NumberModelType | BooleanModelType): void;
 }
 const emit = defineEmits<Emits>();
+useMemorizedModel<StringModelType | NumberModelType | BooleanModelType>(props.memoryKey, {
+  get: () => props.modelValue,
+  set: value => emit('update:modelValue', value),
+  validate: value => isMemorizedScalar(value, props.modelType)
+});
 
 const { hasError, message: errorMessage } = useInputError(() => props.vid, () => props.index);
+const { resolveLabel } = useLabelResolver();
 
 const refSelect = ref<HTMLSelectElement>();
 
@@ -83,11 +95,11 @@ const selectOptions = computed(() => {
   if (props.items) {
     return props.items.reduce((acc, item) => {
       if (item.visible !== false) {
-        if (isGroup(item)) {
+        if ('optGroup' in item) {
           acc.push({
             disabled: item.disabled,
-            optGroup: item.optGroup,
-            children: item.children?.reduce((acc2, child) => {
+            optGroup: resolveLabel(item.optGroup),
+            children: item.children.reduce((acc2, child) => {
               if (child.visible !== false) {
                 acc2.push({
                   value: String(child.value),
@@ -96,7 +108,7 @@ const selectOptions = computed(() => {
                 });
               }
               return acc2;
-            }, [] as ValueLabelPair<string, string>[]) ?? []
+            }, [] as ValueLabelPair<string, string>[])
           });
         } else {
           acc.push({
@@ -113,10 +125,7 @@ const selectOptions = computed(() => {
 });
 
 const onChange = (e: Event) => {
-  const target = e.target as HTMLSelectElement;
-  const emitValue = toModelValue(target.value);
-  emit('update:modelValue', emitValue);
-  emit('emit:change', emitValue);
+  handleChange(e.target as HTMLSelectElement);
 };
 
 /**
@@ -142,16 +151,13 @@ const toModelValue = (value: string): StringModelType | NumberModelType | Boolea
   return value;
 };
 
-// optGroupを持つGroupValueLabelPairか判定するタイプガード
-const isGroup = (item: ValueLabelPair<unknown, unknown> | GroupValueLabelPair<unknown, unknown>): item is GroupValueLabelPair => 'optGroup' in item;
-
 /**
  * modelValueがnullのとき、空白(値が''または'null')の選択肢を選択状態にする
  * :valueのバインドだけではnullに対応する選択肢が選ばれないため
  */
 const selectCurrent = () => {
   if (props.modelValue === null) {
-    const flatOptions = selectOptions.value.flatMap(item => isGroup(item) ? item.children : [item]);
+    const flatOptions = selectOptions.value.flatMap(item => 'optGroup' in item ? item.children : [item]);
     const index = flatOptions.findIndex(a => ['', 'null'].includes(String(a.value)));
     if (index !== -1 && refSelect.value) {
       refSelect.value.selectedIndex = index;
@@ -159,7 +165,23 @@ const selectCurrent = () => {
   }
 };
 
+/**
+ * 値が変わったときの処理。実際のchangeとfireChangeの両方から呼ぶ
+ *
+ * @param {HTMLSelectElement} target 入力要素
+ */
+const handleChange = (target: HTMLSelectElement): void => {
+  const emitValue = toModelValue(target.value);
+  emit('update:modelValue', emitValue);
+  emit('emit:change', emitValue);
+};
+
 onMounted(() => {
+  selectCurrent();
+});
+
+// disabledなどの属性だけが変わって再描画されたときも、Vueがvalueを設定し直してnullの選択が外れるため、描画のたびに合わせ直す
+onUpdated(() => {
   selectCurrent();
 });
 
@@ -185,22 +207,10 @@ defineExpose({
     refSelect.value!.focus();
   },
   /**
-   * 現在のmodelValueの値をセレクトボックスの選択値に反映する
-   * nullが設定されている場合、この関数を呼び出さないと反映できない場合がある
-   */
-  setCurrent: (): void => {
-    selectCurrent();
-  },
-  /**
    * SELECTエレメントのChangeイベントを発火する
    */
   fireChange: (): void => {
-    if (!refSelect.value) {
-      return;
-    }
-    const value = toModelValue(refSelect.value.value);
-    emit('update:modelValue', value);
-    emit('emit:change', value);
+    handleChange(refSelect.value!);
   },
   /**
    * 現在の設定値を返す
@@ -222,7 +232,7 @@ defineExpose({
 }
 
 :where(.dwui-select-box:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>

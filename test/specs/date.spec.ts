@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { addMonths, calendarDays, daysInMonth, formatYmd, isValidDateValue, today, toYmd } from '@/internal/date';
+import { addMonths, calendarDays, daysInMonth, formatYearMonth, formatYmd, isValidDateValue, today, toYmd } from '@/internal/date';
 
 describe('internal/date', () => {
   afterEach(() => {
@@ -136,6 +136,14 @@ describe('internal/date', () => {
         month: 9,
         day: 30
       });
+    });
+  });
+
+  describe('formatYearMonth', () => {
+    it('replaces yyyy with the year of four digits and MM with the month of two digits', () => {
+      expect(formatYearMonth({ year: 2026, month: 3 }, 'yyyy/MM')).toBe('2026/03');
+      expect(formatYearMonth({ year: 2026, month: 11 }, 'yyyy年MM月')).toBe('2026年11月');
+      expect(formatYearMonth({ year: 987, month: 1 }, 'MM-yyyy')).toBe('01-0987');
     });
   });
 });

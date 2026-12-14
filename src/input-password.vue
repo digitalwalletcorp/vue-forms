@@ -4,7 +4,7 @@
 <template>
   <input
     ref="refInputPassword"
-    v-tooltip.right="errorMessage"
+    v-error-tooltip="errorMessage"
     type="password"
     :value="props.modelValue"
     class="dwui-input-password"
@@ -17,12 +17,12 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { vTooltip } from 'floating-vue';
-import { useInputError } from '@/error-observer';
+import { useInputError } from '@/helpers/error-observer';
+import { vErrorTooltip } from '@/internal/error-tooltip';
 import * as FormHelper from '@/internal/form-helper';
 import type { AllowType, StringModelType } from '@/types/form';
 
-interface Props {
+export interface Props {
   /** バリデーションルールのキー。errorObserverからこの入力のエラーを引く */
   vid?: string;
   /** バインド値 */
@@ -36,7 +36,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-interface Emits {
+export interface Emits {
   (e: 'update:modelValue', value: StringModelType): void;
   (e: 'emit:blur', value: StringModelType): void;
   (e: 'emit:enter', value: StringModelType): void;
@@ -68,8 +68,7 @@ const onInput = (e: Event) => {
 };
 
 const onBlur = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  emit('emit:blur', target.value);
+  handleBlur(e.target as HTMLInputElement);
 };
 
 const onKeydown = (e: KeyboardEvent) => {
@@ -80,6 +79,15 @@ const onKeydown = (e: KeyboardEvent) => {
       emit('emit:enter', target.value || '');
     }
   }
+};
+
+/**
+ * フォーカスが外れたときの処理。実際のblurとfireBlurの両方から呼ぶ
+ *
+ * @param {HTMLInputElement} target 入力要素
+ */
+const handleBlur = (target: HTMLInputElement): void => {
+  emit('emit:blur', target.value);
 };
 
 defineExpose({
@@ -99,7 +107,7 @@ defineExpose({
    * INPUTエレメントのBlurイベントを発火する
    */
   fireBlur: (): void => {
-    emit('emit:blur', refInputPassword.value!.value);
+    handleBlur(refInputPassword.value!);
   },
   /**
    * 現在の設定値を返す
@@ -120,7 +128,7 @@ defineExpose({
 }
 
 :where(.dwui-input-password:focus-visible) {
-  outline: var(--dwui-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
-  outline-offset: var(--dwui-offset-focus-ring, 2px);
+  outline: var(--dwui-outline-width-focus-ring, 2px) solid var(--dwui-outline-color-focus-ring, Highlight);
+  outline-offset: var(--dwui-outline-offset-focus-ring, 2px);
 }
 </style>
