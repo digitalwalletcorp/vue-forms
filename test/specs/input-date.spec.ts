@@ -399,6 +399,48 @@ describe('InputDate', () => {
       expect(dayButton(picker, 22).classList).toContain('dwui-date-picker-regional-holiday');
     });
 
+    it('shows the holidays on the same day together', async () => {
+      const fetchHolidays = vi.fn(async () => [
+        {
+          date: '2026-05-18',
+          name: 'National Patriots\' Day',
+          regional: true
+        },
+        {
+          date: '2026-05-18',
+          name: 'Victoria Day'
+        },
+        {
+          date: '2026-05-25',
+          name: 'Local holiday',
+          regional: true
+        },
+        {
+          date: '2026-05-25',
+          name: 'Local holiday',
+          regional: true
+        },
+        {
+          date: '2026-05-25',
+          name: 'Another local holiday',
+          regional: true
+        }
+      ]);
+      const wrapper = mountInputDate({
+        formatType: 'date',
+        calendar: true,
+        modelValue: '20260510'
+      }, { dateOptions: { fetchHolidays } });
+      const picker = await openPicker(wrapper);
+      await flushPromises();
+      expect(dayButton(picker, 18).title).toBe('National Patriots\' Day\nVictoria Day');
+      expect(dayButton(picker, 18).classList).toContain('dwui-date-picker-holiday');
+      expect(dayButton(picker, 18).classList).not.toContain('dwui-date-picker-regional-holiday');
+      expect(dayButton(picker, 25).title).toBe('Local holiday\nAnother local holiday');
+      expect(dayButton(picker, 25).classList).toContain('dwui-date-picker-regional-holiday');
+      expect(dayButton(picker, 25).classList).not.toContain('dwui-date-picker-holiday');
+    });
+
     it('shows no holidays when fetching them fails', async () => {
       const wrapper = mountInputDate({
         formatType: 'date',
