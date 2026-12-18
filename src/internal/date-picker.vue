@@ -186,6 +186,7 @@ const locale = computed((): string | undefined => resolveLocale());
 
 const todayYmd = today(props.timezone);
 const showMonthPanel = ref(false);
+/** 日付(yyyy-MM-dd)ごとの祝日。同じ日の祝日は1つにまとめる */
 const holidays = ref<Record<string, InputDateHoliday>>({});
 // 祝日の取得が重なったときに、古い月の結果で上書きしないための番号
 let holidayRequest = 0;
@@ -311,13 +312,40 @@ const loadHolidays = async () => {
   try {
     const result = await props.fetchHolidays(year, month);
     if (request === holidayRequest) {
-      holidays.value = Object.fromEntries(result.map(holiday => [holiday.date, holiday]));
+      holidays.value = groupHolidays(result);
     }
   } catch {
     if (request === holidayRequest) {
       holidays.value = {};
     }
   }
+};
+
+/**
+ * 祝日を日付ごとに1つにまとめる
+ * 同じ日の祝日は名前を改行でつなぎ、同じ名前は1つにする。全国の祝日が1つでもあれば、その日は全国の祝日とする
+ *
+ * @param {InputDateHoliday[]} list
+ * @returns {Record<string, InputDateHoliday>}
+ */
+const groupHolidays = (list: InputDateHoliday[]): Record<string, InputDateHoliday> => {
+  const result: Record<string, InputDateHoliday> = {};
+  for (const holiday of list) {
+    const current = result[holiday.date];
+    if (!current) {
+      result[holiday.date] = {
+        date: holiday.date,
+        name: holiday.name,
+        regional: !!holiday.regional
+      };
+      continue;
+    }
+    if (!current.name.split('\n').includes(holiday.name)) {
+      current.name = `${current.name}\n${holiday.name}`;
+    }
+    current.regional = current.regional && !!holiday.regional;
+  }
+  return result;
 };
 
 /**
